@@ -1,0 +1,124 @@
+{
+  "backend": true,
+  "api_base_url": "https://trumpledroid-api.cloudbeta28624.workers.dev",
+  "roles": {
+    "user": ["own"]
+  },
+  "collections": {
+    "clinic_settings": {
+      "fields": {
+        "doctor_name": "string",
+        "email": "string",
+        "phone": "string",
+        "clinic_name": "string",
+        "qualification": "string",
+        "specialization": "string",
+        "clinic_address": "string",
+        "default_fee": "number",
+        "profile_image_id": "string",
+        "clinic_logo_id": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "patients": {
+      "fields": {
+        "patient_uid": "string",
+        "full_name": "string",
+        "dob": "string",
+        "age": "number",
+        "gender": "string",
+        "phone": "string",
+        "email": "string",
+        "address": "string",
+        "emergency_contact": "string",
+        "blood_group": "string",
+        "allergies": "string",
+        "existing_conditions": "string",
+        "notes": "string",
+        "photo_image_id": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "appointments": {
+      "fields": {
+        "patient_id": "string",
+        "patient_name": "string",
+        "patient_phone": "string",
+        "appointment_date": "string",
+        "appointment_time": "string",
+        "consultation_type": "string",
+        "reason": "string",
+        "status": "string",
+        "notes": "string",
+        "source": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "consultations": {
+      "fields": {
+        "patient_id": "string",
+        "appointment_id": "string",
+        "consultation_date": "string",
+        "complaints": "string",
+        "symptoms": "string",
+        "observations": "string",
+        "diagnosis": "string",
+        "treatment_notes": "string",
+        "instructions": "string",
+        "follow_up_date": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "prescriptions": {
+      "fields": {
+        "patient_id": "string",
+        "consultation_id": "string",
+        "prescription_date": "string",
+        "diagnosis": "string",
+        "medicines_json": "string",
+        "instructions": "string",
+        "follow_up_date": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "medical_documents": {
+      "fields": {
+        "patient_id": "string",
+        "title": "string",
+        "doc_type": "string",
+        "upload_date": "string",
+        "image_id": "string",
+        "file_size": "number",
+        "notes": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "payments": {
+      "fields": {
+        "patient_id": "string",
+        "consultation_id": "string",
+        "total_fee": "number",
+        "amount_paid": "number",
+        "pending_amount": "number",
+        "payment_method": "string",
+        "payment_date": "string",
+        "payment_status": "string",
+        "receipt_number": "string",
+        "notes": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    }
+  },
+  "logic": {
+    "pending_balance": {
+      "type": "calculation",
+      "inputs": ["total_fee", "amount_paid"],
+      "formula": "total_fee - amount_paid"
+    },
+    "collection_total": {
+      "type": "calculation",
+      "inputs": ["amount_paid_list"],
+      "formula": "sum(amount_paid_list)"
+    }
+  }
+}
