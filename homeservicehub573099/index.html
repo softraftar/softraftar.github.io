@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeServiceHub - Service Booking & Billing Dashboard</title>
+  <!-- Tailwind CSS v4 Browser CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Hub -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200 font-bold text-xl">
+          H
+        </div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-600 bg-clip-text text-transparent">HomeServiceHub</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">v2.4 Pro</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links & Role Indicator -->
+      <nav class="hidden md:flex items-center gap-1" id="mainNavLinks">
+        <button data-tab="catalog" class="nav-tab active px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-indigo-700 bg-indigo-50">Service Catalog</button>
+        <button data-tab="bookings" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-indigo-600 hover:bg-slate-50">Bookings</button>
+        <button data-tab="invoices" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-indigo-600 hover:bg-slate-50">Billing & Invoices</button>
+        <button data-tab="staff" id="navStaffTab" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-indigo-600 hover:bg-slate-50 hidden">Staff Management</button>
+      </nav>
+
+      <!-- User Auth Section -->
+      <div class="flex items-center gap-3">
+        <!-- Role Badge (visible when logged in) -->
+        <div id="roleBadgeContainer" class="hidden items-center gap-2">
+          <span id="userRoleBadge" class="px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">Customer</span>
+          <div class="hidden lg:block text-right">
+            <p id="userNameDisplay" class="text-xs font-semibold text-slate-900 leading-tight">user@example.com</p>
+            <p id="userRoleSub" class="text-[10px] text-slate-500 font-medium capitalize">Customer Account</p>
+          </div>
+        </div>
+
+        <!-- Auth Actions -->
+        <div id="loggedOutButtons" class="flex items-center gap-2">
+          <button id="btnOpenLogin" class="text-sm font-semibold text-slate-700 hover:text-indigo-600 px-3 py-2 rounded-lg transition-colors">Sign In</button>
+          <button id="btnOpenRegister" class="text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg shadow-sm shadow-indigo-200 transition-all">Get Started</button>
+        </div>
+
+        <div id="loggedInButtons" class="hidden flex items-center gap-2">
+          <button id="btnLogout" class="text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Sub-Navigation -->
+    <div class="md:hidden border-t border-slate-200 px-4 py-2 flex items-center justify-between gap-1 overflow-x-auto bg-slate-50/50">
+      <button data-tab="catalog" class="mobile-nav-tab active text-xs font-semibold px-3 py-1.5 rounded-md text-indigo-700 bg-indigo-50 shrink-0">Services</button>
+      <button data-tab="bookings" class="mobile-nav-tab text-xs font-semibold px-3 py-1.5 rounded-md text-slate-600 shrink-0">Bookings</button>
+      <button data-tab="invoices" class="mobile-nav-tab text-xs font-semibold px-3 py-1.5 rounded-md text-slate-600 shrink-0">Billing</button>
+      <button data-tab="staff" id="mobileNavStaffTab" class="mobile-nav-tab text-xs font-semibold px-3 py-1.5 rounded-md text-slate-600 shrink-0 hidden">Staff</button>
+    </div>
+  </header>
+
+  <!-- Demo Notice Banner -->
+  <div id="demoBanner" class="bg-indigo-900 text-white text-xs py-2 px-4 text-center font-medium flex items-center justify-center gap-2">
+    <span>💡 <strong>Role Switching Tip:</strong> Register as an Owner to access Staff dispatching & Billing controls, or sign in as a Customer to book slots!</span>
+    <button id="dismissBanner" class="text-indigo-300 hover:text-white ml-2 text-sm">✕</button>
+  </div>
+
+  <!-- Main View Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <!-- TAB 1: SERVICE CATALOG & CUSTOMER VIEW -->
+    <section id="catalogView" class="tab-pane active space-y-6">
+      <!-- Hero / Filter Section -->
+      <div class="bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold tracking-wide uppercase mb-3">Professional On-Demand Care</span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">Book Expert Home Services in Minutes</h1>
+          <p class="text-indigo-100 text-sm sm:text-base mb-6">Transparent pricing, verified service specialists, and real-time scheduling dashboard with instant digital invoices.</p>
+          
+          <!-- Search & Filter Controls -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <input type="text" id="serviceSearchInput" placeholder="Search cleaning, repairs, electrical..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white text-slate-800 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm">
+              <svg class="w-5 h-5 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <select id="serviceCategoryFilter" class="px-4 py-2.5 rounded-xl bg-white text-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm">
+              <option value="all">All Categories</option>
+              <option value="Cleaning">Deep Cleaning</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Appliance">Appliance Care</option>
+              <option value="Painting">Painting</option>
+            </select>
+            <button id="btnOpenNewServiceModal" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 font-semibold text-sm transition-colors text-white shadow-sm shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Add Service
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service Catalog Grid -->
+      <div class="flex items-center justify-between pt-2">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Available Services</h2>
+          <p class="text-xs text-slate-500">Pick a service to schedule your appointment</p>
+        </div>
+        <span id="serviceCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">6 Services</span>
+      </div>
+
+      <!-- Services Grid Container -->
+      <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="servicesEmptyState" class="hidden py-16 text-center bg-white rounded-2xl border border-slate-200 p-8">
+        <div class="w-16 h-16 mx-auto mb-4 bg-slate-100 rounded-full flex items-center justify-center text-slate-400">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">No Services Found</h3>
+        <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Try adjusting your search criteria or add new services if you have admin privileges.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: BOOKINGS & APPOINTMENT SCHEDULING -->
+    <section id="bookingsView" class="tab-pane hidden space-y-6">
+      <!-- Header & Stats Overview -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Total Bookings</p>
+          <p id="statTotalBookings" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-amber-600">Pending Review</p>
+          <p id="statPendingBookings" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-indigo-600">In Progress</p>
+          <p id="statProgressBookings" class="text-2xl font-extrabold text-indigo-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-emerald-600">Completed</p>
+          <p id="statCompletedBookings" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Bookings Table Container -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Controls Bar -->
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input type="text" id="bookingSearchInput" placeholder="Search by customer, service or ID..." class="w-full sm:w-64 px-3.5 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="bookingStatusFilter" class="px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <button id="btnRefreshBookings" class="p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors" title="Refresh Bookings">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4">Booking Ref</th>
+                <th class="py-3 px-4">Service & Slot</th>
+                <th class="py-3 px-4">Customer Details</th>
+                <th class="py-3 px-4">Assigned Staff</th>
+                <th class="py-3 px-4">Price</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody" class="divide-y divide-slate-100 text-xs">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table Empty State -->
+        <div id="bookingsEmptyState" class="hidden py-12 text-center">
+          <p class="text-sm font-semibold text-slate-700">No Bookings Found</p>
+          <p class="text-xs text-slate-500 mt-1">Book an appointment from the catalog or adjust filter options.</p>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="p-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+          <span id="bookingPaginationInfo">Showing 1 to 5 of 5 entries</span>
+          <div class="flex items-center gap-1.5" id="bookingPaginationButtons">
+            <!-- Dynamic page buttons -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BILLING & INVOICES (OFFLINE DETERMINISTIC CALCULATIONS) -->
+    <section id="invoicesView" class="tab-pane hidden space-y-6">
+      <!-- Billing Metrics -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Gross Billed Total</span>
+          <p id="statGrossRevenue" class="text-3xl font-extrabold text-slate-900 mt-1">$0.00</p>
+          <p class="text-[11px] text-slate-400 mt-1">Sum of subtotal before tax</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Total Tax (GST/VAT)</span>
+          <p id="statTotalTax" class="text-3xl font-extrabold text-indigo-600 mt-1">$0.00</p>
+          <p class="text-[11px] text-slate-400 mt-1">Deterministically calculated locally</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Net Collected</span>
+          <p id="statNetRevenue" class="text-3xl font-extrabold text-emerald-600 mt-1">$0.00</p>
+          <p class="text-[11px] text-slate-400 mt-1">Final settled revenue</p>
+        </div>
+      </div>
+
+      <!-- Invoices List & Quick Generator -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Invoices & Receipts</h3>
+            <p class="text-xs text-slate-500">Review generated billing summaries and print client vouchers</p>
+          </div>
+          <button id="btnOpenNewInvoiceModal" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+            Create Quick Invoice
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4">Invoice ID</th>
+                <th class="py-3 px-4">Client</th>
+                <th class="py-3 px-4">Service</th>
+                <th class="py-3 px-4">Subtotal</th>
+                <th class="py-3 px-4">Tax / Disc</th>
+                <th class="py-3 px-4">Final Net</th>
+                <th class="py-3 px-4">Payment</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTableBody" class="divide-y divide-slate-100">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Invoices Empty State -->
+        <div id="invoicesEmptyState" class="hidden py-12 text-center">
+          <p class="text-sm font-semibold text-slate-700">No Invoices Generated Yet</p>
+          <p class="text-xs text-slate-500 mt-1">Complete a service booking to generate the formal invoice statement.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STAFF MANAGEMENT (ADMIN / OWNER ONLY) -->
+    <section id="staffView" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Staff & Technician Roster</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Manage attendant accounts, dispatch field specialists, and review staff allocations.</p>
+        </div>
+        <button id="btnOpenCreateStaffModal" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+          Add Staff Member
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="staffCardsContainer">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- AUTH MODAL (Login / Register) -->
+  <div id="authModal" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100 transition-all">
+      <!-- Tabs -->
+      <div class="flex border-b border-slate-100 bg-slate-50/70 p-1">
+        <button id="authTabLogin" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition-all bg-white text-indigo-700 shadow-sm">Sign In</button>
+        <button id="authTabRegister" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition-all text-slate-500 hover:text-slate-800">Create Account</button>
+      </div>
+
+      <div class="p-6">
+        <!-- Error Banner -->
+        <div id="authErrorBanner" class="hidden mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center justify-between">
+          <span id="authErrorMessage">An error occurred.</span>
+          <button type="button" onclick="document.getElementById('authErrorBanner').classList.add('hidden')" class="text-rose-400 hover:text-rose-700">✕</button>
+        </div>
+
+        <!-- Success Banner -->
+        <div id="authSuccessBanner" class="hidden mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl">
+          <span id="authSuccessMessage">Success!</span>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+            <input type="email" id="loginEmail" required placeholder="you@domain.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-700">Password</label>
+              <button type="button" id="btnForgotPwd" class="text-xs text-indigo-600 hover:underline">Forgot Password?</button>
+            </div>
+            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <button type="submit" id="btnSubmitLogin" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl transition-colors shadow-md shadow-indigo-100 flex items-center justify-center gap-2">
+            Sign In to Dashboard
+          </button>
+          <p class="text-[11px] text-slate-400 text-center">Owner accounts can dispatch staff and manage invoices; customer accounts can schedule visits.</p>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="space-y-4 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+            <input type="text" id="regName" required placeholder="Alex Morgan" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+            <input type="email" id="regEmail" required placeholder="alex@domain.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Create Password</label>
+            <input type="password" id="regPassword" required placeholder="Min 6 characters" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Select Account Type</label>
+            <select id="regRole" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="customer">Customer (Book Services & Pay)</option>
+              <option value="owner">Owner / Admin (Manage Team & Billing)</option>
+            </select>
+          </div>
+          <button type="submit" id="btnSubmitRegister" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl transition-colors shadow-md shadow-indigo-100 flex items-center justify-center gap-2">
+            Create Account & Sign In
+          </button>
+        </form>
+
+        <!-- Password Reset Flow (OTP) -->
+        <div id="forgotPwdContainer" class="space-y-4 hidden">
+          <div class="flex items-center gap-2 mb-2">
+            <button type="button" id="btnBackToLogin" class="text-xs text-slate-500 hover:text-slate-800">← Back</button>
+            <h4 class="text-xs font-bold text-slate-800">Reset Account Password</h4>
+          </div>
+          <div id="otpStep1">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Registered Email</label>
+            <input type="email" id="otpEmailInput" placeholder="you@domain.com" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 mb-3">
+            <button type="button" id="btnRequestOtp" class="w-full py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl">Request OTP Code</button>
+          </div>
+          <div id="otpStep2" class="hidden space-y-3">
+            <p class="text-xs text-emerald-600 font-medium">OTP sent! Please check your inbox.</p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-digit OTP</label>
+              <input type="text" id="otpCodeInput" placeholder="123456" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+              <input type="password" id="otpNewPasswordInput" placeholder="New secure password" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200">
+            </div>
+            <button type="button" id="btnResetPassword" class="w-full py-2 bg-emerald-600 text-white text-xs font-semibold rounded-xl">Set New Password</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-slate-50 border-t border-slate-100 text-right">
+        <button type="button" onclick="document.getElementById('authModal').classList.add('hidden')" class="text-xs font-medium text-slate-500 hover:text-slate-800">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING SCHEDULING MODAL -->
+  <div id="bookingModal" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-100 max-h-[90vh] flex flex-col">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Schedule Service Appointment</h3>
+          <p id="bookingModalSubtitle" class="text-xs text-slate-500">Select date, slot, and property details</p>
+        </div>
+        <button type="button" onclick="document.getElementById('bookingModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+
+      <form id="bookingForm" class="p-6 space-y-4 overflow-y-auto flex-1">
+        <input type="hidden" id="bookServiceId">
+        <input type="hidden" id="bookServiceTitle">
+        <input type="hidden" id="bookServicePrice">
+
+        <!-- Selected Service Banner -->
+        <div class="flex items-center gap-3 p-3 bg-indigo-50 border border-indigo-100 rounded-xl">
+          <div class="w-12 h-12 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-base shrink-0" id="bookServiceIcon">
+            🔧
+          </div>
+          <div class="flex-1">
+            <h4 id="bookServiceName" class="text-sm font-bold text-slate-900">Service Name</h4>
+            <p class="text-xs text-indigo-700 font-semibold" id="bookServiceRate">$0.00</p>
+          </div>
+        </div>
+
+        <!-- Appointment Date & Slot Picker -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Date</label>
+            <input type="date" id="bookDate" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Time Slot</label>
+            <select id="bookTimeSlot" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500">
+              <option value="09:00 AM - 11:00 AM">09:00 AM - 11:00 AM</option>
+              <option value="11:30 AM - 01:30 PM">11:30 AM - 01:30 PM</option>
+              <option value="02:00 PM - 04:00 PM">02:00 PM - 04:00 PM</option>
+              <option value="04:30 PM - 06:30 PM">04:30 PM - 06:30 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Customer Contact Details -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Full Name</label>
+          <input type="text" id="bookCustomerName" required placeholder="Jane Doe" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+            <input type="email" id="bookCustomerEmail" required placeholder="jane@example.com" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone</label>
+            <input type="tel" id="bookCustomerPhone" required placeholder="+1 (555) 019-2834" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Service Address & Landmark</label>
+          <textarea id="bookAddress" rows="2" required placeholder="Apartment / Street / City / Zip" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Special Instructions (Optional)</label>
+          <input type="text" id="bookNotes" placeholder="e.g. Please ring front bell; watch out for dog" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" id="btnConfirmBooking" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl transition-colors shadow-md shadow-indigo-100">
+            Confirm & Reserve Slot
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ORDER STATUS / STAFF DISPATCH MODAL -->
+  <div id="orderStatusModal" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Manage Booking Status</h3>
+          <p id="statusModalRef" class="text-xs text-indigo-600 font-semibold">Ref: #ORD-000</p>
+        </div>
+        <button type="button" onclick="document.getElementById('orderStatusModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <input type="hidden" id="statusModalBookingId">
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Update Execution Status</label>
+        <select id="statusSelect" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 font-medium">
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      <!-- Staff Assignment (Only active for Admin/Owner) -->
+      <div id="staffAssignContainer">
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Assign Technician / Staff</label>
+        <select id="staffAssignSelect" class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 font-medium">
+          <option value="">-- Unassigned --</option>
+          <!-- Populated from Staff list -->
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Technician / Service Notes</label>
+        <textarea id="statusNotes" rows="3" placeholder="Add diagnosis, parts used, or visit confirmation details..." class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200"></textarea>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('orderStatusModal').classList.add('hidden')" class="flex-1 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">Cancel</button>
+        <button type="button" id="btnSaveStatusUpdate" class="flex-1 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-colors">Save Updates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVOICE GENERATOR & DETAILS MODAL (WITH OFFLINE DETERMINISTIC CALCULATIONS) -->
+  <div id="invoiceModal" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden border border-slate-100 max-h-[92vh] flex flex-col">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Billing Statement & Invoice</h3>
+          <p class="text-xs text-slate-500">Real-time local price calculation with tax and promotional discounts</p>
+        </div>
+        <button type="button" onclick="document.getElementById('invoiceModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4 overflow-y-auto flex-1">
+        <!-- Printable Invoice Slip Area -->
+        <div id="printableInvoiceArea" class="p-5 rounded-xl border border-slate-200 bg-white space-y-4">
+          <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+            <div>
+              <h2 class="text-lg font-black text-indigo-700">HomeServiceHub</h2>
+              <p class="text-[11px] text-slate-500">Professional Services Direct</p>
+              <p class="text-[11px] text-slate-500">GSTIN / Tax ID: #HST-98214-US</p>
+            </div>
+            <div class="text-right">
+              <span id="invPaymentBadge" class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded-md bg-amber-100 text-amber-800 border border-amber-200">Unpaid</span>
+              <p id="invIdDisplay" class="text-xs font-mono font-bold text-slate-800 mt-1">INV-2025-001</p>
+              <p id="invDateDisplay" class="text-[10px] text-slate-400">Date: Oct 24, 2025</p>
+            </div>
+          </div>
+
+          <!-- Billed To & Service Meta -->
+          <div class="grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <p class="text-[10px] uppercase font-bold text-slate-400">Billed To:</p>
+              <p id="invCustomerName" class="font-bold text-slate-800 mt-0.5">Customer Name</p>
+              <p id="invCustomerEmail" class="text-slate-500">customer@email.com</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] uppercase font-bold text-slate-400">Service Item:</p>
+              <p id="invServiceTitle" class="font-bold text-slate-800 mt-0.5">HVAC Air Conditioner Tune-up</p>
+              <p id="invBookingRef" class="text-slate-500">Booking: #ORD-101</p>
+            </div>
+          </div>
+
+          <!-- Dynamic Live Calculation Form -->
+          <div class="border-t border-b border-slate-100 py-3 space-y-2 text-xs">
+            <!-- Subtotal Input -->
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 font-medium">Base Service Fee ($):</span>
+              <input type="number" step="0.01" id="calcSubtotal" class="w-24 text-right px-2 py-1 border border-slate-200 rounded font-semibold text-slate-800 text-xs" value="99.00">
+            </div>
+
+            <!-- Tax Rate Input -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <span class="text-slate-600 font-medium">Tax / GST Rate (%):</span>
+              </div>
+              <input type="number" step="0.5" id="calcTaxRate" class="w-24 text-right px-2 py-1 border border-slate-200 rounded font-semibold text-slate-800 text-xs" value="10.0">
+            </div>
+
+            <!-- Calculated Tax Amount Display -->
+            <div class="flex items-center justify-between text-slate-500">
+              <span class="text-[11px] italic">Tax Amount (calculated):</span>
+              <span id="calcTaxDisplay" class="font-mono text-slate-700 font-semibold">$9.90</span>
+            </div>
+
+            <!-- Discount Amount Input -->
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600 font-medium">Coupon / Discount ($):</span>
+              <input type="number" step="0.01" id="calcDiscount" class="w-24 text-right px-2 py-1 border border-slate-200 rounded font-semibold text-slate-800 text-xs" value="0.00">
+            </div>
+
+            <!-- Net Total -->
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-sm font-bold">
+              <span class="text-slate-900">Total Net Payable:</span>
+              <span id="calcFinalAmountDisplay" class="text-emerald-700 text-base font-extrabold font-mono">$108.90</span>
+            </div>
+          </div>
+
+          <!-- Payment Options -->
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Payment Status</label>
+              <select id="invPaymentStatus" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+                <option value="Paid">Paid (Completed)</option>
+                <option value="Pending">Payment Pending</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Method</label>
+              <select id="invPaymentMethod" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+                <option value="Credit Card">Credit Card / Stripe</option>
+                <option value="Bank Transfer">Direct Bank ACH</option>
+                <option value="Cash on Delivery">Cash at Doorstep</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Action Buttons -->
+      <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+        <button type="button" id="btnPrintInvoice" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Print Invoice
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="document.getElementById('invoiceModal').classList.add('hidden')" class="px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900">Close</button>
+          <button type="button" id="btnSaveInvoice" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors">
+            Save & Record Invoice
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD SERVICE MODAL (ADMIN ONLY) -->
+  <div id="serviceModal" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">Add New Home Service</h3>
+        <button type="button" onclick="document.getElementById('serviceModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <form id="newServiceForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Service Title</label>
+          <input type="text" id="svcTitle" required placeholder="e.g. Full House Deep Sanitization" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="svcCategory" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+              <option value="Cleaning">Cleaning</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Appliance">Appliance Care</option>
+              <option value="Painting">Painting</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Base Price ($)</label>
+            <input type="number" id="svcPrice" step="0.5" required placeholder="89.00" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Duration (Mins)</label>
+            <input type="number" id="svcDuration" required placeholder="90" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Image URL</label>
+            <input type="url" id="svcImageUrl" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Short Description</label>
+          <textarea id="svcDescription" rows="2" required placeholder="What is included in this service package..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200"></textarea>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="document.getElementById('serviceModal').classList.add('hidden')" class="px-3 py-2 text-xs text-slate-600">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl">Create Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD STAFF MODAL (OWNER / ADMIN ONLY) -->
+  <div id="staffModal" class="modal-backdrop hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100 p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Add Staff Specialist</h3>
+          <p class="text-xs text-slate-500">Creates worker account linked to your owner organization</p>
+        </div>
+        <button type="button" onclick="document.getElementById('staffModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <form id="createStaffForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Technician / Staff Name</label>
+          <input type="text" id="staffNameInput" required placeholder="David Miller" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Work Email</label>
+          <input type="email" id="staffEmailInput" required placeholder="david.staff@domain.com" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Temporary Password</label>
+          <input type="password" id="staffPasswordInput" required placeholder="Min 6 characters" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="document.getElementById('staffModal').classList.add('hidden')" class="px-3 py-2 text-xs text-slate-600">Cancel</button>
+          <button type="submit" id="btnSubmitCreateStaff" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl">Register Staff</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-700">HomeServiceHub</span>
+        <span>• Complete Service Dispatch & Offline Billing Engine</span>
+      </div>
+      <div>Built with HTML5, CSS3, ES6+ & Tailwind v4 Browser runtime</div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
