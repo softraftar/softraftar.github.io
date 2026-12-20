@@ -1,0 +1,81 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Configure Application Metadata and Backend Schema",
+      "description": "Establish application metadata, identifiers, and REST API collections with offline calculation logic.",
+      "files": ["app-meta.json", "api_schema.json"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Set Up Responsive HTML Shell and Tailwind CSS",
+      "description": "Structure the core HTML layout including desktop sidebar, mobile bottom navigation, and modal containers.",
+      "files": ["index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Implement Custom Styling and Design System",
+      "description": "Apply professional Navy Blue, Emerald Green (Income), and Crimson Red (Expense) color scheme with custom scrollbars and transition states.",
+      "files": ["style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Build Generic Backend API & Image Worker Client",
+      "description": "Develop native ES6 API handlers for auth, generic cloud data CRUD, and private receipt image worker uploads/retrieval.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Develop User Authentication & OTP Password Reset",
+      "description": "Create Signup, Login with automatic session token persistence, and Gmail OTP verification password reset.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Construct Local Offline Financial Calculation Engine",
+      "description": "Implement local mathematical calculations for Indian Rupee balances, monthly expenditures, and categorical statistics.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Create Add & Edit Transaction Form with Client Image Compression",
+      "description": "Build validated transaction forms with local canvas image compression strictly under 200 KB prior to Cloud Worker upload.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Build Real-Time Financial Dashboard & Interactive Charts",
+      "description": "Render metric summary cards (Total Income, Total Expenses, Available Balance, Month's Expenses) and dynamic SVG visual charts.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Implement Transaction History with Multi-Filter and Search",
+      "description": "Construct transaction management table with live search, date, type, and category filters, plus receipt viewer modal.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Implement Analytics & Periodic Reports Engine",
+      "description": "Deliver Daily, Weekly, Monthly, and Yearly financial reports with categorical breakdowns and CSV export.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Building hisabbook",
+      "description": "Verify comprehensive integration testing for offline calculations, multi-user cloud isolation, receipt uploads, and cross-device responsiveness.",
+      "files": ["index.html", "style.css", "script.js", "api_schema.json", "app-meta.json"],
+      "status": "pending"
+    }
+  ]
+}
