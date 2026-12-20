@@ -1,0 +1,103 @@
+/* Modern Medical Theme Styles */
+@layer base {
+  :root {
+    --primary-navy: #0f2b48;
+    --primary-blue: #1a4f7c;
+    --accent-teal: #0d9488;
+    --accent-teal-light: #ccfbf1;
+    --surface-light: #f8fafc;
+    --border-color: #e2e8f0;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Active navigation badge animation */
+.nav-active {
+  background-color: rgba(13, 148, 136, 0.12);
+  color: #0d9488 !important;
+  border-left: 4px solid #0d9488;
+  font-weight: 600;
+}
+
+/* Modal Transition */
+.modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+/* Print Only Styles for Rx and Receipts */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-container, #print-container * {
+    visibility: visible;
+  }
+  #print-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    background: white;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Tab indicator */
+.tab-active {
+  border-bottom: 2px solid #0d9488;
+  color: #0d9488;
+  font-weight: 600;
+}
+
+/* Soft card elevation */
+.card-shadow {
+  box-shadow: 0 4px 14px 0 rgba(15, 43, 72, 0.05);
+}
+
+/* Badge glows */
+.status-confirmed {
+  background-color: #ecfdf5;
+  color: #059669;
+}
+.status-scheduled {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+.status-completed {
+  background-color: #f0fdf4;
+  color: #16a34a;
+}
+.status-cancelled {
+  background-color: #fef2f2;
+  color: #dc2626;
+}
+.status-noshow {
+  background-color: #fefce8;
+  color: #ca8a04;
+}
