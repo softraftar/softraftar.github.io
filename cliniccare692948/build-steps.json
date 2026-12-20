@@ -1,0 +1,116 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Project Architecture & Meta Setup",
+      "description": "Establish core metadata, app identifier, and responsive layout foundations with Tailwind CSS v4 CDN.",
+      "files": ["app-meta.json", "build-steps.json"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Backend API Schema & Logic Modeling",
+      "description": "Configure schema for patients, appointments, consultations, prescriptions, payments, medical documents, and clinic settings with local calculation logic.",
+      "files": ["api_schema.json"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Responsive Layout & Navigation Shell",
+      "description": "Build high-end medical desktop sidebar and mobile bottom navigation, headers with active clinic status and user profile.",
+      "files": ["index.html", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Authentication & Password Recovery Module",
+      "description": "Implement doctor registration, email/password login, session state, OTP request, and password reset dialogs.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Cloud Storage & Image Worker Client",
+      "description": "Integrate secure TrumpleDroid Image Worker with client-side canvas compression under 200KB and authenticated blob caching.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Interactive Doctor Dashboard & Analytics",
+      "description": "Design KPI metric cards, daily/monthly revenue calculations, real-time SVG financial charts, and quick-action modals.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Comprehensive Patient Management",
+      "description": "Create patient directory, search, filter, patient profile drawer with history, avatar upload, and allergy tracking.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Appointment Scheduling & Calendar Module",
+      "description": "Build appointment booking with duplicate slot prevention, status controls, day/week/month calendar views, and patient selector.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Clinical Consultation System",
+      "description": "Develop consultation workspace for chief complaints, clinical observations, diagnosis, treatment notes, and follow-up tracking.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Digital Prescription Generator",
+      "description": "Build multi-medicine prescription creator with dosage instructions, clinic letterhead preview, print layout, and PDF trigger.",
+      "files": ["index.html", "script.js", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Medical Document & Lab Report Vault",
+      "description": "Implement secure medical document uploader for X-rays, blood reports, and scans linked to patient records with instant viewer.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 12,
+      "title": "Billing, Payments & Receipts Engine",
+      "description": "Calculate consultation fees, partial/full payments, balance dues, payment audit history, and print-ready receipts in INR (₹).",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 13,
+      "title": "Follow-up Tracking & WhatsApp Reminders",
+      "description": "Organize overdue and upcoming patient follow-ups with instant one-click personalized WhatsApp message generator.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 14,
+      "title": "Public Patient Appointment Booking Portal",
+      "description": "Provide a shareable public booking page for prospective patients with instant backend booking request queue.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 15,
+      "title": "Clinic Reports, Data Export & Clinic Settings",
+      "description": "Generate filterable financial/clinical reports, CSV exports, clinic logo/banner uploads, and profile customization.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 16,
+      "title": "Building cliniccare",
+      "description": "Finalize end-to-end integration, rigorous error-handling, offline safety, responsive styling, and complete system testing.",
+      "files": ["index.html", "style.css", "script.js"],
+      "status": "pending"
+    }
+  ]
+}
