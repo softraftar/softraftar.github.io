@@ -1,0 +1,81 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Initialize Project & Metadata",
+      "description": "Establish core application metadata, configuration structures, and runtime settings.",
+      "files": ["app-meta.json", "api_schema.json"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Construct HTML Document Structure",
+      "description": "Create the complete semantic DOM structure for the calculator with display, controls, and history drawer.",
+      "files": ["index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Integrate Tailwind CSS & Custom Theme",
+      "description": "Configure the responsive layout, luxury glassmorphic panels, and glowing aurora accents in stylesheet.",
+      "files": ["style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Implement High-Precision Math Engine",
+      "description": "Build an accurate arithmetic engine that prevents floating-point inaccuracies and handles operators gracefully.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Build Display & Input Buffer Logic",
+      "description": "Implement number formatting, localized thousand separators, active expression breadcrumbs, and overflow scaling.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Create Scientific & Extended Functions",
+      "description": "Add support for square root, power, percentages, sign toggling, reciprocal, and mathematical constants.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Implement Memory Registers",
+      "description": "Provide functional memory controls (MC, MR, M+, M-) with on-screen indicators.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Add Interactive History Drawer",
+      "description": "Implement interactive calculation history logging, recall, item deletion, and export/clear functionality.",
+      "files": ["script.js", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Implement Audio Feedback & Keyboard Shortcuts",
+      "description": "Support full physical keyboard navigation, tactile synthetic audio clicks (optional toggle), and visual keypress animations.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Refine Responsive Aesthetics and Polish UI",
+      "description": "Finalize transitions, accessibility labels, copy-to-clipboard badges, and mobile touch optimizations.",
+      "files": ["style.css", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Building auroracalc",
+      "description": "Assemble and deliver the completed responsive calculator web application.",
+      "files": ["index.html", "style.css", "script.js"],
+      "status": "pending"
+    }
+  ]
+}
