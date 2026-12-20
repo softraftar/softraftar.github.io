@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClinicCare - Doctor Clinic Management System</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Tailwind CSS CDN v4 -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-teal-500 selection:text-white">
+
+  <!-- TOP TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+
+  <!-- AUTH WRAPPER (LOGIN, REGISTER, FORGOT PASSWORD) -->
+  <div id="auth-screen" class="hidden min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-900 via-sky-950 to-teal-950 p-4 sm:p-6">
+    <div class="w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-100">
+      
+      <!-- Auth Header -->
+      <div class="bg-gradient-to-r from-slate-900 to-sky-900 p-6 text-white text-center relative">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-teal-500/20 text-teal-300 ring-2 ring-teal-400 mb-3">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">ClinicCare</h1>
+        <p class="text-sm text-sky-200 mt-1">Doctor Clinic Management Platform</p>
+      </div>
+
+      <!-- Auth Card Body -->
+      <div class="p-6 sm:p-8">
+
+        <!-- Login Form -->
+        <div id="auth-login-view">
+          <h2 class="text-xl font-bold text-slate-800 text-center mb-1">Doctor Portal Sign In</h2>
+          <p class="text-xs text-slate-500 text-center mb-6">Enter your credentials to access your private clinic workspace</p>
+          
+          <form id="form-login" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Doctor Email</label>
+              <input type="email" id="login-email" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm" placeholder="doctor@cliniccare.com">
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Password</label>
+                <button type="button" id="btn-show-forgot" class="text-xs text-teal-600 hover:text-teal-700 font-medium">Forgot Password?</button>
+              </div>
+              <input type="password" id="login-password" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm" placeholder="••••••••">
+            </div>
+            <button type="submit" id="btn-login-submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg shadow-md transition duration-150 flex items-center justify-center gap-2">
+              <span>Sign In</span>
+            </button>
+          </form>
+
+          <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+            <p class="text-xs text-slate-600">New Clinic or Doctor? <button type="button" id="btn-show-register" class="text-teal-600 font-bold hover:underline">Register Clinic Account</button></p>
+          </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="auth-register-view" class="hidden">
+          <h2 class="text-xl font-bold text-slate-800 text-center mb-1">Register Doctor Clinic</h2>
+          <p class="text-xs text-slate-500 text-center mb-5">Create your private medical clinic cloud workspace</p>
+          
+          <form id="form-register" class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Doctor Full Name *</label>
+                <input type="text" id="reg-name" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="Dr. Sarah Sharma">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address *</label>
+                <input type="email" id="reg-email" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="dr.sarah@cliniccare.com">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number *</label>
+                <input type="tel" id="reg-phone" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="+91 98765 43210">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Clinic Name *</label>
+                <input type="text" id="reg-clinic-name" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="Apex Multispeciality Clinic">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Qualification *</label>
+                <input type="text" id="reg-qualification" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="MBBS, MD (Medicine)">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Specialization *</label>
+                <input type="text" id="reg-specialization" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="Internal Medicine / Cardiology">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Clinic Address *</label>
+              <input type="text" id="reg-address" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="Suite 402, Healthcare Plaza, MG Road">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Create Password *</label>
+              <input type="password" id="reg-password" required minlength="6" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="Minimum 6 characters">
+            </div>
+
+            <button type="submit" id="btn-register-submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg shadow-md transition duration-150">
+              Create Clinic Workspace
+            </button>
+          </form>
+
+          <div class="mt-4 pt-4 border-t border-slate-100 text-center">
+            <p class="text-xs text-slate-600">Already registered? <button type="button" id="btn-show-login" class="text-teal-600 font-bold hover:underline">Sign In</button></p>
+          </div>
+        </div>
+
+        <!-- Forgot Password Form -->
+        <div id="auth-forgot-view" class="hidden">
+          <h2 class="text-xl font-bold text-slate-800 text-center mb-1">Reset Clinic Password</h2>
+          <p class="text-xs text-slate-500 text-center mb-5">Recover access with your registered email</p>
+          
+          <!-- Step 1: Request OTP -->
+          <form id="form-forgot-request" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Doctor Email</label>
+              <input type="email" id="forgot-email" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="doctor@cliniccare.com">
+            </div>
+            <button type="submit" id="btn-send-otp" class="w-full py-2.5 bg-sky-700 hover:bg-sky-800 text-white font-medium rounded-lg shadow-sm">
+              Send Verification OTP
+            </button>
+          </form>
+
+          <!-- Step 2: Enter OTP & New Password (Hidden initially) -->
+          <form id="form-forgot-reset" class="hidden space-y-4 mt-4 pt-4 border-t border-slate-200">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Enter 6-Digit OTP</label>
+              <input type="text" id="reset-otp" required class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-center tracking-widest font-mono text-base font-bold text-slate-800 focus:ring-2 focus:ring-teal-500" placeholder="123456">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">New Password</label>
+              <input type="password" id="reset-new-password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-teal-500" placeholder="••••••••">
+            </div>
+            <button type="submit" id="btn-reset-password" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg shadow-sm">
+              Update Password & Login
+            </button>
+          </form>
+
+          <div class="mt-4 pt-4 text-center">
+            <button type="button" id="btn-cancel-forgot" class="text-xs text-slate-600 hover:text-slate-800 font-medium">← Back to Sign In</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-50">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside id="sidebar" class="hidden md:flex flex-col w-64 bg-slate-900 text-slate-300 border-r border-slate-800 shrink-0 sticky top-0 h-screen overflow-y-auto">
+      <!-- Clinic Brand Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div id="sidebar-clinic-logo-wrap" class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold text-lg overflow-hidden border border-teal-500/30">
+          <span id="sidebar-logo-fallback">CC</span>
+          <img id="sidebar-logo-img" class="w-full h-full object-cover hidden" alt="Clinic Logo">
+        </div>
+        <div class="overflow-hidden">
+          <h2 id="sidebar-clinic-name" class="font-bold text-white text-sm truncate leading-tight">Apex Clinic</h2>
+          <p id="sidebar-doctor-name" class="text-xs text-teal-400 truncate">Dr. Sarah Sharma</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-4 space-y-1 text-sm font-medium">
+        <button data-view="dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition nav-active text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button data-view="patients" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span>Patients</span>
+        </button>
+
+        <button data-view="appointments" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Appointments</span>
+        </button>
+
+        <button data-view="consultations" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+          <span>Consultations</span>
+        </button>
+
+        <button data-view="prescriptions" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Prescriptions</span>
+        </button>
+
+        <button data-view="documents" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Medical Reports</span>
+        </button>
+
+        <button data-view="payments" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Billing & Payments</span>
+        </button>
+
+        <button data-view="followups" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Follow-ups</span>
+        </button>
+
+        <button data-view="reports" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span>Clinic Reports</span>
+        </button>
+
+        <button data-view="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 hover:text-white transition text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Clinic Settings</span>
+        </button>
+      </nav>
+
+      <!-- Public Portal Button & User Profile -->
+      <div class="p-3 border-t border-slate-800 space-y-2">
+        <button id="btn-open-public-portal" class="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs bg-slate-800 hover:bg-slate-700 text-teal-400 rounded-lg transition font-medium border border-teal-500/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <span>Public Booking Page</span>
+        </button>
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-950/40">
+          <div class="flex items-center gap-2.5 overflow-hidden">
+            <div id="sidebar-doc-avatar" class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+              <span id="sidebar-avatar-fallback">DR</span>
+              <img id="sidebar-avatar-img" class="w-full h-full object-cover hidden" alt="Doctor Photo">
+            </div>
+            <div class="truncate">
+              <p id="sidebar-user-email" class="text-xs text-slate-300 font-medium truncate">doctor@clinic.com</p>
+              <p class="text-[10px] text-teal-400">Verified Doctor</p>
+            </div>
+          </div>
+          <button id="btn-logout" title="Sign Out" class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP HEADER (MOBILE & DESKTOP) -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-xs">
+        <div class="flex items-center gap-3">
+          <div class="md:hidden flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-sm">CC</div>
+            <span class="font-bold text-slate-800 text-base">ClinicCare</span>
+          </div>
+          <h1 id="page-title" class="hidden md:block text-lg font-bold text-slate-800">Dashboard</h1>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <!-- Global Search Patient shortcut -->
+          <div class="relative hidden sm:block w-52 md:w-64">
+            <input type="text" id="global-patient-search" placeholder="Search patient by name or phone..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-teal-500">
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <button id="header-btn-quick-appointment" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow-xs flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="hidden sm:inline">Book</span> Appointment
+          </button>
+
+          <button id="header-btn-quick-patient" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow-xs flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+            <span>+ Patient</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN SCROLLABLE VIEW CONTAINER -->
+      <main class="flex-1 p-4 sm:p-6 overflow-y-auto pb-20 md:pb-8">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="space-y-6">
+          
+          <!-- Welcome Banner -->
+          <div class="bg-gradient-to-r from-slate-900 via-sky-900 to-teal-900 rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-semibold text-teal-300 uppercase tracking-widest bg-teal-500/20 px-2.5 py-0.5 rounded-full inline-block mb-1.5">Doctor Workspace</span>
+              <h2 id="dash-greeting" class="text-xl sm:text-2xl font-bold">Good day, Doctor</h2>
+              <p id="dash-date-badge" class="text-xs text-sky-200 mt-1">Today: 12/05/2025</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="window.ClinicApp.openConsultationModal()" class="px-3.5 py-2 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs rounded-lg transition shadow">
+                Start Consultation
+              </button>
+              <button onclick="window.ClinicApp.openPaymentModal()" class="px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white font-medium text-xs rounded-lg border border-white/20 transition">
+                Record Payment
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Metric Cards Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Total Patients -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+              <div class="flex items-center justify-between text-slate-500 mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider">Total Patients</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </div>
+              </div>
+              <p id="metric-total-patients" class="text-2xl font-bold text-slate-800">0</p>
+              <p class="text-[11px] text-slate-400 mt-1">Active registered profiles</p>
+            </div>
+
+            <!-- Today's Appointments -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+              <div class="flex items-center justify-between text-slate-500 mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider">Today's Visits</span>
+                <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+              </div>
+              <p id="metric-today-appointments" class="text-2xl font-bold text-teal-700">0</p>
+              <p id="metric-completed-sub" class="text-[11px] text-slate-400 mt-1">0 completed so far</p>
+            </div>
+
+            <!-- Today's Collection -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+              <div class="flex items-center justify-between text-slate-500 mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider">Today's Revenue</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+              </div>
+              <p id="metric-today-collection" class="text-2xl font-bold text-emerald-700">₹0.00</p>
+              <p id="metric-monthly-sub" class="text-[11px] text-slate-400 mt-1">Monthly: ₹0.00</p>
+            </div>
+
+            <!-- Pending Balances -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+              <div class="flex items-center justify-between text-slate-500 mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider">Pending Dues</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+              </div>
+              <p id="metric-pending-dues" class="text-2xl font-bold text-amber-600">₹0.00</p>
+              <p class="text-[11px] text-slate-400 mt-1">Unsettled fees</p>
+            </div>
+          </div>
+
+          <!-- Charts and Action Panels -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Revenue SVG Bar Chart (Left 2 cols) -->
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 card-shadow flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-sm">Weekly Collection Trends</h3>
+                  <p class="text-xs text-slate-400">Calculated fees collected past 7 days</p>
+                </div>
+                <span class="text-xs bg-slate-100 text-slate-600 font-semibold px-2 py-1 rounded">Past 7 Days</span>
+              </div>
+              
+              <!-- SVG Bar Chart Canvas -->
+              <div id="chart-revenue-container" class="w-full h-48 flex items-end justify-between gap-2 pt-4 px-2 border-b border-slate-100">
+                <!-- Dynamically injected bars in script.js -->
+              </div>
+              <div id="chart-revenue-labels" class="flex justify-between text-[11px] font-medium text-slate-400 mt-2 px-2">
+                <!-- Labels injected -->
+              </div>
+            </div>
+
+            <!-- Follow-up Alert Panel (Right 1 col) -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 card-shadow flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-slate-800 text-sm">Upcoming Follow-ups</h3>
+                <button onclick="window.ClinicApp.switchView('followups')" class="text-xs text-teal-600 hover:underline font-semibold">View All</button>
+              </div>
+              <div id="dash-followup-list" class="space-y-2.5 flex-1 overflow-y-auto max-h-56">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Today's Schedule Table -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800 text-base">Today's Appointment Schedule</h3>
+                <p class="text-xs text-slate-500">Live roster of patients queued for consultation</p>
+              </div>
+              <button onclick="window.ClinicApp.openAppointmentModal()" class="text-xs font-semibold text-teal-600 bg-teal-50 px-3 py-1.5 rounded-lg hover:bg-teal-100 transition">
+                + Add Appointment
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-400 uppercase text-[10px] tracking-wider">
+                    <th class="py-2.5 px-3">Time</th>
+                    <th class="py-2.5 px-3">Patient</th>
+                    <th class="py-2.5 px-3">Contact</th>
+                    <th class="py-2.5 px-3">Consultation Type</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-today-appointments-tbody" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- 2. PATIENTS VIEW -->
+        <section id="view-patients" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">Patient Directory</h2>
+              <p class="text-xs text-slate-500">Manage patient records, medical profiles and clinical visits</p>
+            </div>
+            <button onclick="window.ClinicApp.openPatientModal()" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs px-4 py-2 rounded-lg transition shadow-xs self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Add New Patient</span>
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+              <input type="text" id="patient-search-input" placeholder="Search by name, patient ID or phone number..." class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-teal-500">
+              <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="patient-filter-gender" class="text-xs px-2.5 py-2 border border-slate-200 rounded-lg text-slate-600 focus:outline-none">
+                <option value="">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Patients Table -->
+          <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-semibold">
+                  <tr>
+                    <th class="py-3 px-4">Patient</th>
+                    <th class="py-3 px-3">Patient ID</th>
+                    <th class="py-3 px-3">Age / Gender</th>
+                    <th class="py-3 px-3">Phone</th>
+                    <th class="py-3 px-3">Blood Group</th>
+                    <th class="py-3 px-3">Allergies</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="patients-table-body" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. APPOINTMENTS VIEW -->
+        <section id="view-appointments" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">Appointment Management</h2>
+              <p class="text-xs text-slate-500">Schedule, reschedule, filter and track patient visits</p>
+            </div>
+            <button onclick="window.ClinicApp.openAppointmentModal()" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs px-4 py-2 rounded-lg transition shadow-xs self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Book Appointment</span>
+            </button>
+          </div>
+
+          <!-- Tabs: List vs Calendar -->
+          <div class="flex items-center gap-3 border-b border-slate-200">
+            <button id="tab-apt-list" onclick="window.ClinicApp.switchAppointmentTab('list')" class="px-4 py-2 text-xs font-semibold tab-active">Appointments List</button>
+            <button id="tab-apt-calendar" onclick="window.ClinicApp.switchAppointmentTab('calendar')" class="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700">Calendar View</button>
+          </div>
+
+          <!-- Appointments List Tab -->
+          <div id="apt-subview-list" class="space-y-4">
+            <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap gap-2 items-center justify-between">
+              <div class="flex items-center gap-2">
+                <input type="date" id="apt-filter-date" class="text-xs px-3 py-1.5 border border-slate-200 rounded-lg">
+                <select id="apt-filter-status" class="text-xs px-3 py-1.5 border border-slate-200 rounded-lg">
+                  <option value="">All Statuses</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="No Show">No Show</option>
+                </select>
+              </div>
+              <button onclick="window.ClinicApp.resetAppointmentFilters()" class="text-xs text-slate-500 hover:text-slate-800 underline">Reset Filter</button>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-semibold">
+                    <tr>
+                      <th class="py-3 px-4">Date & Time</th>
+                      <th class="py-3 px-3">Patient Name</th>
+                      <th class="py-3 px-3">Phone</th>
+                      <th class="py-3 px-3">Reason</th>
+                      <th class="py-3 px-3">Type</th>
+                      <th class="py-3 px-3">Status</th>
+                      <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="appointments-table-body" class="divide-y divide-slate-100">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendar View Tab -->
+          <div id="apt-subview-calendar" class="hidden space-y-4 bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+            <div class="flex items-center justify-between mb-2">
+              <h3 id="cal-month-title" class="font-bold text-slate-800 text-base">May 2025</h3>
+              <div class="flex items-center gap-1">
+                <button onclick="window.ClinicApp.changeCalendarMonth(-1)" class="p-1.5 rounded hover:bg-slate-100 border border-slate-200">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button onclick="window.ClinicApp.changeCalendarMonth(1)" class="p-1.5 rounded hover:bg-slate-100 border border-slate-200">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center font-semibold text-[11px] text-slate-400 py-2 border-b border-slate-100">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="cal-grid" class="grid grid-cols-7 gap-1 min-h-[300px]">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. CONSULTATIONS VIEW -->
+        <section id="view-consultations" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">Clinical Consultations</h2>
+              <p class="text-xs text-slate-500">Record doctor clinical evaluations, diagnosis and treatment plans</p>
+            </div>
+            <button onclick="window.ClinicApp.openConsultationModal()" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs px-4 py-2 rounded-lg transition shadow-xs self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>New Consultation</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-semibold">
+                  <tr>
+                    <th class="py-3 px-4">Date</th>
+                    <th class="py-3 px-3">Patient</th>
+                    <th class="py-3 px-3">Complaints & Symptoms</th>
+                    <th class="py-3 px-3">Diagnosis</th>
+                    <th class="py-3 px-3">Follow-up Date</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="consultations-table-body" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PRESCRIPTIONS VIEW -->
+        <section id="view-prescriptions" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">Digital Prescriptions</h2>
+              <p class="text-xs text-slate-500">Generate, review, print and download prescriptions</p>
+            </div>
+            <button onclick="window.ClinicApp.openPrescriptionModal()" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs px-4 py-2 rounded-lg transition shadow-xs self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Create Prescription</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-semibold">
+                  <tr>
+                    <th class="py-3 px-4">Date</th>
+                    <th class="py-3 px-3">Patient</th>
+                    <th class="py-3 px-3">Diagnosis</th>
+                    <th class="py-3 px-3">Medicines Prescribed</th>
+                    <th class="py-3 px-3">Follow-up</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="prescriptions-table-body" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MEDICAL DOCUMENTS / REPORTS VIEW -->
+        <section id="view-documents" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">Medical Documents & Lab Vault</h2>
+              <p class="text-xs text-slate-500">Persistent cloud storage for lab reports, scan results, X-rays and patient files</p>
+            </div>
+            <button onclick="window.ClinicApp.openDocumentUploadModal()" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs px-4 py-2 rounded-lg transition shadow-xs self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Upload Medical Document</span>
+            </button>
+          </div>
+
+          <div id="documents-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- 7. BILLING & PAYMENTS VIEW -->
+        <section id="view-payments" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">Fees & Payment Management</h2>
+              <p class="text-xs text-slate-500">Track consultations, partial/full settlements, receipts and dues</p>
+            </div>
+            <button onclick="window.ClinicApp.openPaymentModal()" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs px-4 py-2 rounded-lg transition shadow-xs self-start">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              <span>Record Fee Payment</span>
+            </button>
+          </div>
+
+          <!-- Financial overview mini counters -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200">
+              <p class="text-xs text-slate-500 uppercase font-semibold">Total Revenue Collected</p>
+              <p id="billing-total-collected" class="text-xl font-bold text-emerald-700 mt-1">₹0.00</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200">
+              <p class="text-xs text-slate-500 uppercase font-semibold">Total Outstanding Balance</p>
+              <p id="billing-total-pending" class="text-xl font-bold text-amber-600 mt-1">₹0.00</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200">
+              <p class="text-xs text-slate-500 uppercase font-semibold">Total Invoiced Amount</p>
+              <p id="billing-total-invoiced" class="text-xl font-bold text-slate-800 mt-1">₹0.00</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-semibold">
+                  <tr>
+                    <th class="py-3 px-4">Receipt #</th>
+                    <th class="py-3 px-3">Date</th>
+                    <th class="py-3 px-3">Patient</th>
+                    <th class="py-3 px-3">Total Fee</th>
+                    <th class="py-3 px-3">Paid</th>
+                    <th class="py-3 px-3">Pending</th>
+                    <th class="py-3 px-3">Method</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-table-body" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. FOLLOW-UPS VIEW -->
+        <section id="view-followups" class="hidden space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">Patient Follow-up Tracker</h2>
+            <p class="text-xs text-slate-500">Monitor upcoming patient review visits and send direct WhatsApp reminders</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Upcoming Follow-ups -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                  Upcoming Scheduled Reviews
+                </h3>
+              </div>
+              <div id="followups-upcoming-list" class="space-y-3 max-h-96 overflow-y-auto">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <!-- Overdue Follow-ups -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  Past Due Follow-ups
+                </h3>
+              </div>
+              <div id="followups-overdue-list" class="space-y-3 max-h-96 overflow-y-auto">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. CLINIC REPORTS & ANALYTICS VIEW -->
+        <section id="view-reports" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">Reports & Analytics</h2>
+              <p class="text-xs text-slate-500">Comprehensive patient and financial intelligence with CSV export</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="window.ClinicApp.exportReportCSV()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs px-3.5 py-2 rounded-lg transition shadow-xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Export CSV Report</span>
+              </button>
+              <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-medium text-xs px-3.5 py-2 rounded-lg transition shadow-xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Print</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Matrix -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200">
+              <span class="text-[11px] uppercase font-semibold text-slate-400">Total Consultations</span>
+              <p id="rep-total-consultations" class="text-xl font-bold text-slate-800 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200">
+              <span class="text-[11px] uppercase font-semibold text-slate-400">Total Prescriptions</span>
+              <p id="rep-total-prescriptions" class="text-xl font-bold text-slate-800 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200">
+              <span class="text-[11px] uppercase font-semibold text-slate-400">Total Invoices</span>
+              <p id="rep-total-invoices" class="text-xl font-bold text-slate-800 mt-1">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200">
+              <span class="text-[11px] uppercase font-semibold text-slate-400">Lifetime Collection</span>
+              <p id="rep-lifetime-revenue" class="text-xl font-bold text-emerald-700 mt-1">₹0.00</p>
+            </div>
+          </div>
+
+          <!-- Detailed Audit Table -->
+          <div class="bg-white rounded-xl border border-slate-200 card-shadow p-4">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">Consolidated Clinic Activity Log</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                  <tr>
+                    <th class="py-2.5 px-3">Date</th>
+                    <th class="py-2.5 px-3">Type</th>
+                    <th class="py-2.5 px-3">Patient</th>
+                    <th class="py-2.5 px-3">Details</th>
+                    <th class="py-2.5 px-3 text-right">Amount (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-activity-tbody" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. CLINIC SETTINGS VIEW -->
+        <section id="view-settings" class="hidden space-y-6 max-w-4xl">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">Clinic Profile & Settings</h2>
+            <p class="text-xs text-slate-500">Configure clinic branding, practitioner information and public booking profile</p>
+          </div>
+
+          <form id="form-clinic-settings" class="space-y-6">
+            <!-- Branding Section (Logo and Avatar Upload) -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
+              <h3 class="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2">Clinic Branding & Visuals</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Clinic Logo -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-2">Clinic Logo (Displayed on Rx and Receipts)</label>
+                  <div class="flex items-center gap-4">
+                    <div id="preview-clinic-logo-box" class="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 overflow-hidden shrink-0">
+                      <span id="txt-no-logo" class="text-[10px] text-slate-400 text-center px-1">No Logo</span>
+                      <img id="img-clinic-logo-preview" class="w-full h-full object-cover hidden" alt="Logo preview">
+                    </div>
+                    <div>
+                      <input type="file" id="file-clinic-logo" accept="image/*" class="hidden">
+                      <button type="button" onclick="document.getElementById('file-clinic-logo').click()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">Upload Logo</button>
+                      <button type="button" id="btn-remove-logo" class="ml-2 text-xs text-rose-600 hover:underline">Remove</button>
+                      <p class="text-[10px] text-slate-400 mt-1">PNG, JPG, WebP. Compressed &lt; 200 KB</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Doctor Profile Photo -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-2">Doctor Profile Photo</label>
+                  <div class="flex items-center gap-4">
+                    <div id="preview-doc-avatar-box" class="w-16 h-16 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 overflow-hidden shrink-0">
+                      <span id="txt-no-avatar" class="text-[10px] text-slate-400 text-center px-1">No Photo</span>
+                      <img id="img-doc-avatar-preview" class="w-full h-full object-cover hidden" alt="Doctor avatar preview">
+                    </div>
+                    <div>
+                      <input type="file" id="file-doc-avatar" accept="image/*" class="hidden">
+                      <button type="button" onclick="document.getElementById('file-doc-avatar').click()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium">Upload Photo</button>
+                      <button type="button" id="btn-remove-avatar" class="ml-2 text-xs text-rose-600 hover:underline">Remove</button>
+                      <p class="text-[10px] text-slate-400 mt-1">Photo appears on doctor workspace</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clinic Details Form -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
+              <h3 class="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2">Practitioner & Clinic Info</h3>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Doctor Name *</label>
+                  <input type="text" id="settings-doctor-name" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-teal-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Clinic Name *</label>
+                  <input type="text" id="settings-clinic-name" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-teal-500">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Medical Qualification *</label>
+                  <input type="text" id="settings-qualification" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-teal-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Specialization *</label>
+                  <input type="text" id="settings-specialization" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-teal-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Default Consultation Fee (₹)</label>
+                  <input type="number" id="settings-default-fee" min="0" step="10" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-teal-500">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Clinic Contact Phone *</label>
+                  <input type="tel" id="settings-phone" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-teal-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Clinic Contact Email *</label>
+                  <input type="email" id="settings-email" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-teal-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Clinic Address (Printed on letterheads) *</label>
+                <textarea id="settings-address" rows="2" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-teal-500"></textarea>
+              </div>
+
+              <div class="pt-2">
+                <button type="submit" id="btn-save-settings" class="bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs px-5 py-2.5 rounded-lg shadow-sm transition">
+                  Save Clinic Settings
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+      </main>
+
+      <!-- MOBILE BOTTOM NAVIGATION (Hidden on Desktop) -->
+      <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 flex items-center justify-around py-2 px-1 text-[11px] shadow-lg">
+        <button data-view="dashboard" class="mobile-nav-item flex flex-col items-center text-teal-600 font-semibold">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Home</span>
+        </button>
+        <button data-view="patients" class="mobile-nav-item flex flex-col items-center text-slate-500">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Patients</span>
+        </button>
+        <button data-view="appointments" class="mobile-nav-item flex flex-col items-center text-slate-500">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Visits</span>
+        </button>
+        <button data-view="payments" class="mobile-nav-item flex flex-col items-center text-slate-500">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Billing</span>
+        </button>
+        <button id="mobile-menu-more-btn" class="flex flex-col items-center text-slate-500">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>More</span>
+        </button>
+      </nav>
+
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT PATIENT -->
+  <div id="modal-patient" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="modal-patient-title" class="font-bold text-slate-800 text-base">Add New Patient</h3>
+        <button onclick="window.ClinicApp.closeModal('modal-patient')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <form id="form-patient" class="space-y-4">
+        <input type="hidden" id="patient-record-id">
+
+        <!-- Photo Upload Mini Section -->
+        <div class="flex items-center gap-4 p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div id="patient-photo-preview" class="w-14 h-14 rounded-full bg-slate-200 flex items-center justify-center text-slate-400 font-bold overflow-hidden shrink-0">
+            <span id="patient-photo-fallback">P</span>
+            <img id="patient-photo-img" class="w-full h-full object-cover hidden" alt="Patient Photo">
+          </div>
+          <div>
+            <input type="file" id="patient-photo-input" accept="image/*" class="hidden">
+            <button type="button" onclick="document.getElementById('patient-photo-input').click()" class="text-xs bg-white border border-slate-300 px-3 py-1.5 rounded-lg font-medium text-slate-700 hover:bg-slate-100">
+              Upload Patient Photo
+            </button>
+            <p class="text-[10px] text-slate-400 mt-1">Direct upload to private medical storage</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name *</label>
+            <input type="text" id="p-name" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500" placeholder="Rajesh Kumar">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number *</label>
+            <input type="tel" id="p-phone" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:ring-1 focus:ring-teal-500" placeholder="+91 98765 00000">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Birth</label>
+            <input type="date" id="p-dob" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Age *</label>
+            <input type="number" id="p-age" min="0" max="130" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="35">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Gender *</label>
+            <select id="p-gender" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Blood Group</label>
+            <select id="p-blood" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="">Unknown</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Emergency Contact</label>
+            <input type="text" id="p-emergency" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Spouse: +91 99999 88888">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Address</label>
+          <input type="text" id="p-address" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Flat 101, Green View Apts, City">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-rose-600 mb-1">Known Allergies</label>
+            <input type="text" id="p-allergies" class="w-full px-3 py-2 text-xs border border-rose-200 bg-rose-50/30 rounded-lg" placeholder="Penicillin, Sulfa, Peanuts...">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pre-existing Medical Conditions</label>
+            <input type="text" id="p-conditions" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Hypertension, Type 2 Diabetes...">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="window.ClinicApp.closeModal('modal-patient')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" id="btn-save-patient" class="px-5 py-2 text-xs font-medium bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm">Save Patient</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BOOK / EDIT APPOINTMENT -->
+  <div id="modal-appointment" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="modal-appointment-title" class="font-bold text-slate-800 text-base">Schedule Appointment</h3>
+        <button onclick="window.ClinicApp.closeModal('modal-appointment')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <form id="form-appointment" class="space-y-4">
+        <input type="hidden" id="appointment-record-id">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Select Patient *</label>
+          <select id="apt-patient-id" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+            <option value="">-- Choose Existing Patient --</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Appointment Date *</label>
+            <input type="date" id="apt-date" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Time Slot *</label>
+            <select id="apt-time" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="09:00 AM">09:00 AM</option>
+              <option value="09:30 AM">09:30 AM</option>
+              <option value="10:00 AM">10:00 AM</option>
+              <option value="10:30 AM">10:30 AM</option>
+              <option value="11:00 AM">11:00 AM</option>
+              <option value="11:30 AM">11:30 AM</option>
+              <option value="12:00 PM">12:00 PM</option>
+              <option value="02:00 PM">02:00 PM</option>
+              <option value="02:30 PM">02:30 PM</option>
+              <option value="03:00 PM">03:00 PM</option>
+              <option value="03:30 PM">03:30 PM</option>
+              <option value="04:00 PM">04:00 PM</option>
+              <option value="04:30 PM">04:30 PM</option>
+              <option value="05:00 PM">05:00 PM</option>
+              <option value="05:30 PM">05:30 PM</option>
+              <option value="06:00 PM">06:00 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Consultation Type</label>
+            <select id="apt-type" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="First Visit">First Visit / New Issue</option>
+              <option value="Follow-up">Routine Follow-up</option>
+              <option value="Routine Checkup">General Wellness Check</option>
+              <option value="Emergency">Urgent / Walk-in</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select id="apt-status" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="Scheduled">Scheduled</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+              <option value="No Show">No Show</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Reason for Visit / Symptoms *</label>
+          <input type="text" id="apt-reason" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="e.g., High fever and body aches for 3 days">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="window.ClinicApp.closeModal('modal-appointment')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" id="btn-save-appointment" class="px-5 py-2 text-xs font-medium bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: START / EDIT CONSULTATION -->
+  <div id="modal-consultation" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="modal-consultation-title" class="font-bold text-slate-800 text-base">Doctor Consultation Record</h3>
+        <button onclick="window.ClinicApp.closeModal('modal-consultation')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <form id="form-consultation" class="space-y-4">
+        <input type="hidden" id="consultation-record-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Patient *</label>
+            <select id="cons-patient-id" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="">-- Select Patient --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Consultation Date *</label>
+            <input type="date" id="cons-date" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Chief Complaints & History of Illness *</label>
+          <textarea id="cons-complaints" rows="2" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Patient reports severe migraine attacks accompanied by nausea..."></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Vitals & Clinical Observations</label>
+            <textarea id="cons-observations" rows="2" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="BP: 120/80 mmHg, Pulse: 72 bpm, Temp: 98.6°F, SpO2: 99%"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-teal-700 mb-1">Clinical Diagnosis (Doctor Entered) *</label>
+            <textarea id="cons-diagnosis" rows="2" required class="w-full px-3 py-2 text-xs border border-teal-200 bg-teal-50/20 rounded-lg" placeholder="Manual doctor diagnosis, e.g., Acute Sinusitis"></textarea>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Treatment Plan & Doctor Instructions</label>
+          <textarea id="cons-notes" rows="2" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Steam inhalation twice daily, adequate hydration, avoid cold exposure"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Next Follow-up Date (Optional)</label>
+          <input type="date" id="cons-followup" class="w-full sm:w-1/2 px-3 py-2 text-xs border border-slate-300 rounded-lg">
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button type="button" id="btn-create-rx-from-cons" class="text-xs text-teal-600 font-semibold hover:underline">
+            + Proceed to Prescription for this Patient
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="window.ClinicApp.closeModal('modal-consultation')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+            <button type="submit" id="btn-save-consultation" class="px-5 py-2 text-xs font-medium bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm">Save Consultation</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DIGITAL PRESCRIPTION BUILDER -->
+  <div id="modal-prescription" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl max-h-[95vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="modal-rx-title" class="font-bold text-slate-800 text-base">Digital Prescription Generator</h3>
+        <button onclick="window.ClinicApp.closeModal('modal-prescription')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <form id="form-prescription" class="space-y-4">
+        <input type="hidden" id="prescription-record-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Patient *</label>
+            <select id="rx-patient-id" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="">-- Choose Patient --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Prescription Date *</label>
+            <input type="date" id="rx-date" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Diagnosis (Manual Doctor Entry) *</label>
+          <input type="text" id="rx-diagnosis" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Doctor entered diagnosis">
+        </div>
+
+        <!-- Medicine List Builder -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Prescribed Medicines</h4>
+            <button type="button" id="btn-add-medicine-row" class="text-xs text-teal-600 font-semibold hover:underline flex items-center gap-1">
+              + Add Medicine
+            </button>
+          </div>
+
+          <div id="rx-medicines-container" class="space-y-2">
+            <!-- Dynamically appended rows -->
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Special Instructions & Diet Advice</label>
+            <textarea id="rx-instructions" rows="2" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Take medicines after meals with warm water..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Review / Next Follow-up Date</label>
+            <input type="date" id="rx-followup" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="window.ClinicApp.closeModal('modal-prescription')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" id="btn-save-rx" class="px-5 py-2 text-xs font-medium bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm">Save Prescription</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MEDICAL DOCUMENT UPLOAD -->
+  <div id="modal-document" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="font-bold text-slate-800 text-base">Upload Medical Report / Document</h3>
+        <button onclick="window.ClinicApp.closeModal('modal-document')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <form id="form-document" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Select Patient *</label>
+          <select id="doc-patient-id" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+            <option value="">-- Choose Patient --</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Document Title *</label>
+            <input type="text" id="doc-title" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Chest X-Ray / Complete Blood Count">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category *</label>
+            <select id="doc-type" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="Blood Test">Blood Test Report</option>
+              <option value="X-Ray">X-Ray Scan</option>
+              <option value="MRI / CT Scan">MRI / CT Scan</option>
+              <option value="Ultrasound">Ultrasound</option>
+              <option value="Prescription">Previous Prescription</option>
+              <option value="Other">Other Clinical Document</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Medical Image File *</label>
+          <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center bg-slate-50">
+            <input type="file" id="doc-file-input" accept="image/jpeg,image/png,image/webp" required class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
+            <p class="text-[10px] text-slate-400 mt-2">JPG, PNG, WebP supported. File automatically optimized & compressed &lt; 200 KB before upload to private image vault.</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Doctor Notes on Report</label>
+          <textarea id="doc-notes" rows="2" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Notes regarding findings, normal ranges, or follow-up action"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="window.ClinicApp.closeModal('modal-document')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" id="btn-upload-doc" class="px-5 py-2 text-xs font-medium bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm">Upload & Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD PAYMENT & INVOICE -->
+  <div id="modal-payment" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="modal-payment-title" class="font-bold text-slate-800 text-base">Record Consultation Payment</h3>
+        <button onclick="window.ClinicApp.closeModal('modal-payment')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <form id="form-payment" class="space-y-4">
+        <input type="hidden" id="payment-record-id">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Patient *</label>
+          <select id="pay-patient-id" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+            <option value="">-- Choose Patient --</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Fee Amount (₹) *</label>
+            <input type="number" id="pay-total-fee" min="0" step="1" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Paid (₹) *</label>
+            <input type="number" id="pay-amount-paid" min="0" step="1" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="500">
+          </div>
+        </div>
+
+        <!-- Calculated Pending Fee Indicator -->
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between text-xs">
+          <span class="text-slate-600 font-medium">Calculated Balance Due:</span>
+          <span id="pay-calculated-pending" class="font-bold text-amber-600">₹0.00</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Method *</label>
+            <select id="pay-method" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI / GPay / PhonePe</option>
+              <option value="Card">Debit / Credit Card</option>
+              <option value="Bank Transfer">Bank Transfer / NEFT</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Date *</label>
+            <input type="date" id="pay-date" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes / Transaction Reference</label>
+          <input type="text" id="pay-notes" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="UPI Ref / Cheque No / Notes">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="window.ClinicApp.closeModal('modal-payment')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" id="btn-save-payment" class="px-5 py-2 text-xs font-medium bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm">Save & Generate Receipt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PATIENT PROFILE DETAIL VIEWER -->
+  <div id="modal-patient-profile" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl max-h-[95vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="font-bold text-slate-800 text-base">Complete Patient Medical Chart</h3>
+        <button onclick="window.ClinicApp.closeModal('modal-patient-profile')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <div id="profile-content" class="space-y-6">
+        <!-- Injected by script.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PUBLIC APPOINTMENT BOOKING PORTAL (PREVIEW & SHARING) -->
+  <div id="modal-public-booking" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <h3 class="font-bold text-slate-800 text-base">Public Patient Booking Portal</h3>
+          <p class="text-xs text-slate-500">Patients can book visits online via this public portal</p>
+        </div>
+        <button onclick="window.ClinicApp.closeModal('modal-public-booking')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+
+      <!-- Public Booking Link Box -->
+      <div class="bg-teal-50 border border-teal-200 p-3.5 rounded-xl mb-5 flex items-center justify-between gap-2">
+        <div class="truncate text-xs text-teal-900 font-mono" id="public-portal-url-display">
+          https://cliniccare.portal/book/apex-clinic
+        </div>
+        <button onclick="window.ClinicApp.copyPublicBookingLink()" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shrink-0">
+          Copy Link
+        </button>
+      </div>
+
+      <!-- Interactive Simulation Form (Allows real patient submission) -->
+      <div class="border border-slate-200 p-4 rounded-xl bg-slate-50 space-y-3">
+        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wide">Test Public Patient Booking Workflow</h4>
+        <form id="form-public-booking" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Your Full Name *</label>
+            <input type="text" id="public-patient-name" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="Patient Name">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number *</label>
+            <input type="tel" id="public-patient-phone" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="+91 98765 43210">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Preferred Date *</label>
+              <input type="date" id="public-apt-date" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Preferred Time *</label>
+              <select id="public-apt-time" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg">
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="11:30 AM">11:30 AM</option>
+                <option value="03:00 PM">03:00 PM</option>
+                <option value="05:30 PM">05:30 PM</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Reason for Visit *</label>
+            <input type="text" id="public-apt-reason" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" placeholder="e.g., Stomach ache for 2 days">
+          </div>
+          <button type="submit" class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium text-xs rounded-lg shadow-sm">
+            Submit Appointment Request
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT CONTAINER (HIDDEN UNTIL PRINT TRIGGERED) -->
+  <div id="print-container" class="hidden">
+    <!-- Dynamically injected Rx or Receipt for clean printing -->
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
