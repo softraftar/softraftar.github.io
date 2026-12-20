@@ -24,6 +24,11 @@
       "inputs": ["income", "expenses"],
       "formula": "income - expenses"
     },
+    "expense_validation": {
+      "type": "calculation",
+      "inputs": ["expense_amount", "balance"],
+      "formula": "expense_amount <= balance"
+    },
     "this_month_expenses": {
       "type": "calculation",
       "inputs": ["expenses", "month"],
