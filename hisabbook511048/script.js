@@ -3,6 +3,7 @@
  * Features:
  * - Auth (Register, Login, Logout, Forgot Password OTP)
  * - Offline Deterministic Financial Calculations (Indian Rupee formatting)
+ * - Strict Available Balance Validation for Expenses (blocks expenses > available balance)
  * - Private Image Worker (Canvas local compression <200KB, Auth Bearer retrieval)
  * - Generic Cloud Backend CRUD (POST/GET/PUT/DELETE /data)
  */
@@ -79,7 +80,7 @@
       toast.classList.remove('toast-slide');
       toast.classList.add('toast-fade');
       setTimeout(() => toast.remove(), 250);
-    }, 3800);
+    }, 4500);
   }
 
   // --- GENERIC CLOUD BACKEND API CLIENT ---
@@ -162,7 +163,6 @@
       if (!res.ok || !data.success || !Array.isArray(data.records)) {
         throw new Error(data.message || data.error || 'Failed to fetch transactions');
       }
-      // Return normalized objects
       return data.records.map(record => ({
         id: record.id,
         user_id: record.user_id,
@@ -231,7 +231,6 @@
 
   // --- PRIVATE IMAGE WORKER CLIENT ---
   const ImageWorker = {
-    // Resize & Compress Image strictly below 200 KB using Canvas
     async compressImage(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -242,7 +241,6 @@
             let width = img.width;
             let height = img.height;
 
-            // Constrain max dimension to 1200px
             const maxDimension = 1200;
             if (width > maxDimension || height > maxDimension) {
               if (width > height) {
@@ -259,7 +257,6 @@
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, width, height);
 
-            // Progressive quality reduction to ensure < 200KB
             let quality = 0.85;
             function attemptCompression() {
               canvas.toBlob(
@@ -307,7 +304,6 @@
       return data.image.id;
     },
 
-    // Fetch private authenticated image blob and return Object URL
     async fetchReceiptBlobUrl(token, imageId) {
       const res = await fetch(`${IMAGE_WORKER_URL}/image?id=${encodeURIComponent(imageId)}`, {
         method: 'GET',
@@ -338,7 +334,6 @@
   };
 
   // --- LOCAL BUSINESS LOGIC & DETERMINISTIC CALCULATIONS ---
-  // Mandatory: Runs purely inside browser JavaScript without Worker computation
   const Calculations = {
     calculateTotals(transactions) {
       let totalIncome = 0;
@@ -360,7 +355,7 @@
     calculateCurrentMonthExpenses(transactions) {
       const now = new Date();
       const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth(); // 0-indexed
+      const currentMonth = now.getMonth();
 
       let monthTotal = 0;
       for (const tx of transactions) {
@@ -397,7 +392,6 @@
         return { category, amount, percentage };
       });
 
-      // Sort descending by amount
       results.sort((a, b) => b.amount - a.amount);
       return { categories: results, total: overallTotal };
     },
@@ -471,7 +465,6 @@
     const { totalIncome, totalExpenses, balance } = Calculations.calculateTotals(appState.transactions);
     const monthExpenses = Calculations.calculateCurrentMonthExpenses(appState.transactions);
 
-    // Update Top Stat Cards
     document.getElementById('stat-total-income').textContent = formatINR(totalIncome);
     document.getElementById('stat-total-expenses').textContent = formatINR(totalExpenses);
     document.getElementById('stat-balance').textContent = formatINR(balance);
@@ -480,13 +473,8 @@
     const now = new Date();
     document.getElementById('stat-month-label').textContent = `${now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })} spend`;
 
-    // Render Monthly Trend Chart (SVG dynamic visual)
     renderMonthlyChart();
-
-    // Render Category Breakdown (Progress bars)
     renderCategoryBars();
-
-    // Render Recent 5 Transactions
     renderRecentList();
   }
 
@@ -627,13 +615,9 @@
     const monthVal = document.getElementById('filter-month').value;
 
     let filtered = appState.transactions.filter(tx => {
-      // Type
       if (typeVal !== 'all' && tx.type !== typeVal) return false;
-      // Category
       if (catVal !== 'all' && tx.category !== catVal) return false;
-      // Month (format YYYY-MM)
       if (monthVal && tx.date && !tx.date.startsWith(monthVal)) return false;
-      // Search
       if (searchVal) {
         const desc = (tx.description || '').toLowerCase();
         const cat = (tx.category || '').toLowerCase();
@@ -642,7 +626,6 @@
       return true;
     });
 
-    // Sort newest date first
     filtered.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 
     document.getElementById('filtered-count-label').textContent = `Showing ${filtered.length} of ${appState.transactions.length} records`;
@@ -708,12 +691,10 @@
     const periodRecords = Calculations.filterByPeriod(appState.transactions, period);
     const { totalIncome, totalExpenses, balance } = Calculations.calculateTotals(periodRecords);
 
-    // Period Totals
     document.getElementById('report-income').textContent = formatINR(totalIncome);
     document.getElementById('report-expense').textContent = formatINR(totalExpenses);
     document.getElementById('report-net').textContent = formatINR(balance);
 
-    // Breakdown
     const catContainer = document.getElementById('report-category-list');
     catContainer.innerHTML = '';
     const breakdown = Calculations.calculateCategoryBreakdown(periodRecords, 'expense');
@@ -737,7 +718,6 @@
       });
     }
 
-    // Period record list
     const recContainer = document.getElementById('report-period-records');
     recContainer.innerHTML = '';
     if (periodRecords.length === 0) {
@@ -793,7 +773,6 @@
   function switchTab(tabId) {
     appState.activeTab = tabId;
 
-    // Sidebar and Mobile nav classes
     document.querySelectorAll('.nav-item').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tab === tabId);
     });
@@ -801,7 +780,6 @@
       btn.classList.toggle('active', btn.dataset.tab === tabId);
     });
 
-    // Panels
     document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
     const activePanel = document.getElementById(`view-${tabId}`);
     if (activePanel) {
@@ -828,7 +806,6 @@
       appState.transactions = records;
       if (!silent) showToast('Data synced with cloud', 'success');
 
-      // Re-render the active view
       if (appState.activeTab === 'dashboard') renderDashboard();
       else if (appState.activeTab === 'transactions') renderTransactionsView();
       else if (appState.activeTab === 'reports') renderReportsView();
@@ -870,7 +847,6 @@
         document.getElementById('receipt-size').textContent = 'Uploaded';
         document.getElementById('receipt-upload-prompt').classList.add('hidden');
         document.getElementById('receipt-preview-container').classList.remove('hidden');
-        // Fetch private image preview safely
         ImageWorker.fetchReceiptBlobUrl(appState.token, tx.image_id)
           .then(url => {
             document.getElementById('receipt-preview-img').src = url;
@@ -1007,10 +983,8 @@
         btn.disabled = true;
         btn.innerHTML = `<span>Creating Account...</span>`;
 
-        // Step 1: Call register (never expect token)
         await API.register(email, password);
 
-        // Step 2: Auto login to obtain token
         const loginRes = await API.login(email, password);
         appState.token = loginRes.token;
         appState.userEmail = email;
@@ -1138,7 +1112,7 @@
       fileInput.value = '';
     });
 
-    // Save Transaction Form (Create or Update)
+    // Save Transaction Form (Create or Update with Available Balance Check)
     document.getElementById('form-transaction')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (appState.isSubmitting) return;
@@ -1165,9 +1139,53 @@
       try {
         appState.isSubmitting = true;
         saveBtn.disabled = true;
+
+        // Validation: Prevent Expenses Exceeding Available Balance
+        // Available Balance = Total Income - Total Expenses
+        if (type === 'expense') {
+          saveBtn.innerHTML = `<span>Checking Balance...</span>`;
+
+          // Recalculate balance using the latest saved transactions directly from the cloud database
+          // to prevent concurrent requests or stale local state from bypassing the check
+          const latestRecords = await API.fetchTransactions(appState.token);
+          appState.transactions = latestRecords;
+
+          let totalIncome = 0;
+          let totalExpenses = 0;
+
+          for (const tx of latestRecords) {
+            // When editing an existing transaction, exclude its previous version from recalculation
+            if (editId && tx.id === editId) continue;
+
+            const amt = parseFloat(tx.amount) || 0;
+            if (tx.type === 'income') {
+              totalIncome += amt;
+            } else if (tx.type === 'expense') {
+              totalExpenses += amt;
+            }
+          }
+
+          const availableBalance = totalIncome - totalExpenses;
+
+          // Block if expense amount is strictly greater than available balance
+          if (amount > availableBalance) {
+            const formattedBalance = Number.isInteger(availableBalance)
+              ? availableBalance
+              : Number(availableBalance.toFixed(2));
+
+            showToast(`Insufficient Balance! Your available balance is ₹${formattedBalance}. You cannot add an expense greater than your available balance.`, 'error');
+
+            // Abort save: do not create transaction and do not upload receipt
+            appState.isSubmitting = false;
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = `<span id="btn-save-tx-label">${editId ? 'Update Transaction' : 'Save Transaction'}</span>`;
+            return;
+          }
+        }
+
         saveBtn.innerHTML = `<span>Saving...</span>`;
 
-        // If a new compressed image blob exists, upload it to the image worker first
+        // If validation passed and a receipt photo was picked, upload it to the image worker now
         if (appState.compressedReceiptBlob) {
           saveBtn.innerHTML = `<span>Uploading Receipt...</span>`;
           imageId = await ImageWorker.uploadReceipt(appState.token, appState.compressedReceiptBlob, 'receipt.jpg');
@@ -1199,7 +1217,7 @@
       } finally {
         appState.isSubmitting = false;
         saveBtn.disabled = false;
-        saveBtn.innerHTML = `<span id="btn-save-tx-label">Save Transaction</span>`;
+        saveBtn.innerHTML = `<span id="btn-save-tx-label">${editId ? 'Update Transaction' : 'Save Transaction'}</span>`;
       }
     });
 
@@ -1246,7 +1264,6 @@
         btn.disabled = true;
         btn.textContent = 'Deleting...';
 
-        // Check if there's a receipt image to delete
         const tx = appState.transactions.find(t => t.id === id);
         if (tx && tx.image_id) {
           ImageWorker.deleteReceipt(appState.token, tx.image_id);
