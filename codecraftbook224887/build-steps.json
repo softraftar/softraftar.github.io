@@ -1,0 +1,88 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Define Project Architecture and Metadata",
+      "description": "Establish the eBook landing page metadata, responsive typography, and Tailwind CSS v4 setup.",
+      "files": ["app-meta.json", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Configure Offline Business Logic Schema",
+      "description": "Define calculation schemas for bundle tier discounts, currency conversions, and promo code verification in api_schema.json.",
+      "files": ["api_schema.json"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Design Global Responsive Layout & Navigation",
+      "description": "Create sticky header with branding, navigation links, theme indicators, and primary call-to-action buttons.",
+      "files": ["index.html", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Build Dynamic Hero Section with 3D Book Showcase",
+      "description": "Develop the high-converting hero banner featuring badges, book mockups, social proof counters, and instant preview triggers.",
+      "files": ["index.html", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Construct Tech Stack & Value Proposition Matrix",
+      "description": "Build interactive feature highlights covering Full-Stack, System Design, DevOps, and AI engineering.",
+      "files": ["index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Implement Interactive Curriculum Accordion",
+      "description": "Build an expandable multi-module syllabus detailing 12 technical chapters with reading times and code repo references.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Develop Interactive In-Browser Chapter Reader Modal",
+      "description": "Create an immersive modal for visitors to read Chapter 1 immediately with dark mode syntax highlighting.",
+      "files": ["index.html", "script.js", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Create Live Code Playground Previewer",
+      "description": "Build an interactive tabbed code preview component highlighting real code architecture from the eBook.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Implement Pricing Calculator and Currency Switcher",
+      "description": "Code dynamic price computations with real-time promo discounts, currency conversions, and bundle selection.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Implement Social Proof, Testimonials, and Author Section",
+      "description": "Render credible reviews from industry engineers, author background credentials, and trust badges.",
+      "files": ["index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Build Checkout & Sample Download Lead Modal",
+      "description": "Develop an interactive checkout flow with instant download dispatch simulator and toast alerts.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 12,
+      "title": "Building codecraftbook",
+      "description": "Finalize integration, verify smooth scrolling, test responsive viewports, and polish animations.",
+      "files": ["index.html", "style.css", "script.js"],
+      "status": "pending"
+    }
+  ]
+}
