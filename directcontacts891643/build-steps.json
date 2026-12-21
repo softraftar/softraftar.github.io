@@ -1,0 +1,88 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Define project metadata and cloud schema",
+      "description": "Configure app identity, backend endpoints, and schema for seamless contact submissions without user login friction.",
+      "files": ["app-meta.json", "api_schema.json"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Structure semantic HTML form layout",
+      "description": "Build modern HTML5 layout including name, phone, address fields, interactive badges, real-time feedback, and record tables.",
+      "files": ["index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Integrate Tailwind CSS v4 CDN and styles",
+      "description": "Apply Tailwind CSS browser script along with custom style utilities and responsive typography.",
+      "files": ["index.html", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Implement IndexedDB local storage engine",
+      "description": "Create client-side IndexedDB repository to ensure zero-latency local database storage immediately without login.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Setup background zero-login cloud synchronization",
+      "description": "Implement transparent device session generation with automated register and login to interface with the generic /data API.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Build contact submission handler",
+      "description": "Process Name, Phone, and Address inputs, perform client-side sanitization, and commit records to the database.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Render saved entries and live data stream",
+      "description": "Render stored contact records with relative timestamps, quick action triggers, and copy buttons.",
+      "files": ["script.js", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Develop record editing and deletion workflow",
+      "description": "Provide instant in-place record updates and deletions that synchronize across local and cloud database tiers.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Incorporate deterministic metrics and calculations",
+      "description": "Calculate total entries, daily submissions, phone number validity rates, and address density locally in JavaScript.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Add search, filter, and CSV export utilities",
+      "description": "Allow instant real-time searching through saved records and single-click CSV export directly from database records.",
+      "files": ["script.js", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Refine responsive user experience and toasts",
+      "description": "Fine-tune UI responsiveness, micro-interactions, input focus states, and dynamic status banners.",
+      "files": ["style.css", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 12,
+      "title": "Building directcontacts",
+      "description": "Finalize verification of full end-to-end form submission, dual-tier database persistence, and clean presentation.",
+      "files": ["index.html", "style.css", "script.js"],
+      "status": "pending"
+    }
+  ]
+}
