@@ -1,0 +1,24 @@
+{
+  "backend": true,
+  "api_base_url": "https://trumpledroid-api.cloudbeta28624.workers.dev",
+  "roles": {
+    "user": ["own"]
+  },
+  "collections": {
+    "submissions": {
+      "fields": {
+        "name": "string",
+        "phone": "string",
+        "address": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    }
+  },
+  "logic": {
+    "total_submissions": {
+      "type": "calculation",
+      "inputs": ["total_count"],
+      "formula": "total_count"
+    }
+  }
+}
