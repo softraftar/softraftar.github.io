@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>directcontacts</title>
+  <!-- Tailwind CSS v4 Browser CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-['Plus_Jakarta_Sans',sans-serif] antialiased">
+  <!-- Toast Notification Hub -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30 font-extrabold text-lg">
+          DC
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
+            DirectContacts
+            <span class="text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+              No Login Needed
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">Instant Database Submission</p>
+        </div>
+      </div>
+
+      <!-- Sync / DB Status Badge -->
+      <div class="flex items-center gap-3">
+        <div id="dbStatusPill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="statusDot"></span>
+          <span id="statusText">Initializing DB...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    
+    <!-- Top Metric Overview -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 transition-all hover:border-slate-700">
+        <p class="text-xs font-medium text-slate-400">Total Entries</p>
+        <p id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
+        <span class="text-[11px] text-slate-500">Persistent in DB</span>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 transition-all hover:border-slate-700">
+        <p class="text-xs font-medium text-slate-400">Added Today</p>
+        <p id="statToday" class="text-2xl sm:text-3xl font-extrabold text-indigo-400 mt-1">0</p>
+        <span class="text-[11px] text-slate-500">Last 24 hours</span>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 transition-all hover:border-slate-700">
+        <p class="text-xs font-medium text-slate-400">Valid Phone Numbers</p>
+        <p id="statValidPhone" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">100%</p>
+        <span class="text-[11px] text-slate-500">Format verified</span>
+      </div>
+      <div class="bg-slate-800/60 border border-slate-800 rounded-2xl p-4 transition-all hover:border-slate-700">
+        <p class="text-xs font-medium text-slate-400">Storage Engine</p>
+        <p class="text-base sm:text-lg font-bold text-slate-200 mt-2 truncate">IndexedDB + Cloud</p>
+        <span class="text-[11px] text-emerald-400">Active sync</span>
+      </div>
+    </div>
+
+    <!-- Layout Grid: Form on Left, Records List on Right -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Submission Form Card (5 cols) -->
+      <section class="lg:col-span-5 bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-36 h-36 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="mb-6">
+          <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+            Submit New Contact
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Fill in the details below. Data is saved directly to the database without requiring an account or login.
+          </p>
+        </div>
+
+        <form id="contactForm" class="space-y-4" novalidate>
+          <!-- Full Name -->
+          <div>
+            <label for="inputName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Full Name <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <input 
+                type="text" 
+                id="inputName" 
+                name="name" 
+                required 
+                placeholder="e.g. Sarah Jenkins"
+                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+              >
+            </div>
+            <p id="nameError" class="text-xs text-rose-400 mt-1 hidden"></p>
+          </div>
+
+          <!-- Phone Number -->
+          <div>
+            <label for="inputPhone" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Phone Number <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <input 
+                type="tel" 
+                id="inputPhone" 
+                name="phone" 
+                required 
+                placeholder="e.g. +1 (555) 234-5678"
+                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+              >
+            </div>
+            <p id="phoneError" class="text-xs text-rose-400 mt-1 hidden"></p>
+          </div>
+
+          <!-- Address -->
+          <div>
+            <label for="inputAddress" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+              Address <span class="text-rose-400">*</span>
+            </label>
+            <textarea 
+              id="inputAddress" 
+              name="address" 
+              rows="3" 
+              required 
+              placeholder="e.g. 742 Evergreen Terrace, Springfield, OR 97477"
+              class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all resize-none"
+            ></textarea>
+            <div class="flex justify-between items-center mt-1">
+              <p id="addressError" class="text-xs text-rose-400 hidden"></p>
+              <span id="charCount" class="text-[11px] text-slate-500 ml-auto">0 characters</span>
+            </div>
+          </div>
+
+          <!-- Submit Buttons -->
+          <div class="pt-2 flex items-center gap-3">
+            <button 
+              type="submit" 
+              id="submitBtn" 
+              class="flex-1 bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer text-sm"
+            >
+              <span id="submitSpinner" class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin hidden"></span>
+              <span id="submitBtnText">Save to Database</span>
+            </button>
+            <button 
+              type="button" 
+              id="resetFormBtn"
+              class="bg-slate-700/60 hover:bg-slate-700 text-slate-300 py-2.5 px-3.5 rounded-xl text-sm font-medium transition cursor-pointer"
+              title="Clear input fields"
+            >
+              Clear
+            </button>
+          </div>
+
+          <!-- Privacy / Direct Save Info -->
+          <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800 text-xs text-slate-400 flex items-start gap-2.5">
+            <span class="text-indigo-400 text-sm mt-0.5">ℹ️</span>
+            <span>
+              Your submission commits directly to the local IndexedDB and synchronizes securely with the cloud datastore. No authentication credentials or sign-up forms are prompted.
+            </span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Database Records Display (7 cols) -->
+      <section class="lg:col-span-7 space-y-4">
+        
+        <!-- Controls Header: Search & Export -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+          <!-- Search Bar -->
+          <div class="relative w-full sm:w-72">
+            <input 
+              type="text" 
+              id="searchInput" 
+              placeholder="Search name, phone, or address..."
+              class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+            >
+            <span class="absolute left-3 top-2.5 text-slate-400 text-xs">🔍</span>
+          </div>
+
+          <!-- Actions: Export CSV / Refresh -->
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <button 
+              id="exportCsvBtn" 
+              class="px-3 py-2 bg-slate-700/70 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer border border-slate-600/60"
+            >
+              <span>📥</span> Export CSV
+            </button>
+            <button 
+              id="refreshBtn" 
+              class="px-3 py-2 bg-slate-700/70 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition cursor-pointer border border-slate-600/60"
+              title="Refresh database records"
+            >
+              <span>🔄</span> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Records List Container -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/60">
+            <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">
+              Saved Entries (<span id="recordCount">0</span>)
+            </h3>
+            <span class="text-xs text-slate-400" id="sortLabel">Sorted by: Newest</span>
+          </div>
+
+          <!-- Records Output Area -->
+          <div id="recordsContainer" class="space-y-3 min-h-[220px]">
+            <!-- Rendered Dynamically via script.js -->
+            <div id="loadingState" class="py-12 text-center text-slate-400">
+              <div class="w-7 h-7 border-2 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mx-auto mb-2"></div>
+              <p class="text-xs">Accessing database records...</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Edit Record Modal -->
+  <div id="editModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
+      <h3 class="text-lg font-bold text-white mb-4">Edit Saved Entry</h3>
+      <input type="hidden" id="editRecordId">
+      
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Name</label>
+          <input type="text" id="editName" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Phone</label>
+          <input type="tel" id="editPhone" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Address</label>
+          <textarea id="editAddress" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="cancelEditBtn" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-xl cursor-pointer">
+          Cancel
+        </button>
+        <button id="saveEditBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl cursor-pointer shadow-md">
+          Update Entry
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
