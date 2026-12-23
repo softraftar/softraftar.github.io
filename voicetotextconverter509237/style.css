@@ -39,13 +39,70 @@
   animation: micPulse 1.6s infinite;
 }
 
+/* Speech Playback Animated Wave Bars */
+.tts-wave-bar {
+  display: inline-block;
+  width: 3px;
+  height: 12px;
+  background-color: #34d399;
+  border-radius: 9999px;
+  margin: 0 1px;
+  animation: soundWave 1s ease-in-out infinite;
+}
+
+.tts-wave-bar:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.tts-wave-bar:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.tts-wave-bar:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.tts-wave-bar:nth-child(4) {
+  animation-delay: 0.2s;
+}
+
+@keyframes soundWave {
+  0%, 100% {
+    height: 4px;
+    transform: scaleY(0.4);
+  }
+  50% {
+    height: 14px;
+    transform: scaleY(1);
+  }
+}
+
+/* Fade in animation */
+@keyframes fadeInAnim {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInAnim 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Audio Player Stylings */
+audio::-webkit-media-controls-panel {
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+
 /* Print styling */
 @media print {
   body {
     background-color: #ffffff !important;
     color: #0f172a !important;
   }
-  header, footer, #waveform-canvas, .no-print, button, #toast {
+  header, footer, #waveform-canvas, .no-print, button, #toast, #tts-audio-toolbar, #mic-recorded-clip-card {
     display: none !important;
   }
   #transcript-editor {
