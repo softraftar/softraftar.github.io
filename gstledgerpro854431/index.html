@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gstledgerpro - Accounting, GST Billing & E-Way Bill</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen antialiased flex flex-col font-sans">
+  
+  <!-- Global Notification / Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- AUTH SCREEN (Shown if not logged in) -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+    <div class="w-full max-w-md bg-slate-800/90 border border-slate-700/80 rounded-2xl shadow-2xl p-6 md:p-8 backdrop-blur-xl">
+      <div class="flex items-center justify-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-white">GSTLedger<span class="text-indigo-400">Pro</span></h1>
+          <p class="text-xs text-slate-400">Enterprise Accounting & E-Way Portal</p>
+        </div>
+      </div>
+
+      <!-- Auth Tab Switcher -->
+      <div class="flex border-b border-slate-700 mb-6" id="auth-tabs">
+        <button type="button" id="tab-login-btn" class="flex-1 pb-3 text-sm font-semibold text-indigo-400 border-b-2 border-indigo-500 transition-colors">Sign In</button>
+        <button type="button" id="tab-register-btn" class="flex-1 pb-3 text-sm font-semibold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition-colors">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Company / User Email</label>
+          <input type="email" id="login-email" required placeholder="owner@company.com" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-medium text-slate-300">Password</label>
+            <button type="button" id="forgot-password-link" class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">Forgot Password?</button>
+          </div>
+          <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+        <button type="submit" id="login-btn-submit" class="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm rounded-lg shadow-lg shadow-indigo-600/30 transition duration-150 flex items-center justify-center gap-2">
+          <span>Log In to Dashboard</span>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Company / Owner Email</label>
+          <input type="email" id="reg-email" required placeholder="billing@yourfirm.com" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Create Password</label>
+          <input type="password" id="reg-password" required placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+        <p class="text-xs text-slate-400">Admin accounts can add and manage up to 4 operator/staff logins.</p>
+        <button type="submit" id="reg-btn-submit" class="w-full mt-2 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm rounded-lg shadow-lg shadow-emerald-600/30 transition duration-150 flex items-center justify-center gap-2">
+          <span>Create Organization Account</span>
+        </button>
+      </form>
+
+      <!-- Forgot Password Modal Embedded inside Auth -->
+      <div id="forgot-password-modal" class="hidden mt-4 pt-4 border-t border-slate-700 space-y-3">
+        <h3 class="text-sm font-semibold text-slate-200">Reset Password (Email OTP)</h3>
+        <div id="otp-step-1">
+          <label class="block text-xs text-slate-400 mb-1">Enter your registered email for OTP</label>
+          <div class="flex gap-2">
+            <input type="email" id="otp-email" placeholder="name@domain.com" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm">
+            <button type="button" id="btn-request-otp" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold rounded-lg">Send OTP</button>
+          </div>
+        </div>
+        <div id="otp-step-2" class="space-y-2 hidden">
+          <input type="text" id="otp-code" placeholder="6-digit OTP code" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm">
+          <input type="password" id="otp-new-pass" placeholder="New Password" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm">
+          <div class="flex gap-2">
+            <button type="button" id="btn-reset-password" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold rounded-lg">Confirm Reset</button>
+            <button type="button" id="btn-cancel-otp" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-xs rounded-lg">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER (Rendered after successful login) -->
+  <div id="app-container" class="hidden flex-1 flex flex-col min-h-screen">
+    
+    <!-- Top App Header -->
+    <header class="bg-slate-800/90 border-b border-slate-700 sticky top-0 z-30 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        
+        <!-- Brand & Mobile Menu Button -->
+        <div class="flex items-center gap-3">
+          <button id="mobile-menu-toggle" type="button" class="md:hidden p-2 text-slate-400 hover:text-white rounded-lg focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center font-bold text-white shadow-md shadow-indigo-500/30">G</span>
+            <div>
+              <span class="font-bold text-lg text-white tracking-tight">GSTLedger<span class="text-indigo-400 font-normal">Pro</span></span>
+              <span id="role-badge" class="ml-2 text-[10px] px-2 py-0.5 rounded-full font-mono uppercase bg-indigo-900/60 text-indigo-300 border border-indigo-700">Owner</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Bar -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-medium">
+          <button data-nav="dashboard" class="nav-tab px-3 py-2 rounded-lg text-indigo-300 bg-slate-700/60 hover:text-white transition">Dashboard</button>
+          <button data-nav="invoices" class="nav-tab px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/40 transition">Invoicing & GST</button>
+          <button data-nav="eway" class="nav-tab px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/40 transition">E-Way Bills</button>
+          <button data-nav="ledger" class="nav-tab px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/40 transition">Hisab & Ledger</button>
+          <button data-nav="customers" class="nav-tab px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/40 transition">Parties</button>
+          <button data-nav="items" class="nav-tab px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/40 transition">Items</button>
+          <button data-nav="staff" id="nav-staff-btn" class="nav-tab px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700/40 transition">Staff (5 Users)</button>
+        </nav>
+
+        <!-- User Controls -->
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:block text-right">
+            <div id="user-display-email" class="text-xs font-medium text-slate-200">user@company.com</div>
+            <div class="text-[10px] text-emerald-400 flex items-center justify-end gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online
+            </div>
+          </div>
+          <button id="logout-btn" title="Sign Out" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700/50 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Navigation -->
+      <div id="mobile-nav-panel" class="md:hidden hidden border-t border-slate-700 bg-slate-800 px-4 pt-2 pb-4 space-y-1">
+        <button data-nav="dashboard" class="nav-tab-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm text-indigo-300 bg-slate-700/50 font-medium">Dashboard</button>
+        <button data-nav="invoices" class="nav-tab-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm text-slate-300 font-medium">Invoicing & GST</button>
+        <button data-nav="eway" class="nav-tab-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm text-slate-300 font-medium">E-Way Bills</button>
+        <button data-nav="ledger" class="nav-tab-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm text-slate-300 font-medium">Hisab & Ledger</button>
+        <button data-nav="customers" class="nav-tab-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm text-slate-300 font-medium">Parties Master</button>
+        <button data-nav="items" class="nav-tab-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm text-slate-300 font-medium">Items Master</button>
+        <button data-nav="staff" id="mobile-nav-staff-btn" class="nav-tab-mobile w-full text-left px-3 py-2.5 rounded-lg text-sm text-slate-300 font-medium">Staff Management</button>
+      </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+      <!-- ================= SECTION: DASHBOARD ================= -->
+      <section id="section-dashboard" class="space-y-6">
+        
+        <!-- Quick stats grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-400">Total Billed Sales</div>
+            <div id="dash-total-sales" class="text-xl sm:text-2xl font-bold text-white mt-1">₹0.00</div>
+            <div class="text-[11px] text-slate-500 mt-1"><span id="dash-invoice-count">0</span> Invoices generated</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-400">Net GST Output Tax</div>
+            <div id="dash-total-gst" class="text-xl sm:text-2xl font-bold text-indigo-400 mt-1">₹0.00</div>
+            <div class="text-[11px] text-slate-500 mt-1">CGST + SGST + IGST</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-400">Pending Receivables</div>
+            <div id="dash-receivables" class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">₹0.00</div>
+            <div class="text-[11px] text-slate-500 mt-1">From party ledgers</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-4 shadow-sm">
+            <div class="text-xs font-medium text-slate-400">Net Payables Due</div>
+            <div id="dash-payables" class="text-xl sm:text-2xl font-bold text-rose-400 mt-1">₹0.00</div>
+            <div class="text-[11px] text-slate-500 mt-1">Vendor balances</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions & GSTR-1 Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-slate-800/80 border border-slate-700/80 rounded-xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-semibold text-white">GSTR-1 Tax Summary (Current Period)</h3>
+                <p class="text-xs text-slate-400">Aggregated from tax invoices</p>
+              </div>
+              <button id="export-gstr1-csv" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs font-medium rounded-lg text-slate-200 transition">Export CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="text-slate-400 border-b border-slate-700">
+                    <th class="py-2">Component</th>
+                    <th class="py-2 text-right">Taxable Value</th>
+                    <th class="py-2 text-right">Tax Amount</th>
+                    <th class="py-2 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700/50 text-slate-200" id="dash-gstr1-body">
+                  <tr>
+                    <td class="py-2.5 font-medium">Intra-State (CGST + SGST)</td>
+                    <td class="py-2.5 text-right font-mono" id="dash-intra-taxable">₹0.00</td>
+                    <td class="py-2.5 text-right font-mono" id="dash-intra-tax">₹0.00</td>
+                    <td class="py-2.5 text-right font-mono" id="dash-intra-total">₹0.00</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 font-medium">Inter-State (IGST)</td>
+                    <td class="py-2.5 text-right font-mono" id="dash-inter-taxable">₹0.00</td>
+                    <td class="py-2.5 text-right font-mono" id="dash-inter-tax">₹0.00</td>
+                    <td class="py-2.5 text-right font-mono" id="dash-inter-total">₹0.00</td>
+                  </tr>
+                  <tr class="font-bold text-white bg-slate-700/30">
+                    <td class="py-2.5">Total Sales Revenue</td>
+                    <td class="py-2.5 text-right font-mono" id="dash-total-taxable">₹0.00</td>
+                    <td class="py-2.5 text-right font-mono text-indigo-400" id="dash-grand-tax">₹0.00</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-400" id="dash-grand-total">₹0.00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Shortcuts & Activity Panel -->
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="font-semibold text-white mb-2">Instant Operations</h3>
+              <p class="text-xs text-slate-400 mb-4">Fast entry shortcuts for operators & admin.</p>
+              <div class="space-y-2.5">
+                <button type="button" onclick="window.switchTab('invoices'); window.openCreateInvoiceModal();" class="w-full text-left p-2.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 flex items-center justify-between text-indigo-300 text-xs font-medium transition">
+                  <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    New GST Tax Invoice
+                  </span>
+                  <span>→</span>
+                </button>
+                <button type="button" onclick="window.switchTab('ledger'); window.openNewLedgerModal();" class="w-full text-left p-2.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 flex items-center justify-between text-emerald-300 text-xs font-medium transition">
+                  <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                    Record Payment / Entry
+                  </span>
+                  <span>→</span>
+                </button>
+                <button type="button" onclick="window.switchTab('eway'); window.openNewEwayModal();" class="w-full text-left p-2.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/30 flex items-center justify-between text-sky-300 text-xs font-medium transition">
+                  <span class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+                    Draft E-Way Consignment
+                  </span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-700/60 text-[11px] text-slate-400">
+              System supports 1 Owner + 4 Operator roles with full separation and offline billing calculation.
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Invoices & Recent Ledger Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-5">
+            <h4 class="font-semibold text-white mb-3 text-sm">Recent Invoices</h4>
+            <div id="dash-recent-invoices" class="space-y-2 text-xs">
+              <div class="text-slate-400 py-4 text-center">No invoices recorded yet.</div>
+            </div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-5">
+            <h4 class="font-semibold text-white mb-3 text-sm">Recent Ledger Entries (Cash/Bank/Credit)</h4>
+            <div id="dash-recent-ledger" class="space-y-2 text-xs">
+              <div class="text-slate-400 py-4 text-center">No ledger entries recorded yet.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: INVOICES & GST BILLING ================= -->
+      <section id="section-invoices" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white tracking-tight">GST Invoicing & Billing</h2>
+            <p class="text-xs text-slate-400">Generate B2B/B2C GST tax invoices, manage item rates, print bills</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-invoices-csv" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-xs font-medium rounded-lg text-white transition">Export CSV</button>
+            <button id="btn-open-new-invoice" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold rounded-lg text-white shadow-md shadow-indigo-600/30 transition flex items-center gap-1.5">
+              <span>+ Create Tax Invoice</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+          <div class="relative flex-1 w-full">
+            <input type="text" id="invoice-search-input" placeholder="Search by Invoice #, Party Name, or GSTIN..." class="w-full pl-9 pr-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <select id="invoice-status-filter" class="w-full sm:w-44 px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200">
+            <option value="all">All Payment Statuses</option>
+            <option value="Paid">Paid</option>
+            <option value="Unpaid">Unpaid / Due</option>
+            <option value="Partial">Partial</option>
+          </select>
+        </div>
+
+        <!-- Invoices List / Table -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl overflow-hidden shadow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider font-mono">
+                <tr>
+                  <th class="p-3">Inv No & Date</th>
+                  <th class="p-3">Party Name & GSTIN</th>
+                  <th class="p-3">Supply Type</th>
+                  <th class="p-3 text-right">Taxable</th>
+                  <th class="p-3 text-right">Tax (CGST+SGST/IGST)</th>
+                  <th class="p-3 text-right">Invoice Total</th>
+                  <th class="p-3 text-center">Status</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="invoices-table-body" class="divide-y divide-slate-700/50 text-slate-300">
+                <tr>
+                  <td colspan="8" class="p-6 text-center text-slate-400">Loading invoices...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: E-WAY BILLS ================= -->
+      <section id="section-eway" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white tracking-tight">E-Way Bills Management</h2>
+            <p class="text-xs text-slate-400">Draft consignments, track vehicle numbers, export Govt. Portal JSON/CSV</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-eway-json" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-xs font-medium rounded-lg text-white transition flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Portal JSON
+            </button>
+            <button id="btn-open-new-eway" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-xs font-semibold rounded-lg text-white shadow-md shadow-sky-600/30 transition flex items-center gap-1.5">
+              <span>+ Generate E-Way Bill</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Info callout -->
+        <div class="bg-sky-950/40 border border-sky-800/60 rounded-xl p-4 text-xs text-sky-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-bold text-white">Government Portal Ready:</span> Download portal-compliant JSON directly to upload on the National E-Way Bill Portal without manual re-typing.
+          </div>
+          <div class="text-[11px] text-sky-400 font-mono">NIC Schema Compliant</div>
+        </div>
+
+        <!-- Eway Bills List -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl overflow-hidden shadow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider font-mono">
+                <tr>
+                  <th class="p-3">E-Way No.</th>
+                  <th class="p-3">Doc / Invoice Ref</th>
+                  <th class="p-3">Recipient Party</th>
+                  <th class="p-3">Vehicle No.</th>
+                  <th class="p-3">Transporter ID</th>
+                  <th class="p-3 text-right">Distance (KM)</th>
+                  <th class="p-3 text-center">Status</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="eway-table-body" class="divide-y divide-slate-700/50 text-slate-300">
+                <tr>
+                  <td colspan="8" class="p-6 text-center text-slate-400">Loading E-Way bills...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: HISAB & COMPANY LEDGER ================= -->
+      <section id="section-ledger" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white tracking-tight">Company Ledger & Hisab Book</h2>
+            <p class="text-xs text-slate-400">Daily cash/bank vouchers, party ledgers, debits, credits & statements</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-export-ledger-csv" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-xs font-medium rounded-lg text-white transition">Export CSV</button>
+            <button id="btn-open-new-ledger" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold rounded-lg text-white shadow-md shadow-emerald-600/30 transition flex items-center gap-1.5">
+              <span>+ Record Payment / Voucher</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ledger filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-800/70 p-3 rounded-xl border border-slate-700">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Filter by Party</label>
+            <select id="ledger-party-filter" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200">
+              <option value="all">All Parties / General</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Filter by Voucher Type</label>
+            <select id="ledger-type-filter" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200">
+              <option value="all">All Entries</option>
+              <option value="Payment Received">Payment Received (Credit +)</option>
+              <option value="Payment Made">Payment Made (Debit -)</option>
+              <option value="Cash Sale">Cash Sale (+)</option>
+              <option value="Expense">Expense / Cash Out (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Payment Mode</label>
+            <select id="ledger-mode-filter" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200">
+              <option value="all">All Modes</option>
+              <option value="Bank / UPI">Bank / UPI / NEFT</option>
+              <option value="Cash">Cash</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Party Statement Summary Card if specific party chosen -->
+        <div id="party-statement-banner" class="hidden bg-slate-800 border border-indigo-500/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-xs text-slate-400">Selected Party Ledger:</span>
+            <div id="statement-party-name" class="text-lg font-bold text-white">Party Name</div>
+          </div>
+          <div class="flex gap-6 text-sm">
+            <div>
+              <span class="text-xs text-slate-400">Total Credits:</span>
+              <div id="statement-total-credits" class="font-bold text-emerald-400">₹0.00</div>
+            </div>
+            <div>
+              <span class="text-xs text-slate-400">Total Debits:</span>
+              <div id="statement-total-debits" class="font-bold text-rose-400">₹0.00</div>
+            </div>
+            <div>
+              <span class="text-xs text-slate-400">Net Due Balance:</span>
+              <div id="statement-net-balance" class="font-bold text-amber-400">₹0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ledger Entries Table -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl overflow-hidden shadow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider font-mono">
+                <tr>
+                  <th class="p-3">Date</th>
+                  <th class="p-3">Party Name</th>
+                  <th class="p-3">Type</th>
+                  <th class="p-3">Mode & Ref</th>
+                  <th class="p-3 text-right">Inflow (Cr)</th>
+                  <th class="p-3 text-right">Outflow (Dr)</th>
+                  <th class="p-3">Notes</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-table-body" class="divide-y divide-slate-700/50 text-slate-300">
+                <tr>
+                  <td colspan="8" class="p-6 text-center text-slate-400">Loading ledger records...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: PARTIES MASTER ================= -->
+      <section id="section-customers" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white tracking-tight">Parties Master (Customers & Vendors)</h2>
+            <p class="text-xs text-slate-400">Manage client GST numbers, billing addresses, and opening dues</p>
+          </div>
+          <button id="btn-open-new-party" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold rounded-lg text-white shadow-md shadow-indigo-600/30 transition flex items-center gap-1.5">
+            <span>+ Add New Party</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl overflow-hidden shadow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider font-mono">
+                <tr>
+                  <th class="p-3">Party Name</th>
+                  <th class="p-3">GSTIN</th>
+                  <th class="p-3">Type</th>
+                  <th class="p-3">State</th>
+                  <th class="p-3">Phone / Email</th>
+                  <th class="p-3 text-right">Opening Balance</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="parties-table-body" class="divide-y divide-slate-700/50 text-slate-300">
+                <tr>
+                  <td colspan="7" class="p-6 text-center text-slate-400">Loading parties...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: ITEMS MASTER ================= -->
+      <section id="section-items" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white tracking-tight">Items & Products Catalog</h2>
+            <p class="text-xs text-slate-400">Configure HSN/SAC codes, tax slabs (0%, 5%, 12%, 18%, 28%), and rates</p>
+          </div>
+          <button id="btn-open-new-item" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold rounded-lg text-white shadow-md shadow-indigo-600/30 transition flex items-center gap-1.5">
+            <span>+ Add Product / Service</span>
+          </button>
+        </div>
+
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl overflow-hidden shadow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider font-mono">
+                <tr>
+                  <th class="p-3">Item / Service Name</th>
+                  <th class="p-3">HSN / SAC</th>
+                  <th class="p-3">Unit</th>
+                  <th class="p-3 text-right">Sale Price (₹)</th>
+                  <th class="p-3 text-right">GST Rate</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="items-table-body" class="divide-y divide-slate-700/50 text-slate-300">
+                <tr>
+                  <td colspan="6" class="p-6 text-center text-slate-400">Loading catalog items...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: STAFF MANAGEMENT (Up to 5 Users) ================= -->
+      <section id="section-staff" class="space-y-6 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white tracking-tight">Staff & Operator Accounts</h2>
+            <p class="text-xs text-slate-400">Manage up to 4 operator logins under this company account (Total 5 active users)</p>
+          </div>
+          <button id="btn-open-new-staff" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold rounded-lg text-white shadow-md shadow-indigo-600/30 transition flex items-center gap-1.5">
+            <span>+ Add Staff Account</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
+            <span class="text-xs text-slate-400">Account License Limit</span>
+            <div class="text-xl font-bold text-white mt-1">5 Accounts</div>
+            <div class="text-[11px] text-slate-500 mt-1">1 Primary Owner + 4 Staff</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
+            <span class="text-xs text-slate-400">Current Staff Count</span>
+            <div id="staff-count-display" class="text-xl font-bold text-indigo-400 mt-1">0 / 4</div>
+            <div class="text-[11px] text-slate-500 mt-1">Active operators</div>
+          </div>
+          <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
+            <span class="text-xs text-slate-400">Access Scope</span>
+            <div class="text-xl font-bold text-emerald-400 mt-1">Isolated & Audited</div>
+            <div class="text-[11px] text-slate-500 mt-1">Staff can bill; Owner reviews all</div>
+          </div>
+        </div>
+
+        <!-- Staff List Table -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl overflow-hidden shadow">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/60 text-slate-400 border-b border-slate-700 uppercase tracking-wider font-mono">
+                <tr>
+                  <th class="p-3">Staff Member Name</th>
+                  <th class="p-3">Email Address</th>
+                  <th class="p-3">Role</th>
+                  <th class="p-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="staff-table-body" class="divide-y divide-slate-700/50 text-slate-300">
+                <tr>
+                  <td colspan="4" class="p-6 text-center text-slate-400">Loading staff accounts...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+  <!-- ================= MODAL: CREATE / EDIT INVOICE ================= -->
+  <div id="modal-invoice" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="modal-invoice-title" class="font-bold text-white text-base">New GST Tax Invoice</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl">✕</button>
+      </div>
+
+      <!-- Modal Body -->
+      <form id="form-invoice" class="p-6 overflow-y-auto flex-1 space-y-5 text-xs">
+        <input type="hidden" id="inv-edit-id">
+
+        <!-- Top details -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Invoice Number *</label>
+            <input type="text" id="inv-number" required placeholder="INV-2025-001" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Invoice Date *</label>
+            <input type="date" id="inv-date" required class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-slate-300 mb-1">Select Customer / Party *</label>
+            <select id="inv-party-select" required class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+              <option value="">-- Choose Party or Add Details --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Customer GSTIN</label>
+            <input type="text" id="inv-party-gstin" placeholder="27AAPFU0939F1ZV" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono uppercase">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Billing Address</label>
+            <input type="text" id="inv-party-address" placeholder="Commercial Complex, Road No 4" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Tax Treatment (Inter-State / Intra-State)</label>
+            <div class="flex items-center gap-3 pt-2">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="inv-is-interstate" class="rounded border-slate-700 text-indigo-600 focus:ring-0">
+                <span class="text-slate-200">Inter-State (IGST)</span>
+              </label>
+              <span class="text-[10px] text-slate-400">(Unchecked = CGST + SGST)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Line Items Section -->
+        <div class="border-t border-slate-800 pt-4">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-semibold text-white">Line Items</h4>
+            <button type="button" id="btn-add-line-item" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-400 rounded-md font-medium text-xs">+ Add Item</button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-800 rounded-lg">
+            <table class="w-full text-left text-xs" id="invoice-items-table">
+              <thead class="bg-slate-800/80 text-slate-400 uppercase font-mono">
+                <tr>
+                  <th class="p-2.5">Item Description</th>
+                  <th class="p-2.5 w-24">HSN/SAC</th>
+                  <th class="p-2.5 w-20">Qty</th>
+                  <th class="p-2.5 w-24">Rate (₹)</th>
+                  <th class="p-2.5 w-20">Disc %</th>
+                  <th class="p-2.5 w-24">GST %</th>
+                  <th class="p-2.5 w-28 text-right">Amount (₹)</th>
+                  <th class="p-2.5 w-10 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="invoice-items-tbody" class="divide-y divide-slate-800">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Calculation Summary Box -->
+        <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/60 flex flex-col sm:flex-row justify-between gap-4">
+          <div class="space-y-2 flex-1">
+            <label class="block text-slate-400">Payment Status & Notes</label>
+            <div class="flex gap-3">
+              <select id="inv-payment-status" class="px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-100">
+                <option value="Paid">Mark as Paid</option>
+                <option value="Unpaid" selected>Unpaid / Dues</option>
+                <option value="Partial">Partial Payment</option>
+              </select>
+            </div>
+            <textarea id="inv-notes" placeholder="Terms, delivery notes or bank account details..." class="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 resize-none h-16"></textarea>
+          </div>
+
+          <div class="w-full sm:w-72 space-y-1.5 text-right font-mono text-xs">
+            <div class="flex justify-between text-slate-400">
+              <span>Taxable Value:</span>
+              <span id="calc-taxable" class="text-slate-100 font-semibold">₹0.00</span>
+            </div>
+            <div id="row-cgst" class="flex justify-between text-slate-400">
+              <span>CGST:</span>
+              <span id="calc-cgst" class="text-slate-200">₹0.00</span>
+            </div>
+            <div id="row-sgst" class="flex justify-between text-slate-400">
+              <span>SGST:</span>
+              <span id="calc-sgst" class="text-slate-200">₹0.00</span>
+            </div>
+            <div id="row-igst" class="flex justify-between text-slate-400 hidden">
+              <span>IGST:</span>
+              <span id="calc-igst" class="text-slate-200">₹0.00</span>
+            </div>
+            <div class="border-t border-slate-700 pt-2 flex justify-between text-sm font-bold text-white">
+              <span>Grand Total:</span>
+              <span id="calc-grand-total" class="text-emerald-400">₹0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" class="close-modal px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">Cancel</button>
+          <button type="submit" id="btn-save-invoice" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-lg text-white shadow-md shadow-indigo-600/30">Save Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL: PRINTABLE TAX INVOICE VIEW ================= -->
+  <div id="modal-invoice-view" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+    <div class="bg-white text-slate-900 rounded-2xl w-full max-w-4xl max-h-[95vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Toolbar (Hidden during print) -->
+      <div class="no-print bg-slate-900 text-white px-6 py-3 flex items-center justify-between border-b border-slate-800">
+        <span class="font-semibold text-sm">Tax Invoice Preview</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded text-xs font-semibold flex items-center gap-1 text-white shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Print / Save PDF
+          </button>
+          <button type="button" class="close-modal px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded text-xs text-slate-300">Close</button>
+        </div>
+      </div>
+
+      <!-- Printable Document -->
+      <div id="printable-invoice-content" class="p-8 overflow-y-auto flex-1 font-sans text-xs text-slate-800 leading-relaxed bg-white">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL: CREATE / EDIT E-WAY BILL ================= -->
+  <div id="modal-eway" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="modal-eway-title" class="font-bold text-white text-base">Generate E-Way Consignment</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl">✕</button>
+      </div>
+
+      <form id="form-eway" class="p-6 overflow-y-auto space-y-4 text-xs">
+        <input type="hidden" id="eway-edit-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">E-Way Bill No. (Or Auto-draft)</label>
+            <input type="text" id="ewb-number" placeholder="241009876543" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Document / Invoice Ref *</label>
+            <input type="text" id="ewb-invoice-no" required placeholder="INV-2025-001" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Recipient Party Name *</label>
+            <input type="text" id="ewb-party-name" required placeholder="M/S Apex Enterprises" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Document Date</label>
+            <input type="date" id="ewb-date" required class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Vehicle Number * (e.g., MH12AB1234)</label>
+            <input type="text" id="ewb-vehicle-no" required placeholder="MH12AB1234" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono uppercase">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Transporter ID (15 digit GSTIN/ID)</label>
+            <input type="text" id="ewb-transporter-id" placeholder="27TRANS1234F1Z1" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono uppercase">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Approx Distance (KM) *</label>
+            <input type="number" id="ewb-distance" required min="1" max="4000" placeholder="120" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Supply Type</label>
+            <select id="ewb-supply-type" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+              <option value="Outward - Supply">Outward - Supply</option>
+              <option value="Outward - Export">Outward - Export</option>
+              <option value="Inward - Supply">Inward - Supply</option>
+              <option value="Line Item Job Work">Line Item Job Work</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+          <button type="button" class="close-modal px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-sky-600 hover:bg-sky-500 font-semibold rounded-lg text-white shadow-md shadow-sky-600/30">Save E-Way Bill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL: RECORD LEDGER ENTRY ================= -->
+  <div id="modal-ledger" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="modal-ledger-title" class="font-bold text-white text-base">Record Payment / Ledger Voucher</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl">✕</button>
+      </div>
+
+      <form id="form-ledger" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="ledger-edit-id">
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Date *</label>
+            <input type="date" id="ledger-date" required class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Entry Type *</label>
+            <select id="ledger-type" required class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+              <option value="Payment Received">Payment Received (Cr +)</option>
+              <option value="Payment Made">Payment Made (Dr -)</option>
+              <option value="Cash Sale">Cash Sale (Cr +)</option>
+              <option value="Expense">Expense / Payout (Dr -)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1">Party / Account Name *</label>
+          <input type="text" id="ledger-party" required placeholder="Customer, Vendor, or General Cash" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Amount (₹) *</label>
+            <input type="number" id="ledger-amount" required step="0.01" min="0.01" placeholder="5000.00" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Payment Mode</label>
+            <select id="ledger-mode" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+              <option value="Bank / UPI">Bank / UPI / NEFT</option>
+              <option value="Cash">Cash in Hand</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1">Reference / Cheque / UTR No.</label>
+          <input type="text" id="ledger-ref" placeholder="UTR-908234 or Inv #REF" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1">Description / Notes</label>
+          <textarea id="ledger-desc" placeholder="Details regarding this voucher..." class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 resize-none h-16"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+          <button type="button" class="close-modal px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 font-semibold rounded-lg text-white shadow-md shadow-emerald-600/30">Save Voucher</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL: ADD / EDIT PARTY ================= -->
+  <div id="modal-party" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="modal-party-title" class="font-bold text-white text-base">Add Party Master</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl">✕</button>
+      </div>
+
+      <form id="form-party" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="party-edit-id">
+
+        <div>
+          <label class="block text-slate-300 mb-1">Party / Company Legal Name *</label>
+          <input type="text" id="party-name" required placeholder="M/S Sterling Solutions" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Party GSTIN (15 Digits)</label>
+            <input type="text" id="party-gstin" placeholder="27AAACS1429B1Z0" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono uppercase">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Party Type</label>
+            <select id="party-type" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+              <option value="Customer">Customer (Client)</option>
+              <option value="Vendor">Vendor (Supplier)</option>
+              <option value="Both">Both (Customer & Vendor)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Phone Number</label>
+            <input type="tel" id="party-phone" placeholder="9823000000" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">State / Province</label>
+            <input type="text" id="party-state" placeholder="Maharashtra (27)" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1">Email Address</label>
+          <input type="email" id="party-email" placeholder="accounts@sterling.com" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1">Billing Address</label>
+          <input type="text" id="party-address" placeholder="Plot No 14, MIDC Industrial Area" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1">Opening Balance (₹)</label>
+          <input type="number" id="party-opening" step="0.01" placeholder="0.00" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+          <button type="button" class="close-modal px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-lg text-white shadow-md shadow-indigo-600/30">Save Party</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL: ADD / EDIT ITEM ================= -->
+  <div id="modal-item" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="modal-item-title" class="font-bold text-white text-base">Add Product / Service</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl">✕</button>
+      </div>
+
+      <form id="form-item" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="item-edit-id">
+
+        <div>
+          <label class="block text-slate-300 mb-1">Item / Product Name *</label>
+          <input type="text" id="item-name" required placeholder="Steel Fasteners M8" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">HSN / SAC Code *</label>
+            <input type="text" id="item-hsn" required placeholder="7318" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Unit of Measurement</label>
+            <select id="item-unit" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+              <option value="NOS">NOS (Numbers / Pieces)</option>
+              <option value="KGS">KGS (Kilograms)</option>
+              <option value="MTR">MTR (Meters)</option>
+              <option value="BOX">BOX (Boxes)</option>
+              <option value="HRS">HRS (Hours / Consulting)</option>
+              <option value="SET">SET (Sets)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-slate-300 mb-1">Sale Rate (₹) *</label>
+            <input type="number" id="item-rate" required step="0.01" min="0" placeholder="150.00" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">GST Tax Slab *</label>
+            <select id="item-tax" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100 font-mono">
+              <option value="0">0% (Exempt)</option>
+              <option value="5">5% GST</option>
+              <option value="12">12% GST</option>
+              <option value="18" selected>18% GST (Standard)</option>
+              <option value="28">28% GST</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 mb-1">Description / Notes</label>
+          <input type="text" id="item-desc" placeholder="Standard specifications, size, pack" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+          <button type="button" class="close-modal px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-lg text-white shadow-md shadow-indigo-600/30">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ================= MODAL: ADD STAFF ACCOUNT ================= -->
+  <div id="modal-staff" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">Add Operator / Staff</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white text-xl">✕</button>
+      </div>
+
+      <form id="form-staff" class="p-6 space-y-4 text-xs">
+        <div class="bg-slate-800/60 p-3 rounded-lg text-slate-300 text-[11px]">
+          Staff members can generate invoices, issue vouchers, and manage consignments under your company data boundary.
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Staff Member Name *</label>
+          <input type="text" id="staff-name" required placeholder="Ramesh Patel (Billing)" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Staff Login Email *</label>
+          <input type="email" id="staff-email" required placeholder="ramesh@company.com" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">Staff Initial Password *</label>
+          <input type="password" id="staff-password" required minlength="6" placeholder="••••••••" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-slate-100">
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+          <button type="button" class="close-modal px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">Cancel</button>
+          <button type="submit" id="btn-create-staff-submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 font-semibold rounded-lg text-white shadow-md shadow-indigo-600/30">Create Staff User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
