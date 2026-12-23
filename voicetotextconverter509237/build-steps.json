@@ -2,79 +2,79 @@
   "steps": [
     {
       "step": 1,
-      "title": "Initialize Application Layout & Shell",
-      "description": "Construct responsive modern HTML layout with Tailwind CSS, header, status badges, and tab navigation.",
-      "files": ["index.html", "style.css"],
+      "title": "Configure Web Speech Synthesis Engine",
+      "description": "Initialize browser window.speechSynthesis API with voice selection, pitch, rate control, and boundary tracking.",
+      "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 2,
-      "title": "Configure Web Audio Context & Live Visualizer",
-      "description": "Implement browser Web Audio API analyzer with dynamic HTML5 canvas waveform and volume meter.",
-      "files": ["script.js", "style.css"],
+      "title": "Design Integrated Audio Player & Controls Bar",
+      "description": "Add playback control suite into the workspace header including Play, Pause, Resume, Stop, and Speed selectors.",
+      "files": ["index.html", "style.css"],
       "status": "pending"
     },
     {
       "step": 3,
-      "title": "Implement Offline-Capable Speech Recognition Engine",
-      "description": "Initialize browser SpeechRecognition / webkitSpeechRecognition with continuous streaming, interim results, and error recovery.",
+      "title": "Implement MediaRecorder Microphone Capture Pipeline",
+      "description": "Capture microphone voice streams into binary audio chunks to enable direct playback and instant audio export.",
       "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 4,
-      "title": "Build Real-Time Dictation Workspace",
-      "description": "Create transcription canvas supporting live edits, interim text preview, punctuation voice commands, and timestamps.",
-      "files": ["index.html", "script.js"],
+      "title": "Build Client-Side Audio Download Engine",
+      "description": "Enable instant export and download of spoken recordings (.webm/.wav) and synthesized audio files.",
+      "files": ["script.js", "index.html"],
       "status": "pending"
     },
     {
       "step": 5,
-      "title": "Implement Voice-to-Text Metrics Engine",
-      "description": "Add local real-time calculations for Word Count, Character Count, Words Per Minute (WPM), and Speaking Duration.",
-      "files": ["script.js"],
+      "title": "Create Live Speech Playback Status & Wave Indicators",
+      "description": "Add animated soundwave visualizer and word-by-word tracking feedback when audio is playing.",
+      "files": ["index.html", "style.css"],
       "status": "pending"
     },
     {
       "step": 6,
-      "title": "Develop Voice Accuracy & Reading Test Mode",
-      "description": "Create a built-in Speech Accuracy Tester comparing user's spoken voice against reference passages with word similarity algorithms.",
+      "title": "Enhance Multi-Format Document & Audio Exporter",
+      "description": "Consolidate downloads for Text (.txt), Markdown (.md), JSON, and Audio (.webm / .wav) in quick-action dropdowns.",
       "files": ["index.html", "script.js"],
       "status": "pending"
     },
     {
       "step": 7,
-      "title": "Develop Spoken Voice-to-Quiz / Test Generator",
-      "description": "Create automated parser that turns spoken voice lectures and dictations into interactive multiple-choice and fill-in-blank tests.",
+      "title": "Add Audio Voice Selector & Language Sync",
+      "description": "Dynamically list all device and browser synthetic speech voices categorized by language and accent.",
       "files": ["index.html", "script.js"],
       "status": "pending"
     },
     {
       "step": 8,
-      "title": "Implement Local History & Audio Clip Management",
-      "description": "Support localStorage persistence for dictation notes, test scores, and voice transcripts without external servers.",
-      "files": ["script.js"],
+      "title": "Implement Offline Audio Clip Preview Player",
+      "description": "Embed interactive audio waveform player allowing users to scrub and inspect recorded dictation audio immediately.",
+      "files": ["index.html", "style.css", "script.js"],
       "status": "pending"
     },
     {
       "step": 9,
-      "title": "Add Multi-Format Export Capabilities",
-      "description": "Provide instant copy, plain text (.txt), Markdown (.md), and print-ready document export functionality.",
-      "files": ["script.js", "index.html"],
+      "title": "Synchronize Voice Accuracy & Quiz Engines with TTS Audio",
+      "description": "Allow benchmark passages and test questions to be auditioned and spoken aloud with synthesized voices.",
+      "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 10,
-      "title": "Finalize Responsiveness, Sound Effects & UI Polish",
-      "description": "Tune responsive layouts, audio visualizer aesthetics, microphone indicator pulsing, and accessibility keys.",
+      "title": "Optimize Responsive Audio UI & Cross-Browser Event Handlers",
+      "description": "Ensure seamless audio playback, pause states, and download trigger safety on mobile, tablet, and desktop viewports.",
       "files": ["style.css", "index.html"],
       "status": "pending"
     },
     {
       "step": 11,
       "title": "Building voicetotextconverter",
-      "description": "Final integration, offline caching verification, and deployment readiness checks.",
-      "files": ["index.html", "style.css", "script.js", "app-meta.json", "build-steps.json"],
+      "description": "Final build packaging, verification of audio playback and download pipelines.",
+      "files": ["index.html", "style.css", "script.js", "build-steps.json"],
       "status": "pending"
     }
   ]
