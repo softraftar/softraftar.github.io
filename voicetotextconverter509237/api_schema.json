@@ -1,0 +1,17 @@
+{
+  "backend": false,
+  "roles": {},
+  "collections": {},
+  "logic": {
+    "wpm_calculator": {
+      "type": "calculation",
+      "inputs": ["words", "duration_seconds"],
+      "formula": "(words / duration_seconds) * 60"
+    },
+    "accuracy_score": {
+      "type": "calculation",
+      "inputs": ["matched_words", "total_reference_words"],
+      "formula": "(matched_words / total_reference_words) * 100"
+    }
+  }
+}
