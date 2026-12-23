@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>voicetotextconverter - Offline Voice to Text & Test Converter</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">VoiceSync AI</span>
+          <span class="text-xs ml-2 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">100% Offline Ready</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-2 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+        <button id="tab-transcribe" class="nav-tab active-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-white bg-indigo-600 shadow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+          <span>Voice to Text</span>
+        </button>
+        <button id="tab-test" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Voice Accuracy Test</span>
+        </button>
+        <button id="tab-quiz" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-300 hover:text-white">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Voice to Test/Quiz</span>
+        </button>
+      </nav>
+
+      <!-- Language & Mic Status -->
+      <div class="hidden md:flex items-center gap-3">
+        <select id="language-select" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="es-ES">Español</option>
+          <option value="fr-FR">Français</option>
+          <option value="de-DE">Deutsch</option>
+          <option value="hi-IN">Hindi (भारत)</option>
+          <option value="ja-JP">日本語</option>
+          <option value="zh-CN">中文 (Simplified)</option>
+        </select>
+        <div id="mic-status-pill" class="flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400">
+          <span class="w-2 h-2 rounded-full bg-slate-500" id="status-dot"></span>
+          <span id="status-text">Mic Idle</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+
+    <!-- BROWSER COMPATIBILITY ALERT -->
+    <div id="browser-warning" class="hidden bg-amber-500/10 border border-amber-500/30 text-amber-200 px-4 py-3 rounded-xl flex items-center justify-between text-sm">
+      <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>Speech Recognition API requires Chrome, Edge, Safari, or Chromium-based browsers for live offline/online speech recognition. Audio recording fallback is active.</span>
+      </div>
+      <button onclick="this.parentElement.remove()" class="text-amber-400 hover:text-white">&times;</button>
+    </div>
+
+    <!-- AUDIO OSCILLOSCOPE & RECORD BAR (GLOBAL CONTROLLER) -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden">
+      <!-- Glow gradient background -->
+      <div class="absolute -top-24 -left-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-violet-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-6 relative z-10">
+        
+        <!-- Action Mic Control -->
+        <div class="flex items-center gap-5 w-full lg:w-auto justify-between lg:justify-start">
+          <button id="toggle-record-btn" class="group relative flex items-center justify-center w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-xl shadow-indigo-600/30 transition-all transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/30">
+            <span class="absolute inset-0 rounded-full bg-red-500 opacity-0 group-[.recording]:opacity-100 group-[.recording]:animate-ping"></span>
+            <div id="mic-icon-wrapper" class="relative z-10 flex items-center justify-center text-white">
+              <svg id="mic-icon" class="w-8 h-8 sm:w-9 sm:h-9 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+              </svg>
+              <svg id="stop-icon" class="w-8 h-8 sm:w-9 sm:h-9 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+              </svg>
+            </div>
+          </button>
+
+          <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+              <span id="record-state-label" class="text-base sm:text-lg font-semibold text-white">Click Microphone to Start</span>
+              <span id="recording-time" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">00:00</span>
+            </div>
+            <p id="record-state-hint" class="text-xs text-slate-400 mt-0.5">Offline real-time dictation with live punctuation recognition</p>
+          </div>
+        </div>
+
+        <!-- Real-time Audio Spectrum Canvas -->
+        <div class="w-full lg:w-1/2 h-20 bg-slate-950/60 rounded-xl border border-slate-800/80 p-2 flex flex-col justify-center">
+          <canvas id="waveform-canvas" class="w-full h-12 block rounded"></canvas>
+          <div class="flex justify-between items-center text-[10px] text-slate-500 px-1 mt-1 font-mono">
+            <span>Audio Visualizer</span>
+            <span id="audio-db-meter">Sensitivity: 0 dB</span>
+            <span id="audio-freq-label">Web Audio Active</span>
+          </div>
+        </div>
+
+        <!-- Quick Mode Controls -->
+        <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
+          <button id="clear-all-btn" title="Clear Text" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <span>Clear</span>
+          </button>
+          <button id="copy-text-btn" title="Copy to Clipboard" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            <span>Copy</span>
+          </button>
+          <div class="relative inline-block text-left" id="export-dropdown-container">
+            <button id="export-menu-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Export</span>
+            </button>
+            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-44 rounded-xl bg-slate-800 border border-slate-700 shadow-xl py-1 z-30">
+              <button id="export-txt" class="w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-slate-700">Download .TXT</button>
+              <button id="export-md" class="w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-slate-700">Download Markdown (.md)</button>
+              <button id="export-json" class="w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-slate-700">Export JSON</button>
+              <button id="export-print" class="w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-slate-700 border-t border-slate-700/50">Print / Save as PDF</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- VIEW 1: VOICE TO TEXT MAIN WORKSPACE -->
+    <section id="view-transcribe" class="view-panel grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+      <!-- Text Editor / Dictation Workspace (3 cols) -->
+      <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Transcribed Text</h2>
+            <span id="interim-indicator" class="hidden px-2 py-0.5 rounded text-[11px] bg-indigo-500/20 text-indigo-300 animate-pulse">Transcribing...</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="auto-capitalize-toggle" checked class="rounded bg-slate-800 border-slate-700 text-indigo-600 focus:ring-0">
+              <span>Auto-Capitalize</span>
+            </label>
+            <span class="text-slate-700">|</span>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="smart-punct-toggle" checked class="rounded bg-slate-800 border-slate-700 text-indigo-600 focus:ring-0">
+              <span>Voice Punctuation</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Editable Area with Interim text display -->
+        <div class="relative min-h-[360px] sm:min-h-[420px] flex flex-col bg-slate-950/50 rounded-xl border border-slate-800/80 p-4 focus-within:border-indigo-500/50 transition">
+          <textarea id="transcript-editor" placeholder="Speak into your microphone or start dictating... Your transcribed text will appear here automatically. You can also edit, format, or type directly in this workspace." class="w-full flex-1 bg-transparent text-slate-100 placeholder-slate-600 focus:outline-none resize-none leading-relaxed text-base font-normal font-sans"></textarea>
+          
+          <!-- Interim Overlay preview for current spoken phrase -->
+          <div id="interim-phrase-box" class="min-h-6 pt-2 text-sm italic text-indigo-400 border-t border-slate-800/60 empty:hidden"></div>
+        </div>
+
+        <!-- Real-Time Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+          <div class="bg-slate-950/40 border border-slate-800/60 rounded-xl p-3">
+            <span class="text-[11px] text-slate-400 uppercase font-medium">Word Count</span>
+            <p id="metric-words" class="text-xl font-bold text-white mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-950/40 border border-slate-800/60 rounded-xl p-3">
+            <span class="text-[11px] text-slate-400 uppercase font-medium">Characters</span>
+            <p id="metric-chars" class="text-xl font-bold text-white mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-950/40 border border-slate-800/60 rounded-xl p-3">
+            <span class="text-[11px] text-slate-400 uppercase font-medium">Speaking Pace (WPM)</span>
+            <p id="metric-wpm" class="text-xl font-bold text-indigo-400 mt-0.5">0</p>
+          </div>
+          <div class="bg-slate-950/40 border border-slate-800/60 rounded-xl p-3">
+            <span class="text-[11px] text-slate-400 uppercase font-medium">Reading Time</span>
+            <p id="metric-readtime" class="text-xl font-bold text-emerald-400 mt-0.5">0s</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Commands & Saved Clips Sidebar (1 col) -->
+      <div class="space-y-6">
+        <!-- Voice Commands Cheatsheet -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-3 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Voice Punctuation Rules</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">Say these phrases while dictating to automatically insert punctuation:</p>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+              <span class="text-indigo-300">"period" / "full stop"</span>
+              <span class="text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">.</span>
+            </div>
+            <div class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+              <span class="text-indigo-300">"comma"</span>
+              <span class="text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">,</span>
+            </div>
+            <div class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+              <span class="text-indigo-300">"question mark"</span>
+              <span class="text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">?</span>
+            </div>
+            <div class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+              <span class="text-indigo-300">"exclamation point"</span>
+              <span class="text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">!</span>
+            </div>
+            <div class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+              <span class="text-indigo-300">"new line" / "new paragraph"</span>
+              <span class="text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">↵↵</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Notes (Local Browser Memory) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col max-h-[360px]">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Offline Saved Notes</h3>
+            <button id="save-note-btn" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">+ Save Current</button>
+          </div>
+          <div id="saved-notes-list" class="space-y-2 overflow-y-auto flex-1 pr-1">
+            <!-- Dynamically populated -->
+            <p class="text-xs text-slate-500 italic py-4 text-center">No saved voice notes yet. Save your transcription anytime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: VOICE TO ACCURACY TEST (SPEECH-TO-TEST BENCHMARK) -->
+    <section id="view-test" class="view-panel hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Test Passage Selector & Setup (1 col) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
+        <div>
+          <h2 class="text-base font-semibold text-white">Speech Accuracy Assessment</h2>
+          <p class="text-xs text-slate-400 mt-1">Read the target passage aloud to evaluate pronunciation accuracy, clarity, and reading speed.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Select Benchmark Text:</label>
+          <select id="test-passage-select" class="w-full bg-slate-800 border border-slate-700 text-xs rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="passage1">Tech & Computing (Intermediate)</option>
+            <option value="passage2">The Solar System (Standard)</option>
+            <option value="passage3">Public Speaking Tongue Twister (Advanced)</option>
+            <option value="custom">-- Custom Reference Text --</option>
+          </select>
+        </div>
+
+        <div class="flex-1 flex flex-col">
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Target Text to Read Aloud:</label>
+          <textarea id="target-passage-text" class="w-full flex-1 min-h-[180px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs leading-relaxed text-slate-200 focus:outline-none focus:border-indigo-500 resize-none font-mono"></textarea>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="start-test-run-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Start Accuracy Test</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Test Live Comparison & Comparison Results (2 cols) -->
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col gap-5 shadow-xl">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Live Voice Comparison</h3>
+          <span id="test-status-pill" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Ready to Test</span>
+        </div>
+
+        <!-- Real-time Spoken vs Target Diff Visualizer -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 min-h-[220px]">
+          <span class="text-[11px] text-slate-400 uppercase font-semibold block mb-2">Recognized Words Comparison (Green = Matched, Red = Omitted/Mispronounced):</span>
+          <div id="diff-comparison-box" class="text-sm leading-loose font-mono text-slate-400">
+            Press "Start Accuracy Test" and read the target passage aloud into your microphone.
+          </div>
+        </div>
+
+        <!-- Scoreboard Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-3 text-center">
+            <span class="text-xs text-slate-400 uppercase">Accuracy</span>
+            <p id="test-score-accuracy" class="text-2xl font-black text-emerald-400 mt-1">0%</p>
+          </div>
+          <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-3 text-center">
+            <span class="text-xs text-slate-400 uppercase">Matched Words</span>
+            <p id="test-score-matched" class="text-2xl font-black text-white mt-1">0 / 0</p>
+          </div>
+          <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-3 text-center">
+            <span class="text-xs text-slate-400 uppercase">Reading WPM</span>
+            <p id="test-score-wpm" class="text-2xl font-black text-indigo-400 mt-1">0</p>
+          </div>
+          <div class="bg-slate-950/50 border border-slate-800/80 rounded-xl p-3 text-center">
+            <span class="text-xs text-slate-400 uppercase">Grade / Rating</span>
+            <p id="test-score-grade" class="text-2xl font-black text-amber-400 mt-1">-</p>
+          </div>
+        </div>
+
+        <!-- Assessment Feedback -->
+        <div id="test-feedback-panel" class="bg-indigo-950/20 border border-indigo-900/40 rounded-xl p-4 text-xs text-indigo-200">
+          <p class="font-medium text-sm text-indigo-300 mb-1">How accuracy is measured:</p>
+          <p class="leading-relaxed text-indigo-200/80">The system calculates word-level precision and sequence matching between your offline spoken voice recognition output and the benchmark text, factoring in reading cadence and missed vocabulary.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: VOICE TO TEST / QUIZ GENERATOR -->
+    <section id="view-quiz" class="view-panel hidden flex flex-col gap-6">
+      
+      <!-- Top Generator Controls -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-semibold text-white">Voice-to-Test / Quiz Generator</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Convert spoken notes and dictations into an interactive test with multiple-choice and fill-in questions.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button id="import-from-transcribe-btn" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium border border-slate-700 transition">
+            Import Dictation Text
+          </button>
+          <button id="generate-quiz-btn" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5 justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Generate Test Questions</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Content Grid: Spoken Source & Generated Questions -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Input Voice Transcript Source -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Study Material / Voice Text</span>
+            <span id="quiz-source-stats" class="text-[11px] text-slate-500">0 words</span>
+          </div>
+          <textarea id="quiz-source-text" placeholder="Speak your study notes or paste lecture transcripts here. VoiceSync will generate interactive quiz questions to test your knowledge..." class="w-full flex-1 min-h-[300px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs leading-relaxed text-slate-200 focus:outline-none focus:border-indigo-500 resize-none font-sans"></textarea>
+        </div>
+
+        <!-- Generated Interactive Test / Quiz (2 cols) -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Generated Practice Test</h3>
+              <span id="quiz-count-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">0 Questions</span>
+            </div>
+            <button id="reset-quiz-answers-btn" class="hidden text-xs text-slate-400 hover:text-white">Reset Answers</button>
+          </div>
+
+          <div id="quiz-empty-state" class="flex flex-col items-center justify-center p-12 text-center text-slate-500">
+            <svg class="w-12 h-12 text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <p class="text-sm font-medium text-slate-400">No test generated yet</p>
+            <p class="text-xs text-slate-500 max-w-sm mt-1">Dictate your class notes or voice memos, then click "Generate Test Questions" to create automatic flashcard and fill-in-the-blank practice tests.</p>
+          </div>
+
+          <!-- Quiz Items Container -->
+          <div id="quiz-items-container" class="space-y-4 max-h-[500px] overflow-y-auto pr-1"></div>
+
+          <!-- Test Results Score Banner -->
+          <div id="quiz-results-banner" class="hidden p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-emerald-400 uppercase">Test Results</p>
+              <p id="quiz-score-summary" class="text-base font-bold text-white mt-0.5">You scored 0 out of 0 (0%)</p>
+            </div>
+            <button id="retake-quiz-btn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-500">Retake Test</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 right-6 transform translate-y-20 opacity-0 transition-all duration-300 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs shadow-2xl flex items-center gap-2">
+    <span id="toast-icon">✓</span>
+    <span id="toast-msg">Notification message</span>
+  </div>
+
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-500">
+    <p>VoiceSync AI &bull; Pure Offline Speech-to-Text &amp; Voice-to-Test Engine &bull; Private &amp; Client-Side</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
