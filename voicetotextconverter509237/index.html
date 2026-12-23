@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>voicetotextconverter - Offline Voice to Text & Test Converter</title>
+  <title>voicetotextconverter - Offline Voice to Text, Audio Player & Test Converter</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -42,7 +42,7 @@
 
       <!-- Language & Mic Status -->
       <div class="hidden md:flex items-center gap-3">
-        <select id="language-select" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+        <select id="language-select" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer">
           <option value="en-US">English (US)</option>
           <option value="en-GB">English (UK)</option>
           <option value="es-ES">Español</option>
@@ -67,14 +67,13 @@
     <div id="browser-warning" class="hidden bg-amber-500/10 border border-amber-500/30 text-amber-200 px-4 py-3 rounded-xl flex items-center justify-between text-sm">
       <div class="flex items-center gap-3">
         <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-        <span>Speech Recognition API requires Chrome, Edge, Safari, or Chromium-based browsers for live offline/online speech recognition. Audio recording fallback is active.</span>
+        <span>Speech Recognition API requires Chrome, Edge, Safari, or Chromium-based browsers for live offline/online speech recognition. Audio playback and recording export remain fully functional.</span>
       </div>
       <button onclick="this.parentElement.remove()" class="text-amber-400 hover:text-white">&times;</button>
     </div>
 
     <!-- AUDIO OSCILLOSCOPE & RECORD BAR (GLOBAL CONTROLLER) -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl relative overflow-hidden">
-      <!-- Glow gradient background -->
       <div class="absolute -top-24 -left-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-violet-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -82,7 +81,7 @@
         
         <!-- Action Mic Control -->
         <div class="flex items-center gap-5 w-full lg:w-auto justify-between lg:justify-start">
-          <button id="toggle-record-btn" class="group relative flex items-center justify-center w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-xl shadow-indigo-600/30 transition-all transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/30">
+          <button id="toggle-record-btn" class="group relative flex items-center justify-center w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-xl shadow-indigo-600/30 transition-all transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/30 cursor-pointer">
             <span class="absolute inset-0 rounded-full bg-red-500 opacity-0 group-[.recording]:opacity-100 group-[.recording]:animate-ping"></span>
             <div id="mic-icon-wrapper" class="relative z-10 flex items-center justify-center text-white">
               <svg id="mic-icon" class="w-8 h-8 sm:w-9 sm:h-9 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,7 +98,7 @@
               <span id="record-state-label" class="text-base sm:text-lg font-semibold text-white">Click Microphone to Start</span>
               <span id="recording-time" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">00:00</span>
             </div>
-            <p id="record-state-hint" class="text-xs text-slate-400 mt-0.5">Offline real-time dictation with live punctuation recognition</p>
+            <p id="record-state-hint" class="text-xs text-slate-400 mt-0.5">Offline real-time dictation with audio capture and voice punctuation</p>
           </div>
         </div>
 
@@ -114,25 +113,51 @@
         </div>
 
         <!-- Quick Mode Controls -->
-        <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
-          <button id="clear-all-btn" title="Clear Text" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
+        <div class="flex items-center flex-wrap gap-2 w-full lg:w-auto justify-end">
+          <button id="clear-all-btn" title="Clear Text" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             <span>Clear</span>
           </button>
-          <button id="copy-text-btn" title="Copy to Clipboard" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <button id="copy-text-btn" title="Copy to Clipboard" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer">
             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
             <span>Copy</span>
           </button>
+
+          <!-- Export Dropdown -->
           <div class="relative inline-block text-left" id="export-dropdown-container">
-            <button id="export-menu-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition flex items-center gap-1.5 shadow-sm">
+            <button id="export-menu-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span>Export</span>
+              <span>Download & Export</span>
+              <svg class="w-3 h-3 ml-0.5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
-            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-44 rounded-xl bg-slate-800 border border-slate-700 shadow-xl py-1 z-30">
-              <button id="export-txt" class="w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-slate-700">Download .TXT</button>
-              <button id="export-md" class="w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-slate-700">Download Markdown (.md)</button>
-              <button id="export-json" class="w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-slate-700">Export JSON</button>
-              <button id="export-print" class="w-full text-left px-4 py-2 text-xs text-slate-200 hover:bg-slate-700 border-t border-slate-700/50">Print / Save as PDF</button>
+            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-slate-800 border border-slate-700 shadow-2xl py-1.5 z-40">
+              <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Audio Downloads</div>
+              <button id="export-audio-speech" class="w-full text-left px-3.5 py-2 text-xs text-emerald-300 hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                <span>Download Text as Audio (.wav)</span>
+              </button>
+              <button id="export-audio-mic" class="w-full text-left px-3.5 py-2 text-xs text-indigo-300 hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                <span>Download Mic Audio Clip (.webm)</span>
+              </button>
+              <div class="border-t border-slate-700/60 my-1"></div>
+              <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Document Downloads</div>
+              <button id="export-txt" class="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Download Text Document (.txt)</span>
+              </button>
+              <button id="export-md" class="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span>Download Markdown (.md)</span>
+              </button>
+              <button id="export-json" class="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                <span>Export Data Payload (.json)</span>
+              </button>
+              <button id="export-print" class="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-700 border-t border-slate-700/60 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Print / Save as PDF</span>
+              </button>
             </div>
           </div>
         </div>
@@ -145,12 +170,14 @@
 
       <!-- Text Editor / Dictation Workspace (3 cols) -->
       <div class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 shadow-xl">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        
+        <!-- Editor Header Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-800 gap-3">
           <div class="flex items-center gap-2">
             <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Transcribed Text</h2>
             <span id="interim-indicator" class="hidden px-2 py-0.5 rounded text-[11px] bg-indigo-500/20 text-indigo-300 animate-pulse">Transcribing...</span>
           </div>
-          <div class="flex items-center gap-2 text-xs text-slate-400">
+          <div class="flex items-center gap-3 text-xs text-slate-400 flex-wrap">
             <label class="flex items-center gap-1.5 cursor-pointer">
               <input type="checkbox" id="auto-capitalize-toggle" checked class="rounded bg-slate-800 border-slate-700 text-indigo-600 focus:ring-0">
               <span>Auto-Capitalize</span>
@@ -163,9 +190,81 @@
           </div>
         </div>
 
+        <!-- NEW: DEDICATED AUDIO PLAYBACK & AUDIO DOWNLOAD BAR -->
+        <div id="tts-audio-toolbar" class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-inner">
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Audio Play / Pause / Stop -->
+            <button id="tts-play-btn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+              <svg id="tts-play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="tts-pause-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="tts-play-label">Play Audio</span>
+            </button>
+            <button id="tts-stop-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition cursor-pointer flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+              <span>Stop</span>
+            </button>
+
+            <!-- Playback Visual Wave Indicator -->
+            <div id="tts-live-wave" class="hidden items-center gap-0.5 px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
+              <span class="tts-wave-bar"></span>
+              <span class="tts-wave-bar"></span>
+              <span class="tts-wave-bar"></span>
+              <span class="tts-wave-bar"></span>
+              <span class="text-[11px] font-mono text-emerald-400 ml-1.5">Speaking</span>
+            </div>
+          </div>
+
+          <!-- Speed & Voice Selector -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-1 rounded-lg">
+              <span class="text-[11px] text-slate-400 font-medium">Speed:</span>
+              <select id="tts-speed-select" class="bg-transparent text-xs text-slate-200 focus:outline-none cursor-pointer">
+                <option value="0.75">0.75x</option>
+                <option value="1.0" selected>1.0x (Normal)</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2.0">2.0x</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-2 py-1 rounded-lg max-w-[190px]">
+              <span class="text-[11px] text-slate-400 font-medium">Voice:</span>
+              <select id="tts-voice-select" class="bg-transparent text-xs text-slate-200 truncate focus:outline-none cursor-pointer">
+                <option value="default">Default Device Voice</option>
+              </select>
+            </div>
+
+            <!-- Download Audio Quick Action -->
+            <button id="quick-download-audio-btn" title="Download Text as Audio File (.wav)" class="px-3 py-1.5 rounded-lg bg-indigo-600/90 hover:bg-indigo-600 text-xs font-medium text-white flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Download Audio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recorded Microphone Audio Clip Preview (Appears when Mic has recorded) -->
+        <div id="mic-recorded-clip-card" class="hidden bg-slate-950/80 border border-indigo-500/30 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 animate-fade-in">
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-200">Spoken Microphone Recording</p>
+              <p class="text-[11px] text-slate-400" id="mic-clip-info">Ready to play and download</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <audio id="mic-recorded-audio-player" controls class="h-8 max-w-[200px]"></audio>
+            <button id="download-mic-clip-btn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer transition shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Download .webm</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Editable Area with Interim text display -->
-        <div class="relative min-h-[360px] sm:min-h-[420px] flex flex-col bg-slate-950/50 rounded-xl border border-slate-800/80 p-4 focus-within:border-indigo-500/50 transition">
-          <textarea id="transcript-editor" placeholder="Speak into your microphone or start dictating... Your transcribed text will appear here automatically. You can also edit, format, or type directly in this workspace." class="w-full flex-1 bg-transparent text-slate-100 placeholder-slate-600 focus:outline-none resize-none leading-relaxed text-base font-normal font-sans"></textarea>
+        <div class="relative min-h-[340px] flex flex-col bg-slate-950/50 rounded-xl border border-slate-800/80 p-4 focus-within:border-indigo-500/50 transition">
+          <textarea id="transcript-editor" placeholder="Speak into your microphone or type/paste text here. Click 'Play Audio' to listen to it as speech, or use 'Download Audio' to save the sound file directly to your device." class="w-full flex-1 bg-transparent text-slate-100 placeholder-slate-600 focus:outline-none resize-none leading-relaxed text-base font-normal font-sans"></textarea>
           
           <!-- Interim Overlay preview for current spoken phrase -->
           <div id="interim-phrase-box" class="min-h-6 pt-2 text-sm italic text-indigo-400 border-t border-slate-800/60 empty:hidden"></div>
@@ -186,7 +285,7 @@
             <p id="metric-wpm" class="text-xl font-bold text-indigo-400 mt-0.5">0</p>
           </div>
           <div class="bg-slate-950/40 border border-slate-800/60 rounded-xl p-3">
-            <span class="text-[11px] text-slate-400 uppercase font-medium">Reading Time</span>
+            <span class="text-[11px] text-slate-400 uppercase font-medium">Listening Duration</span>
             <p id="metric-readtime" class="text-xl font-bold text-emerald-400 mt-0.5">0s</p>
           </div>
         </div>
@@ -194,6 +293,28 @@
 
       <!-- Quick Commands & Saved Clips Sidebar (1 col) -->
       <div class="space-y-6">
+        
+        <!-- Audio Download Center Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            <span>Audio & Speech Player</span>
+          </h3>
+          <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
+            Listen to the transcribed text anytime. The audio can be played aloud or downloaded as an audio file.
+          </p>
+          <div class="flex flex-col gap-2">
+            <button id="sidebar-play-btn" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 hover:text-white flex items-center justify-center gap-2 cursor-pointer transition">
+              <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>Audition Spoken Text</span>
+            </button>
+            <button id="sidebar-download-audio-btn" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white flex items-center justify-center gap-2 cursor-pointer transition shadow-lg shadow-emerald-600/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Download Audio File (.wav)</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Voice Commands Cheatsheet -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
           <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-3 flex items-center gap-1.5">
@@ -219,20 +340,19 @@
               <span class="text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">!</span>
             </div>
             <div class="flex justify-between items-center bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
-              <span class="text-indigo-300">"new line" / "new paragraph"</span>
-              <span class="text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">↵↵</span>
+              <span class="text-indigo-300">"new line"</span>
+              <span class="text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">↵</span>
             </div>
           </div>
         </div>
 
         <!-- Saved Notes (Local Browser Memory) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col max-h-[360px]">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col max-h-[300px]">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Offline Saved Notes</h3>
-            <button id="save-note-btn" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">+ Save Current</button>
+            <button id="save-note-btn" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium cursor-pointer">+ Save Current</button>
           </div>
           <div id="saved-notes-list" class="space-y-2 overflow-y-auto flex-1 pr-1">
-            <!-- Dynamically populated -->
             <p class="text-xs text-slate-500 italic py-4 text-center">No saved voice notes yet. Save your transcription anytime.</p>
           </div>
         </div>
@@ -251,7 +371,7 @@
 
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1.5">Select Benchmark Text:</label>
-          <select id="test-passage-select" class="w-full bg-slate-800 border border-slate-700 text-xs rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+          <select id="test-passage-select" class="w-full bg-slate-800 border border-slate-700 text-xs rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 cursor-pointer">
             <option value="passage1">Tech & Computing (Intermediate)</option>
             <option value="passage2">The Solar System (Standard)</option>
             <option value="passage3">Public Speaking Tongue Twister (Advanced)</option>
@@ -260,12 +380,18 @@
         </div>
 
         <div class="flex-1 flex flex-col">
-          <label class="block text-xs font-medium text-slate-300 mb-1.5">Target Text to Read Aloud:</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-medium text-slate-300">Target Text to Read Aloud:</label>
+            <button id="listen-passage-audio-btn" class="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>Listen Passage</span>
+            </button>
+          </div>
           <textarea id="target-passage-text" class="w-full flex-1 min-h-[180px] bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs leading-relaxed text-slate-200 focus:outline-none focus:border-indigo-500 resize-none font-mono"></textarea>
         </div>
 
         <div class="flex gap-2">
-          <button id="start-test-run-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
+          <button id="start-test-run-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <span>Start Accuracy Test</span>
           </button>
@@ -310,7 +436,7 @@
         <!-- Assessment Feedback -->
         <div id="test-feedback-panel" class="bg-indigo-950/20 border border-indigo-900/40 rounded-xl p-4 text-xs text-indigo-200">
           <p class="font-medium text-sm text-indigo-300 mb-1">How accuracy is measured:</p>
-          <p class="leading-relaxed text-indigo-200/80">The system calculates word-level precision and sequence matching between your offline spoken voice recognition output and the benchmark text, factoring in reading cadence and missed vocabulary.</p>
+          <p class="leading-relaxed text-indigo-200/80">The system calculates word-level precision and sequence matching between your spoken voice recognition output and the benchmark text, factoring in reading cadence and missed vocabulary.</p>
         </div>
       </div>
     </section>
@@ -322,13 +448,13 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-semibold text-white">Voice-to-Test / Quiz Generator</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Convert spoken notes and dictations into an interactive test with multiple-choice and fill-in questions.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Convert spoken notes and dictations into an interactive test with audio questions and options.</p>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto">
-          <button id="import-from-transcribe-btn" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium border border-slate-700 transition">
+          <button id="import-from-transcribe-btn" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium border border-slate-700 transition cursor-pointer">
             Import Dictation Text
           </button>
-          <button id="generate-quiz-btn" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5 justify-center">
+          <button id="generate-quiz-btn" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5 justify-center cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             <span>Generate Test Questions</span>
           </button>
@@ -353,7 +479,7 @@
               <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Generated Practice Test</h3>
               <span id="quiz-count-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">0 Questions</span>
             </div>
-            <button id="reset-quiz-answers-btn" class="hidden text-xs text-slate-400 hover:text-white">Reset Answers</button>
+            <button id="reset-quiz-answers-btn" class="hidden text-xs text-slate-400 hover:text-white cursor-pointer">Reset Answers</button>
           </div>
 
           <div id="quiz-empty-state" class="flex flex-col items-center justify-center p-12 text-center text-slate-500">
@@ -371,7 +497,7 @@
               <p class="text-xs font-semibold text-emerald-400 uppercase">Test Results</p>
               <p id="quiz-score-summary" class="text-base font-bold text-white mt-0.5">You scored 0 out of 0 (0%)</p>
             </div>
-            <button id="retake-quiz-btn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-500">Retake Test</button>
+            <button id="retake-quiz-btn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-500 cursor-pointer">Retake Test</button>
           </div>
         </div>
       </div>
@@ -386,7 +512,7 @@
   </div>
 
   <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-500">
-    <p>VoiceSync AI &bull; Pure Offline Speech-to-Text &amp; Voice-to-Test Engine &bull; Private &amp; Client-Side</p>
+    <p>VoiceSync AI &bull; Pure Offline Speech-to-Text &bull; Playable Audio Engine &bull; Audio Download &bull; Private &amp; Client-Side</p>
   </footer>
 
   <script src="script.js"></script>
