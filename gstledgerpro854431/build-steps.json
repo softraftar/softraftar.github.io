@@ -1,0 +1,81 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Configure Application Metadata and Schema",
+      "description": "Define app identifiers, cloud backend configuration, collection schemas, and local deterministic business logic.",
+      "files": ["app-meta.json", "api_schema.json"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Establish Base Layout and Tailwind Design System",
+      "description": "Construct responsive navigation, modal dialogs, status banners, print styles, and mobile drawer navigation.",
+      "files": ["index.html", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Build Authentication and Staff Role Isolation",
+      "description": "Implement authentication handling, automatic login, session tokens, OTP password reset, and staff sub-account management.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Implement Customers and Parties Master",
+      "description": "Provide complete party registry with GSTIN validation, state codes, address, opening balance, and party ledger lookup.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Implement Items and Product Catalog",
+      "description": "Create item master with HSN/SAC codes, tax slabs (0%, 5%, 12%, 18%, 28%), default units, and sale rates.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Build GST Billing and Multi-line Invoicing Engine",
+      "description": "Develop multi-item invoice generation with dynamic tax calculations (CGST/SGST for intra-state vs IGST for inter-state) and round-off.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Create Printable Tax Invoice and Slip Generator",
+      "description": "Implement compliant GST tax invoice layout formatted for thermal printers, standard A4 PDF printouts, and digital sharing.",
+      "files": ["index.html", "style.css", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Develop E-Way Bill Management Module",
+      "description": "Draft E-way bills with vehicle number, transporter ID, distance calculation, portal-ready JSON export, and printable slips.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Implement Company Ledger & Hisab Book",
+      "description": "Track receivables, payables, cash/bank transactions, running balances, voucher numbers, and party statements with date filters.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Build Real-Time Financial Dashboard & GST Reports",
+      "description": "Aggregate sales, tax breakdowns (CGST/SGST/IGST), pending dues, GSTR-1 summary table, and CSV data export.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Building gstledgerpro",
+      "description": "Finalize validation checks, offline fallback support, and verify cross-browser compatibility.",
+      "files": ["index.html", "style.css", "script.js"],
+      "status": "pending"
+    }
+  ]
+}
