@@ -1,0 +1,81 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Initialize Application Layout & Shell",
+      "description": "Construct responsive modern HTML layout with Tailwind CSS, header, status badges, and tab navigation.",
+      "files": ["index.html", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Configure Web Audio Context & Live Visualizer",
+      "description": "Implement browser Web Audio API analyzer with dynamic HTML5 canvas waveform and volume meter.",
+      "files": ["script.js", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Implement Offline-Capable Speech Recognition Engine",
+      "description": "Initialize browser SpeechRecognition / webkitSpeechRecognition with continuous streaming, interim results, and error recovery.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Build Real-Time Dictation Workspace",
+      "description": "Create transcription canvas supporting live edits, interim text preview, punctuation voice commands, and timestamps.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Implement Voice-to-Text Metrics Engine",
+      "description": "Add local real-time calculations for Word Count, Character Count, Words Per Minute (WPM), and Speaking Duration.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Develop Voice Accuracy & Reading Test Mode",
+      "description": "Create a built-in Speech Accuracy Tester comparing user's spoken voice against reference passages with word similarity algorithms.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Develop Spoken Voice-to-Quiz / Test Generator",
+      "description": "Create automated parser that turns spoken voice lectures and dictations into interactive multiple-choice and fill-in-blank tests.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Implement Local History & Audio Clip Management",
+      "description": "Support localStorage persistence for dictation notes, test scores, and voice transcripts without external servers.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Add Multi-Format Export Capabilities",
+      "description": "Provide instant copy, plain text (.txt), Markdown (.md), and print-ready document export functionality.",
+      "files": ["script.js", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Finalize Responsiveness, Sound Effects & UI Polish",
+      "description": "Tune responsive layouts, audio visualizer aesthetics, microphone indicator pulsing, and accessibility keys.",
+      "files": ["style.css", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Building voicetotextconverter",
+      "description": "Final integration, offline caching verification, and deployment readiness checks.",
+      "files": ["index.html", "style.css", "script.js", "app-meta.json", "build-steps.json"],
+      "status": "pending"
+    }
+  ]
+}
