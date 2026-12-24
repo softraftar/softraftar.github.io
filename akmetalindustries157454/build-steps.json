@@ -10,7 +10,7 @@
     {
       "step": 2,
       "title": "Integrate Client's Official High-Resolution Logo",
-      "description": "Embed the exact client logo URL (ak-metal-industries-bill-logo.png) in the application header, auth screens, settings, and invoice templates with original proportions.",
+      "description": "Embed the exact client logo URL in header, auth screens, settings, and printable invoices.",
       "files": ["index.html", "script.js"],
       "status": "pending"
     },
@@ -23,58 +23,58 @@
     },
     {
       "step": 4,
-      "title": "Build Separate E-Way Bill Logistics Page",
-      "description": "Develop a dedicated, autonomous E-Way Bill management section supporting Form GST EWB-01 generation, consignment tracking, and driver passes.",
+      "title": "Fix QTY KG Step Validation and Browser Popup Bug",
+      "description": "Remove min, max, and step attributes on Qty input, add novalidate to form, switch to type=text with inputMode=decimal and regex filter /^[0-9]*\\.?[0-9]*$/ without interrupting typing.",
       "files": ["index.html", "script.js"],
       "status": "pending"
     },
     {
       "step": 5,
-      "title": "Implement Comprehensive Settings & Configuration Page",
-      "description": "Construct business settings for company profile, GSTIN, custom logo URL, HSN code catalog, GST rate management, UPI QR payments, and authorized signatures.",
-      "files": ["index.html", "script.js", "api_schema.json"],
+      "title": "Enhance Rate, Discount and GST Line Item Inputs",
+      "description": "Apply smooth decimal input handling and blur validation to Rate and Disc fields while keeping deterministic billing calculations intact.",
+      "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 6,
+      "title": "Build Separate E-Way Bill Logistics Page",
+      "description": "Develop a dedicated, autonomous E-Way Bill management section supporting Form GST EWB-01 generation and transport slips.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Implement Comprehensive Settings & Configuration Page",
+      "description": "Construct business settings for company profile, GSTIN, custom logo URL, HSN code catalog, and GST rates.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
       "title": "Develop Automatic Deterministic Billing Engine",
       "description": "Write JavaScript calculation logic for product selection, auto-filled HSN, taxable values, CGST/SGST/IGST breakdown, grand total, and amount in words.",
       "files": ["script.js"],
       "status": "pending"
     },
     {
-      "step": 7,
-      "title": "Design Premium Copper and Black Printable Invoice & PDF Layout",
-      "description": "Format a clean tax invoice document with client logo, copper headers and borders, line-item HSN grid, bank details, terms, and QR code.",
-      "files": ["index.html", "style.css", "script.js"],
-      "status": "pending"
-    },
-    {
-      "step": 8,
-      "title": "Format Printable E-Way Bill Consignment Slip",
-      "description": "Design an official Part A and Part B E-Way transport slip with route checkpoints, lorry numbers, validity days, and verification code.",
-      "files": ["index.html", "style.css", "script.js"],
-      "status": "pending"
-    },
-    {
       "step": 9,
-      "title": "Preserve Scrap Khata and PVC Wire Stripping Features",
-      "description": "Ensure supplier and foundry ledgers, weighbridge ticket archiving, and copper recovery batch calculations remain fully synchronized with the database.",
-      "files": ["script.js", "index.html"],
+      "title": "Design Printable Copper and Black Tax Invoice Layout",
+      "description": "Format a clean tax invoice document with client logo, copper headers, line-item HSN grid, bank details, and QR code.",
+      "files": ["index.html", "style.css", "script.js"],
       "status": "pending"
     },
     {
       "step": 10,
-      "title": "Verify Responsive Controls and Print Styles",
-      "description": "Confirm mobile navigation, touch friendly controls, responsive forms, and clean paper printing without header/nav bleed.",
-      "files": ["style.css", "index.html"],
+      "title": "Preserve Scrap Khata and PVC Wire Stripping Features",
+      "description": "Ensure supplier and foundry ledgers and copper recovery batch calculations remain synchronized with the database.",
+      "files": ["script.js", "index.html"],
       "status": "pending"
     },
     {
       "step": 11,
       "title": "Building akmetalindustries",
-      "description": "Complete final validation of GST Billing, independent E-Way Bill generation, database-backed Settings, and client branding.",
-      "files": ["app-meta.json", "index.html", "style.css", "script.js"],
+      "description": "Complete final validation of GST Billing input fixes, E-Way Bill generation, database synchronization, and responsive print layouts.",
+      "files": ["index.html", "script.js", "style.css"],
       "status": "pending"
     }
   ]
