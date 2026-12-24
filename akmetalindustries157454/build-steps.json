@@ -2,72 +2,79 @@
   "steps": [
     {
       "step": 1,
-      "title": "Review Auth Screen Branding and Visual Balance",
-      "description": "Analyze existing auth container dimensions, copper accents, and contrast ratios to accommodate a prominent logo display.",
-      "files": ["index.html"],
+      "title": "Configure Copper and Black Theme Palette",
+      "description": "Establish dedicated dark black (#171717), charcoal (#242424), copper (#B87333), and light copper (#D69A63) styles across all layouts and print media.",
+      "files": ["style.css", "index.html"],
       "status": "pending"
     },
     {
       "step": 2,
-      "title": "Expand Auth Brand Logo Container and Dimensions",
-      "description": "Increase login and signup portal logo size from 64px (w-16 h-16) to a prominent 112px-144px (w-28 h-28 sm:w-36 sm:h-36) format.",
-      "files": ["index.html"],
+      "title": "Integrate Client's Official High-Resolution Logo",
+      "description": "Embed the exact client logo URL (ak-metal-industries-bill-logo.png) in the application header, auth screens, settings, and invoice templates with original proportions.",
+      "files": ["index.html", "script.js"],
       "status": "pending"
     },
     {
       "step": 3,
-      "title": "Refine Copper Glow and Metallic Frame around Logo",
-      "description": "Upgrade surrounding border, shadow depth, and copper gradient padding around the logo emblem for industrial impact.",
-      "files": ["index.html"],
+      "title": "Build Dedicated GST Billing Page",
+      "description": "Create an independent GST Invoicing workspace complete with customer records, HSN selection, auto tax calculations, and invoice registry.",
+      "files": ["index.html", "script.js"],
       "status": "pending"
     },
     {
       "step": 4,
-      "title": "Preserve High Resolution Image Rendering",
-      "description": "Configure object-contain, padding, and dark backdrop backing to prevent image clipping or distortion on all screen sizes.",
-      "files": ["index.html"],
+      "title": "Build Separate E-Way Bill Logistics Page",
+      "description": "Develop a dedicated, autonomous E-Way Bill management section supporting Form GST EWB-01 generation, consignment tracking, and driver passes.",
+      "files": ["index.html", "script.js"],
       "status": "pending"
     },
     {
       "step": 5,
-      "title": "Adjust Typography Spacing below the Enriched Logo",
-      "description": "Rebalance headings, company badges, and subtitle margins to seamlessly fit the enlarged brand emblem.",
-      "files": ["index.html"],
+      "title": "Implement Comprehensive Settings & Configuration Page",
+      "description": "Construct business settings for company profile, GSTIN, custom logo URL, HSN code catalog, GST rate management, UPI QR payments, and authorized signatures.",
+      "files": ["index.html", "script.js", "api_schema.json"],
       "status": "pending"
     },
     {
       "step": 6,
-      "title": "Verify Login Form Responsiveness on Mobile Displays",
-      "description": "Ensure the larger logo scales cleanly on mobile devices without pushing auth inputs below standard viewports.",
-      "files": ["index.html"],
+      "title": "Develop Automatic Deterministic Billing Engine",
+      "description": "Write JavaScript calculation logic for product selection, auto-filled HSN, taxable values, CGST/SGST/IGST breakdown, grand total, and amount in words.",
+      "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 7,
-      "title": "Ensure Register and OTP Panels Alignment",
-      "description": "Confirm that tab transitions between Sign In, Plant Registration, and OTP recovery maintain consistent logo presentation.",
-      "files": ["index.html"],
+      "title": "Design Premium Copper and Black Printable Invoice & PDF Layout",
+      "description": "Format a clean tax invoice document with client logo, copper headers and borders, line-item HSN grid, bank details, terms, and QR code.",
+      "files": ["index.html", "style.css", "script.js"],
       "status": "pending"
     },
     {
       "step": 8,
-      "title": "Validate Dashboard Header Consistency",
-      "description": "Verify dashboard compact logo and plant profile logo remain proportional and sharp.",
-      "files": ["index.html"],
+      "title": "Format Printable E-Way Bill Consignment Slip",
+      "description": "Design an official Part A and Part B E-Way transport slip with route checkpoints, lorry numbers, validity days, and verification code.",
+      "files": ["index.html", "style.css", "script.js"],
       "status": "pending"
     },
     {
       "step": 9,
-      "title": "Confirm All Form Submissions and API Bindings",
-      "description": "Ensure login, registration, and OTP trigger functions remain completely bound and operational.",
+      "title": "Preserve Scrap Khata and PVC Wire Stripping Features",
+      "description": "Ensure supplier and foundry ledgers, weighbridge ticket archiving, and copper recovery batch calculations remain fully synchronized with the database.",
       "files": ["script.js", "index.html"],
       "status": "pending"
     },
     {
       "step": 10,
+      "title": "Verify Responsive Controls and Print Styles",
+      "description": "Confirm mobile navigation, touch friendly controls, responsive forms, and clean paper printing without header/nav bleed.",
+      "files": ["style.css", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
       "title": "Building akmetalindustries",
-      "description": "Final validation of enlarged logo presentation on auth portal and full verification of all metal trading workflows.",
-      "files": ["index.html", "build-steps.json"],
+      "description": "Complete final validation of GST Billing, independent E-Way Bill generation, database-backed Settings, and client branding.",
+      "files": ["app-meta.json", "index.html", "style.css", "script.js"],
       "status": "pending"
     }
   ]
