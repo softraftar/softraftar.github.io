@@ -596,7 +596,6 @@ async function handleSaveSettings(e) {
   btn.disabled = true;
   btn.innerText = 'Saving Settings to Database...';
 
-  // Read updated HSN items
   const rows = document.querySelectorAll('#hsnCatalogTbody tr');
   const updatedCatalog = [];
   rows.forEach(r => {
@@ -670,15 +669,22 @@ function openCreateInvoiceModal() {
   tbody.innerHTML = '';
   invoiceRowCount = 0;
 
-  // Add default scrap rows with HSN & configured rates
-  addInvoiceItemRow('Copper Wire Scrap (Berry / Birch)', '7404', 500, 785, 0, 18);
-  addInvoiceItemRow('PVC Wire Scrap Plastic Regrind', '3915', 300, 42, 0, 18);
+  // Add default scrap rows with clean numeric values
+  addInvoiceItemRow('Copper Wire Scrap (Berry / Birch)', '7404', '50', '785', '0', 18);
+  addInvoiceItemRow('PVC Wire Scrap Plastic Regrind', '3915', '30', '42', '0', 18);
 
   calculateInvoiceTotals();
   document.getElementById('invoiceModal').classList.remove('hidden');
 }
 
-function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 785, disc = 0, gst = 18) {
+/**
+ * addInvoiceItemRow
+ * Completely removes min, max, and step attributes on Qty, Rate, and Disc inputs.
+ * Uses type="text" and inputMode="decimal" with a non-blocking regex filter (/^\d*\.?\d*$/)
+ * so typing (e.g. 50, 10, 50.5, or empty string while typing) is never interrupted
+ * and browser step mismatch validation popups are entirely eliminated.
+ */
+function addInvoiceItemRow(desc = '', hsn = '7404', qty = '50', rate = '785', disc = '0', gst = 18) {
   invoiceRowCount++;
   const tbody = document.getElementById('invoiceItemsTbody');
   const rowId = `itemRow_${invoiceRowCount}`;
@@ -687,7 +693,6 @@ function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 785, disc 
   tr.id = rowId;
   tr.className = 'hover:bg-stone-900/40 transition-colors';
 
-  // HSN catalog options
   const catalogOptions = STATE.hsnCatalog.map(c => 
     `<option value="${escapeHtml(c.name)}" data-hsn="${escapeHtml(c.hsn)}" data-rate="${c.rate}">${escapeHtml(c.name)} (${c.hsn})</option>`
   ).join('');
@@ -706,21 +711,22 @@ function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 785, disc 
       <input type="text" class="item-hsn w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs font-mono text-[#D69A63]" value="${escapeHtml(hsn)}">
     </td>
     <td class="p-2">
-      <input type="number" min="0.1" step="0.5" class="item-qty w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white" value="${qty}">
+      <!-- QTY (KG) Input: No min, max, or step attributes. Controlled via regex filter -->
+      <input type="text" inputmode="decimal" class="item-qty w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white focus:outline-none focus:border-[#B87333]" value="${String(qty)}" placeholder="0" autocomplete="off">
     </td>
     <td class="p-2">
-      <input type="number" min="0" step="0.5" class="item-rate w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white" value="${rate}">
+      <input type="text" inputmode="decimal" class="item-rate w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white focus:outline-none focus:border-[#B87333]" value="${String(rate)}" placeholder="0.00" autocomplete="off">
     </td>
     <td class="p-2">
-      <input type="number" min="0" max="100" step="0.1" class="item-disc w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white" value="${disc}">
+      <input type="text" inputmode="decimal" class="item-disc w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white focus:outline-none focus:border-[#B87333]" value="${String(disc)}" placeholder="0" autocomplete="off">
     </td>
     <td class="p-2">
       <select class="item-gst w-full px-1.5 py-1 bg-[#171717] border border-stone-700 rounded text-xs font-semibold text-[#D69A63]">
-        <option value="18" ${gst === 18 ? 'selected' : ''}>18% (Scrap)</option>
-        <option value="5" ${gst === 5 ? 'selected' : ''}>5%</option>
-        <option value="12" ${gst === 12 ? 'selected' : ''}>12%</option>
-        <option value="28" ${gst === 28 ? 'selected' : ''}>28%</option>
-        <option value="0" ${gst === 0 ? 'selected' : ''}>0% (Nil)</option>
+        <option value="18" ${Number(gst) === 18 ? 'selected' : ''}>18% (Scrap)</option>
+        <option value="5" ${Number(gst) === 5 ? 'selected' : ''}>5%</option>
+        <option value="12" ${Number(gst) === 12 ? 'selected' : ''}>12%</option>
+        <option value="28" ${Number(gst) === 28 ? 'selected' : ''}>28%</option>
+        <option value="0" ${Number(gst) === 0 ? 'selected' : ''}>0% (Nil)</option>
       </select>
     </td>
     <td class="p-2 text-right font-mono font-bold text-[#D69A63] item-taxable-val">
@@ -733,7 +739,75 @@ function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 785, disc 
 
   tbody.appendChild(tr);
 
-  // Auto fill upon selecting preset
+  // Setup non-interfering regex filter on QTY (KG)
+  const qtyInput = tr.querySelector('.item-qty');
+  let prevQtyVal = String(qty);
+  qtyInput.addEventListener('input', (e) => {
+    const val = e.target.value;
+    // Allow numbers and optional single decimal point (including empty string while user is typing)
+    if (/^\d*\.?\d*$/.test(val)) {
+      prevQtyVal = val;
+    } else {
+      e.target.value = prevQtyVal;
+    }
+    // Calculate without calling parseFloat/Number inside onChange on raw input directly
+    calculateInvoiceTotals();
+  });
+  qtyInput.addEventListener('blur', (e) => {
+    const val = e.target.value.trim();
+    if (val === '' || val === '.') {
+      e.target.value = '0';
+      prevQtyVal = '0';
+    }
+    calculateInvoiceTotals();
+  });
+
+  // Setup non-interfering regex filter on RATE (₹)
+  const rateInput = tr.querySelector('.item-rate');
+  let prevRateVal = String(rate);
+  rateInput.addEventListener('input', (e) => {
+    const val = e.target.value;
+    if (/^\d*\.?\d*$/.test(val)) {
+      prevRateVal = val;
+    } else {
+      e.target.value = prevRateVal;
+    }
+    calculateInvoiceTotals();
+  });
+  rateInput.addEventListener('blur', (e) => {
+    const val = e.target.value.trim();
+    if (val === '' || val === '.') {
+      e.target.value = '0';
+      prevRateVal = '0';
+    }
+    calculateInvoiceTotals();
+  });
+
+  // Setup non-interfering regex filter on DISC %
+  const discInput = tr.querySelector('.item-disc');
+  let prevDiscVal = String(disc);
+  discInput.addEventListener('input', (e) => {
+    const val = e.target.value;
+    if (/^\d*\.?\d*$/.test(val)) {
+      prevDiscVal = val;
+    } else {
+      e.target.value = prevDiscVal;
+    }
+    calculateInvoiceTotals();
+  });
+  discInput.addEventListener('blur', (e) => {
+    const val = e.target.value.trim();
+    if (val === '' || val === '.') {
+      e.target.value = '0';
+      prevDiscVal = '0';
+    } else if (Number(val) > 100) {
+      e.target.value = '100';
+      prevDiscVal = '100';
+    }
+    calculateInvoiceTotals();
+  });
+
+  // Preset scrap catalog selection
   const presetSelect = tr.querySelector('.item-preset');
   presetSelect.addEventListener('change', (e) => {
     const selectedOpt = e.target.options[e.target.selectedIndex];
@@ -745,10 +819,8 @@ function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 785, disc 
     }
   });
 
-  tr.querySelectorAll('input, select').forEach(input => {
-    input.addEventListener('input', calculateInvoiceTotals);
-    input.addEventListener('change', calculateInvoiceTotals);
-  });
+  const gstSelect = tr.querySelector('.item-gst');
+  gstSelect.addEventListener('change', calculateInvoiceTotals);
 
   calculateInvoiceTotals();
 }
@@ -761,9 +833,9 @@ function removeInvoiceItemRow(rowId) {
   }
 }
 
-// Automatic Billing Calculations
+// Automatic Deterministic Billing Calculations
 function calculateInvoiceTotals() {
-  const taxScheme = document.getElementById('invTaxTypeInput').value;
+  const taxScheme = document.getElementById('invTaxTypeInput')?.value || 'intra';
   const rows = document.querySelectorAll('#invoiceItemsTbody tr');
 
   let totalTaxable = 0;
@@ -772,10 +844,15 @@ function calculateInvoiceTotals() {
   let totalIgst = 0;
 
   rows.forEach(row => {
-    const qty = Number(row.querySelector('.item-qty')?.value) || 0;
-    const rate = Number(row.querySelector('.item-rate')?.value) || 0;
-    const disc = Number(row.querySelector('.item-disc')?.value) || 0;
-    const gstRate = Number(row.querySelector('.item-gst')?.value) || 0;
+    const qtyVal = row.querySelector('.item-qty')?.value.trim();
+    const rateVal = row.querySelector('.item-rate')?.value.trim();
+    const discVal = row.querySelector('.item-disc')?.value.trim();
+    const gstRateVal = row.querySelector('.item-gst')?.value;
+
+    const qty = (qtyVal === '' || qtyVal === '.') ? 0 : (Number(qtyVal) || 0);
+    const rate = (rateVal === '' || rateVal === '.') ? 0 : (Number(rateVal) || 0);
+    const disc = (discVal === '' || discVal === '.') ? 0 : (Number(discVal) || 0);
+    const gstRate = Number(gstRateVal) || 0;
 
     // Formula: Taxable Amount = (Quantity * Rate) - Discount
     const rawVal = qty * rate;
@@ -800,22 +877,35 @@ function calculateInvoiceTotals() {
   const grandTotal = totalTaxable + totalTax;
   const words = numberToWordsIndian(grandTotal);
 
-  document.getElementById('invCalcTaxable').innerText = `₹ ${totalTaxable.toFixed(2)}`;
-  document.getElementById('invCalcCgst').innerText = `₹ ${totalCgst.toFixed(2)}`;
-  document.getElementById('invCalcSgst').innerText = `₹ ${totalSgst.toFixed(2)}`;
-  document.getElementById('invCalcIgst').innerText = `₹ ${totalIgst.toFixed(2)}`;
-  document.getElementById('invCalcTotalTax').innerText = `₹ ${totalTax.toFixed(2)}`;
-  document.getElementById('invCalcGrandTotal').innerText = `₹ ${grandTotal.toFixed(2)}`;
-  document.getElementById('invCalcInWords').innerText = `Rupees ${words} Only`;
+  const taxableEl = document.getElementById('invCalcTaxable');
+  if (taxableEl) taxableEl.innerText = `₹ ${totalTaxable.toFixed(2)}`;
+  
+  const cgstEl = document.getElementById('invCalcCgst');
+  if (cgstEl) cgstEl.innerText = `₹ ${totalCgst.toFixed(2)}`;
+
+  const sgstEl = document.getElementById('invCalcSgst');
+  if (sgstEl) sgstEl.innerText = `₹ ${totalSgst.toFixed(2)}`;
+
+  const igstEl = document.getElementById('invCalcIgst');
+  if (igstEl) igstEl.innerText = `₹ ${totalIgst.toFixed(2)}`;
+
+  const totalTaxEl = document.getElementById('invCalcTotalTax');
+  if (totalTaxEl) totalTaxEl.innerText = `₹ ${totalTax.toFixed(2)}`;
+
+  const grandTotalEl = document.getElementById('invCalcGrandTotal');
+  if (grandTotalEl) grandTotalEl.innerText = `₹ ${grandTotal.toFixed(2)}`;
+
+  const wordsEl = document.getElementById('invCalcInWords');
+  if (wordsEl) wordsEl.innerText = `Rupees ${words} Only`;
 
   if (taxScheme === 'intra') {
-    document.getElementById('invCalcCgstRow').classList.remove('hidden');
-    document.getElementById('invCalcSgstRow').classList.remove('hidden');
-    document.getElementById('invCalcIgstRow').classList.add('hidden');
+    document.getElementById('invCalcCgstRow')?.classList.remove('hidden');
+    document.getElementById('invCalcSgstRow')?.classList.remove('hidden');
+    document.getElementById('invCalcIgstRow')?.classList.add('hidden');
   } else {
-    document.getElementById('invCalcCgstRow').classList.add('hidden');
-    document.getElementById('invCalcSgstRow').classList.add('hidden');
-    document.getElementById('invCalcIgstRow').classList.remove('hidden');
+    document.getElementById('invCalcCgstRow')?.classList.add('hidden');
+    document.getElementById('invCalcSgstRow')?.classList.add('hidden');
+    document.getElementById('invCalcIgstRow')?.classList.remove('hidden');
   }
 
   return {
@@ -865,12 +955,15 @@ async function handleSaveInvoice(e) {
   rows.forEach(r => {
     const desc = r.querySelector('.item-desc')?.value.trim();
     if (desc) {
+      const rawQty = r.querySelector('.item-qty')?.value.trim() || '0';
+      const rawRate = r.querySelector('.item-rate')?.value.trim() || '0';
+      const rawDisc = r.querySelector('.item-disc')?.value.trim() || '0';
       items.push({
         description: desc,
         hsn: r.querySelector('.item-hsn')?.value.trim() || '7404',
-        qty: Number(r.querySelector('.item-qty')?.value) || 1,
-        rate: Number(r.querySelector('.item-rate')?.value) || 0,
-        discount: Number(r.querySelector('.item-disc')?.value) || 0,
+        qty: Number(rawQty) || 0,
+        rate: Number(rawRate) || 0,
+        discount: Number(rawDisc) || 0,
         gst_rate: Number(r.querySelector('.item-gst')?.value) || 18
       });
     }
@@ -1038,7 +1131,6 @@ async function handleSaveEway(e) {
   const expDate = new Date();
   expDate.setDate(expDate.getDate() + validityDays);
 
-  // Official formatted E-Way Bill Number (12 Digits)
   const ewayNo = `${Math.floor(1000 + Math.random() * 9000)}${Math.floor(1000 + Math.random() * 9000)}${Math.floor(1000 + Math.random() * 9000)}`;
 
   const ewayData = {
@@ -1222,7 +1314,7 @@ function previewInvoice(id) {
         </thead>
         <tbody class="divide-y divide-stone-200">
           ${items.map((it, idx) => {
-            const raw = (it.qty || 1) * (it.rate || 0);
+            const raw = (it.qty || 0) * (it.rate || 0);
             const discAmt = (raw * (it.discount || 0)) / 100;
             const lineAmt = raw - discAmt;
             return `
