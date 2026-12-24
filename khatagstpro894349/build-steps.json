@@ -1,0 +1,88 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Configure Application Metadata",
+      "description": "Initialize app-meta.json and define backend schema with Khata ledger, GST invoice, and E-Way bill entities.",
+      "files": ["app-meta.json", "api_schema.json"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Setup HTML5 Shell and Tailwind CSS",
+      "description": "Setup responsive dashboard structure, navigation tabs, print layouts, and modal containers.",
+      "files": ["index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Design App Styles and Print Templates",
+      "description": "Implement modern financial UI styles, custom print CSS for standard GST tax invoices and E-Way bill slips.",
+      "files": ["style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Build Backend API Client",
+      "description": "Implement robust TrumpleDroid generic backend client with token management, auth workflows, and CRUD endpoints.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Implement Authentication and Forgot Password OTP",
+      "description": "Build user registration, secure login, session recovery, and OTP-based password reset screens.",
+      "files": ["script.js", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Build Business Profile Management",
+      "description": "Store and manage GSTIN, trade name, business address, state code, phone, and bank payment details.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Create Customer & Supplier Ledger (Khatabook)",
+      "description": "Implement party directory with You'll Give (Dene Hain) and You'll Get (Lene Hain) tracking, transactions, and WhatsApp reminders.",
+      "files": ["script.js", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Implement GST Invoice Generator with Real-time Math",
+      "description": "Develop multi-item tax invoice builder with HSN codes, rate calculations, discount logic, and CGST/SGST/IGST breakdown.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Build Official E-Way Bill Creation System",
+      "description": "Implement E-Way bill generation module including Part A & Part B, transporter details, vehicle type, distance, and validity period.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Implement Invoice and E-Way Bill Print & PDF Views",
+      "description": "Render government-compliant printable tax invoices and standard Part-A/Part-B E-Way bill slips with barcode & QR code representation.",
+      "files": ["script.js", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Add Financial Summary Analytics and Filters",
+      "description": "Calculate total receivables, payables, total monthly billing, and pending ledger dues deterministically in JavaScript.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 12,
+      "title": "Building khatagstpro",
+      "description": "Final validation, integration of all modules, and compilation into production-ready web application.",
+      "files": ["index.html", "style.css", "script.js", "app-meta.json", "api_schema.json"],
+      "status": "pending"
+    }
+  ]
+}
