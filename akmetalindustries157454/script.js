@@ -1,6 +1,7 @@
 /**
  * A.K. Metal Industries - Metal Trading & PVC Wire Recycling
- * Deterministic business math, scrap recovery calculations, and TrumpleDroid cloud backend.
+ * Deterministic business math, scrap recovery calculations,
+ * and integrated GST + E-Way Bill auto-generation, download, and sharing.
  */
 
 // ================= GLOBAL CONFIG & STATE =================
@@ -8,7 +9,8 @@ const CONFIG = {
   apiBaseUrl: 'https://trumpledroid-api.cloudbeta28624.workers.dev',
   imageWorkerUrl: 'https://trumpledroid-image.cloudbeta28624.workers.dev',
   appName: 'akmetalindustries',
-  appId: 'akmetalindustries'
+  appId: 'akmetalindustries',
+  logoUrl: 'https://trumpledroidweb.github.io/userimages/logo.png'
 };
 
 const STATE = {
@@ -21,7 +23,9 @@ const STATE = {
   invoices: [],
   ewayBills: [],
   selectedPartyId: null,
-  khataFilter: 'all'
+  khataFilter: 'all',
+  activeViewingInvoice: null,
+  activeViewingEway: null
 };
 
 // ================= INITIALIZATION =================
@@ -204,7 +208,7 @@ const ApiClient = {
 function showToast(message, type = 'success') {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
-  const bg = type === 'success' ? 'bg-amber-500 text-stone-950 font-black' : (type === 'error' ? 'bg-rose-600 text-white font-bold' : 'bg-stone-800 text-stone-200');
+  const bg = type === 'success' ? 'bg-[#b87333] text-black font-black' : (type === 'error' ? 'bg-rose-600 text-white font-bold' : 'bg-stone-800 text-stone-200');
   toast.className = `${bg} text-xs sm:text-sm px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 transform transition-all duration-300 pointer-events-auto border border-stone-800`;
   toast.innerHTML = `<span>${type === 'success' ? '✓' : (type === 'error' ? '✕' : 'ℹ')}</span><span>${message}</span>`;
   container.appendChild(toast);
@@ -270,7 +274,16 @@ function setupEventListeners() {
   document.getElementById('invTaxTypeInput')?.addEventListener('change', calculateInvoiceTotals);
   document.getElementById('invPartySelect')?.addEventListener('change', handleInvoicePartySelect);
 
-  // E-Way Form & Validation
+  // Auto-Generate E-Way toggle inside Invoice Form
+  document.getElementById('autoGenEwayCheck')?.addEventListener('change', (e) => {
+    const fields = document.getElementById('autoEwayFields');
+    if (fields) {
+      if (e.target.checked) fields.classList.remove('hidden');
+      else fields.classList.add('hidden');
+    }
+  });
+
+  // Standalone E-Way Form & Validation
   document.getElementById('ewayForm')?.addEventListener('submit', handleSaveEway);
   document.getElementById('ewayInvoiceLink')?.addEventListener('change', handleEwayInvoiceSelect);
   document.getElementById('ewayDistance')?.addEventListener('input', calculateEwayValidity);
@@ -279,8 +292,22 @@ function setupEventListeners() {
   document.getElementById('partySearchInput')?.addEventListener('input', renderPartiesList);
   document.getElementById('invoiceSearchInput')?.addEventListener('input', renderInvoicesTable);
 
-  // WhatsApp Reminder
+  // WhatsApp Reminder in Khata
   document.getElementById('sendWhatsappBtn')?.addEventListener('click', sendWhatsAppReminder);
+
+  // Download & Share Event Listeners in Preview Modals
+  document.getElementById('downloadInvoicePdfBtn')?.addEventListener('click', () => {
+    if (STATE.activeViewingInvoice) downloadInvoiceTextReceipt(STATE.activeViewingInvoice);
+  });
+  document.getElementById('shareInvoiceWhatsappBtn')?.addEventListener('click', () => {
+    if (STATE.activeViewingInvoice) shareInvoice(STATE.activeViewingInvoice.id);
+  });
+  document.getElementById('downloadEwaySlipBtn')?.addEventListener('click', () => {
+    if (STATE.activeViewingEway) downloadEwaySlipFile(STATE.activeViewingEway);
+  });
+  document.getElementById('shareEwayWhatsappBtn')?.addEventListener('click', () => {
+    if (STATE.activeViewingEway) shareEway(STATE.activeViewingEway.id);
+  });
 }
 
 // ================= AUTH WORKFLOWS =================
@@ -293,12 +320,12 @@ function toggleAuthForm(mode) {
   if (mode === 'login') {
     loginForm.classList.remove('hidden');
     regForm.classList.add('hidden');
-    loginBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-amber-500 text-stone-950 shadow-sm transition-all';
+    loginBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-gradient-to-r from-[#c86432] to-[#b87333] text-black shadow-sm transition-all font-extrabold';
     regBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg text-stone-400 hover:text-stone-200 transition-all';
   } else {
     loginForm.classList.add('hidden');
     regForm.classList.remove('hidden');
-    regBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-amber-500 text-stone-950 shadow-sm transition-all';
+    regBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-gradient-to-r from-[#c86432] to-[#b87333] text-black shadow-sm transition-all font-extrabold';
     loginBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg text-stone-400 hover:text-stone-200 transition-all';
   }
 }
@@ -685,14 +712,14 @@ function renderBatchesTable() {
 
   empty.classList.add('hidden');
   tbody.innerHTML = STATE.batches.map(b => `
-    <tr class="hover:bg-stone-800/40 transition-colors">
+    <tr class="hover:bg-stone-900/60 transition-colors">
       <td class="p-3.5">
-        <div class="font-bold text-amber-400">${escapeHtml(b.batch_code)}</div>
+        <div class="font-bold text-[#e28b49]">${escapeHtml(b.batch_code)}</div>
         <div class="text-[10px] text-stone-500">${escapeHtml(b.batch_date)}</div>
       </td>
       <td class="p-3.5 font-sans font-medium text-stone-300">${escapeHtml(b.material_name)}</td>
       <td class="p-3.5 text-right font-bold text-white">${Number(b.gross_wire_weight).toFixed(1)} KG</td>
-      <td class="p-3.5 text-right text-amber-400">${Number(b.copper_recovery_percent).toFixed(1)}%</td>
+      <td class="p-3.5 text-right text-[#e28b49]">${Number(b.copper_recovery_percent).toFixed(1)}%</td>
       <td class="p-3.5 text-right font-black text-amber-300">${Number(b.recovered_copper_kg).toFixed(1)} KG</td>
       <td class="p-3.5 text-right text-sky-400">${Number(b.recovered_pvc_kg).toFixed(1)} KG</td>
       <td class="p-3.5 text-right font-bold text-emerald-400">₹ ${Number(b.total_recovery_value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
@@ -796,9 +823,9 @@ function updateDashboardMetrics() {
   } else {
     const recent = [...STATE.batches].reverse().slice(0, 4);
     batchesList.innerHTML = recent.map(b => `
-      <div onclick="switchTab('tab-recycling')" class="py-2.5 flex items-center justify-between hover:bg-stone-800/40 cursor-pointer rounded-lg px-2">
+      <div onclick="switchTab('tab-recycling')" class="py-2.5 flex items-center justify-between hover:bg-stone-900/60 cursor-pointer rounded-lg px-2">
         <div>
-          <div class="text-xs font-bold text-amber-400 font-mono">${escapeHtml(b.batch_code)}</div>
+          <div class="text-xs font-bold text-[#e28b49] font-mono">${escapeHtml(b.batch_code)}</div>
           <div class="text-[11px] text-stone-400 font-sans">${escapeHtml(b.material_name)} (${b.gross_wire_weight} KG)</div>
         </div>
         <div class="text-right">
@@ -823,7 +850,7 @@ function updateDashboardMetrics() {
       const balLabel = isDue ? 'Receivable' : (isAdv ? 'Payable' : 'Settled');
 
       return `
-        <div onclick="selectParty('${p.id}'); switchTab('tab-khata');" class="py-2.5 flex items-center justify-between hover:bg-stone-800/40 cursor-pointer rounded-lg px-2">
+        <div onclick="selectParty('${p.id}'); switchTab('tab-khata');" class="py-2.5 flex items-center justify-between hover:bg-stone-900/60 cursor-pointer rounded-lg px-2">
           <div>
             <div class="text-xs font-bold text-stone-200 uppercase">${escapeHtml(p.name)}</div>
             <div class="text-[11px] text-stone-500">${escapeHtml(p.phone || '')} • ${p.type === 'supplier' ? 'Scrap Vendor' : 'Foundry'}</div>
@@ -845,7 +872,7 @@ function setKhataFilter(filter) {
     const btn = document.getElementById(`khataFilter${f === 'all' ? 'All' : (f === 'supplier' ? 'Suppliers' : 'Customers')}`);
     if (!btn) return;
     if (f === filter) {
-      btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-stone-950 uppercase';
+      btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#b87333] text-black uppercase';
     } else {
       btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 uppercase';
     }
@@ -889,7 +916,7 @@ function renderPartiesList() {
     const badgeText = isDue ? 'Receivable' : (isAdv ? 'Payable' : 'Settled');
 
     return `
-      <div onclick="selectParty('${p.id}')" class="p-3 cursor-pointer rounded-xl transition-all ${isSelected ? 'bg-amber-500/10 border border-amber-500/40' : 'hover:bg-stone-800/40'}">
+      <div onclick="selectParty('${p.id}')" class="p-3 cursor-pointer rounded-xl transition-all ${isSelected ? 'bg-[#b87333]/15 border border-[#b87333]/50' : 'hover:bg-stone-900/60'}">
         <div class="flex items-center justify-between">
           <div class="font-bold text-xs text-stone-200 uppercase truncate">${escapeHtml(p.name)}</div>
           <div class="font-mono text-xs font-bold ${colorClass}">
@@ -922,7 +949,7 @@ function selectParty(partyId) {
   const typeBadge = document.getElementById('activePartyTypeBadge');
   typeBadge.innerText = party.type === 'supplier' ? 'Scrap Vendor' : 'Foundry / Buyer';
   typeBadge.className = party.type === 'supplier' 
-    ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500/10 text-orange-400 border border-orange-500/30'
+    ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#c86432]/15 text-[#e28b49] border border-[#c86432]/40'
     : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/30';
 
   renderPartyTransactions(partyId);
@@ -962,7 +989,7 @@ function renderPartyTransactions(partyId) {
     const hasSlip = !!t.slip_image_id;
 
     return `
-      <tr class="hover:bg-stone-800/30">
+      <tr class="hover:bg-stone-900/60">
         <td class="p-3 text-stone-300 whitespace-nowrap">${escapeHtml(t.date || '')}</td>
         <td class="p-3 text-stone-300">
           ${t.weight_kg ? `<b>${t.weight_kg} KG</b> @ ₹${t.rate_per_kg || 0}` : '-'}
@@ -971,7 +998,7 @@ function renderPartyTransactions(partyId) {
         <td class="p-3 text-right font-mono font-bold text-rose-400">${isGave ? `₹ ${Number(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}</td>
         <td class="p-3 text-right font-mono font-bold text-emerald-400">${!isGave ? `₹ ${Number(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}</td>
         <td class="p-3 text-center whitespace-nowrap font-sans">
-          ${hasSlip ? `<button onclick="viewSlip('${t.slip_image_id}')" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[10px] font-bold mr-1">Weigh Slip</button>` : ''}
+          ${hasSlip ? `<button onclick="viewSlip('${t.slip_image_id}')" class="px-2 py-0.5 rounded bg-[#b87333]/20 text-[#e28b49] border border-[#b87333]/40 text-[10px] font-bold mr-1">Weigh Slip</button>` : ''}
           <button onclick="deleteTx('${t.id}')" class="text-rose-400 hover:text-rose-300 font-bold text-xs" title="Delete entry">🗑️</button>
         </td>
       </tr>
@@ -1057,7 +1084,7 @@ function openTxModal(type) {
     btn.className = 'px-5 py-2 text-xs font-black uppercase text-white bg-rose-600 rounded-xl shadow-xs';
   } else {
     title.innerText = '🟢 You Received Metal / Payment (Jama)';
-    btn.className = 'px-5 py-2 text-xs font-black uppercase text-stone-950 bg-amber-500 rounded-xl shadow-xs';
+    btn.className = 'px-5 py-2 text-xs font-black uppercase text-black bg-[#b87333] rounded-xl shadow-xs';
   }
 
   document.getElementById('txModal').classList.remove('hidden');
@@ -1071,7 +1098,6 @@ async function handleSlipFileUpload(e) {
   status.innerText = 'Compressing & uploading slip...';
 
   try {
-    // Local compression to ensure under 200 KB
     const compressedBlob = await compressImageLocally(file, 1200, 1200, 0.7);
     if (compressedBlob.size > 204800) {
       throw new Error('Image exceeds 200 KB limit after compression. Please choose a smaller photo.');
@@ -1080,7 +1106,7 @@ async function handleSlipFileUpload(e) {
     const imageId = await ApiClient.uploadImage(compressedBlob);
     document.getElementById('txSlipImageId').value = imageId;
     status.innerText = `✓ Weighbridge Slip Attached (ID: ${imageId.slice(0, 8)}...)`;
-    status.className = 'text-[11px] text-amber-400 font-bold';
+    status.className = 'text-[11px] text-[#e28b49] font-bold';
   } catch (err) {
     status.innerText = `Error: ${err.message}`;
     status.className = 'text-[11px] text-rose-400 font-bold';
@@ -1175,7 +1201,7 @@ function sendWhatsAppReminder() {
   window.open(url, '_blank');
 }
 
-// ================= GST TAX INVOICES & HSN 7404 MATH =================
+// ================= GST TAX INVOICES + AUTOMATIC E-WAY GENERATION =================
 let invoiceItemCount = 0;
 
 function openInvoiceModal() {
@@ -1187,6 +1213,13 @@ function openInvoiceModal() {
   if (STATE.businessProfile && STATE.businessProfile.state) {
     document.getElementById('invPartyState').value = STATE.businessProfile.state;
   }
+
+  document.getElementById('autoGenEwayCheck').checked = true;
+  document.getElementById('autoEwayFields').classList.remove('hidden');
+  document.getElementById('invVehicleNo').value = 'DL01EA4580';
+  document.getElementById('invDistanceKm').value = '180';
+  document.getElementById('invTransporterName').value = 'Shree Ram Freight Carriers';
+  document.getElementById('invDispatchPin').value = '110042';
 
   const tbody = document.getElementById('invoiceItemsTbody');
   tbody.innerHTML = '';
@@ -1207,32 +1240,32 @@ function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 780, disc 
 
   const tr = document.createElement('tr');
   tr.id = rowId;
-  tr.className = 'hover:bg-stone-800/40 transition-colors';
+  tr.className = 'hover:bg-stone-900/60 transition-colors';
   tr.innerHTML = `
     <td class="p-2">
-      <input type="text" class="item-desc w-full px-2 py-1 bg-stone-900 border border-stone-800 rounded text-xs text-white" placeholder="Scrap Grade" value="${escapeHtml(desc)}">
+      <input type="text" class="item-desc w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs text-white" placeholder="Scrap Grade" value="${escapeHtml(desc)}">
     </td>
     <td class="p-2">
-      <input type="text" class="item-hsn w-full px-2 py-1 bg-stone-900 border border-stone-800 rounded text-xs font-mono text-amber-400" placeholder="7404" value="${escapeHtml(hsn)}">
+      <input type="text" class="item-hsn w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs font-mono text-[#e28b49]" placeholder="7404" value="${escapeHtml(hsn)}">
     </td>
     <td class="p-2">
-      <input type="number" min="0.1" step="0.5" class="item-qty w-full px-2 py-1 bg-stone-900 border border-stone-800 rounded text-xs text-right font-mono text-white" value="${qty}">
+      <input type="number" min="0.1" step="0.5" class="item-qty w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs text-right font-mono text-white" value="${qty}">
     </td>
     <td class="p-2">
-      <input type="number" min="0" step="0.5" class="item-rate w-full px-2 py-1 bg-stone-900 border border-stone-800 rounded text-xs text-right font-mono text-white" value="${rate}">
+      <input type="number" min="0" step="0.5" class="item-rate w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs text-right font-mono text-white" value="${rate}">
     </td>
     <td class="p-2">
-      <input type="number" min="0" max="100" step="0.1" class="item-disc w-full px-2 py-1 bg-stone-900 border border-stone-800 rounded text-xs text-right font-mono text-white" value="${disc}">
+      <input type="number" min="0" max="100" step="0.1" class="item-disc w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs text-right font-mono text-white" value="${disc}">
     </td>
     <td class="p-2">
-      <select class="item-gst w-full px-1.5 py-1 bg-stone-900 border border-stone-800 rounded text-xs font-semibold text-amber-400">
+      <select class="item-gst w-full px-1.5 py-1 bg-black border border-stone-800 rounded text-xs font-semibold text-[#e28b49]">
         <option value="18" ${gst === 18 ? 'selected' : ''}>18% (Standard Scrap)</option>
         <option value="5" ${gst === 5 ? 'selected' : ''}>5%</option>
         <option value="12" ${gst === 12 ? 'selected' : ''}>12%</option>
         <option value="0" ${gst === 0 ? 'selected' : ''}>0% (Exempt)</option>
       </select>
     </td>
-    <td class="p-2 text-right font-mono font-bold text-amber-400 item-taxable-val">
+    <td class="p-2 text-right font-mono font-bold text-[#e28b49] item-taxable-val">
       ₹ 0.00
     </td>
     <td class="p-2 text-center">
@@ -1345,6 +1378,7 @@ async function handleSaveInvoice(e) {
   e.preventDefault();
   const btn = document.getElementById('saveInvoiceBtn');
   btn.disabled = true;
+  btn.innerText = 'Creating Bill & E-Way...';
 
   const totals = calculateInvoiceTotals();
   const rows = document.querySelectorAll('#invoiceItemsTbody tr');
@@ -1367,18 +1401,43 @@ async function handleSaveInvoice(e) {
   if (items.length === 0) {
     showToast('Add at least one scrap item row', 'error');
     btn.disabled = false;
+    btn.innerText = 'Save GST Bill & Generate E-Way';
     return;
   }
 
+  const invoiceNo = document.getElementById('invNumberInput').value.trim();
+  const dateVal = document.getElementById('invDateInput').value;
+  const partyName = document.getElementById('invPartyName').value.trim();
+  const partyPhone = document.getElementById('invPartyPhone').value.trim();
+  const partyGstin = document.getElementById('invPartyGstin').value.trim().toUpperCase();
+  const partyAddress = document.getElementById('invPartyAddress').value.trim();
+  const partyState = document.getElementById('invPartyState').value.trim();
+  const taxType = document.getElementById('invTaxTypeInput').value;
+  const weighbridgeSlipNo = document.getElementById('invWeighbridgeSlip').value.trim();
+  const notes = document.getElementById('invNotesInput').value.trim();
+  
+  // E-Way generation variables
+  const isAutoGenEway = document.getElementById('autoGenEwayCheck').checked;
+  const vehicleNo = document.getElementById('invVehicleNo').value.trim().toUpperCase() || 'DL01EA4580';
+  const distanceKm = Number(document.getElementById('invDistanceKm').value) || 180;
+  const transporterName = document.getElementById('invTransporterName').value.trim() || 'Private Truck';
+  const dispatchPin = document.getElementById('invDispatchPin').value.trim() || '110042';
+
+  // Generate 12-digit E-Way Number
+  let ewayNo = '';
+  if (isAutoGenEway) {
+    ewayNo = `${Math.floor(1000 + Math.random() * 9000)}${Math.floor(1000 + Math.random() * 9000)}${Math.floor(1000 + Math.random() * 9000)}`;
+  }
+
   const invoiceData = {
-    invoice_no: document.getElementById('invNumberInput').value.trim(),
-    date: document.getElementById('invDateInput').value,
-    party_name: document.getElementById('invPartyName').value.trim(),
-    party_phone: document.getElementById('invPartyPhone').value.trim(),
-    party_gstin: document.getElementById('invPartyGstin').value.trim().toUpperCase(),
-    party_address: document.getElementById('invPartyAddress').value.trim(),
-    party_state: document.getElementById('invPartyState').value.trim(),
-    tax_type: document.getElementById('invTaxTypeInput').value,
+    invoice_no: invoiceNo,
+    date: dateVal,
+    party_name: partyName,
+    party_phone: partyPhone,
+    party_gstin: partyGstin,
+    party_address: partyAddress,
+    party_state: partyState,
+    tax_type: taxType,
     items_json: JSON.stringify(items),
     subtotal: totals.subtotal,
     cgst: totals.cgst,
@@ -1387,30 +1446,64 @@ async function handleSaveInvoice(e) {
     tcs_amount: 0,
     total_tax: totals.totalTax,
     grand_total: totals.grandTotal,
-    vehicle_no: '',
-    weighbridge_slip_no: document.getElementById('invWeighbridgeSlip').value.trim(),
-    notes: document.getElementById('invNotesInput').value.trim(),
+    vehicle_no: vehicleNo,
+    weighbridge_slip_no: weighbridgeSlipNo,
+    eway_no: ewayNo,
+    notes: notes,
     status: 'Issued'
   };
 
   try {
-    const rec = await ApiClient.createData('invoices', invoiceData);
-    STATE.invoices.push({ id: rec.id, ...rec.data });
-    showToast(`Invoice ${invoiceData.invoice_no} created!`, 'success');
+    // 1. Create Invoice in backend
+    const invRec = await ApiClient.createData('invoices', invoiceData);
+    STATE.invoices.push({ id: invRec.id, ...invRec.data });
+
+    // 2. If E-Way enabled, create linked E-Way Bill in backend
+    if (isAutoGenEway && ewayNo) {
+      const validityDays = calculateEwayValidityDays(distanceKm);
+      const expDate = new Date();
+      expDate.setDate(expDate.getDate() + validityDays);
+
+      const ewayData = {
+        eway_no: ewayNo,
+        invoice_no: invoiceNo,
+        gen_date: dateVal,
+        supply_type: 'Outward - Supply',
+        item_commodity: items[0]?.description || 'Copper Scrap (HSN 7404)',
+        total_weight_mt: Number((items.reduce((acc, it) => acc + (it.qty || 0), 0) / 1000).toFixed(2)),
+        from_place: STATE.businessProfile?.state || 'Delhi',
+        from_pincode: dispatchPin,
+        to_place: partyState || 'Foundry Destination',
+        to_pincode: '302001',
+        distance_km: distanceKm,
+        transporter_name: transporterName,
+        transporter_id: '',
+        transport_mode: 'Road',
+        vehicle_no: vehicleNo,
+        valid_until: expDate.toISOString().split('T')[0],
+        total_value: totals.grandTotal
+      };
+
+      const ewayRec = await ApiClient.createData('eway_bills', ewayData);
+      STATE.ewayBills.push({ id: ewayRec.id, ...ewayRec.data });
+      showToast(`GST Bill & E-Way #${ewayNo} generated together!`, 'success');
+    } else {
+      showToast(`GST Invoice ${invoiceNo} generated!`, 'success');
+    }
+
     closeModal('invoiceModal');
     renderInvoicesTable();
+    renderEwayTable();
     updateDashboardMetrics();
     populatePartyDropdowns();
 
-    if (totals.grandTotal >= 50000) {
-      if (confirm(`Invoice total ₹ ${totals.grandTotal.toFixed(2)} exceeds ₹50,000 threshold. Generate E-Way Bill for road transport?`)) {
-        openEwayModalForInvoice(rec.id);
-      }
-    }
+    // Open print preview directly for immediate download / sharing
+    previewInvoice(invRec.id);
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
     btn.disabled = false;
+    btn.innerText = 'Save GST Bill & Generate E-Way';
   }
 }
 
@@ -1423,7 +1516,8 @@ function renderInvoicesTable() {
   if (search) {
     filtered = filtered.filter(i => 
       (i.invoice_no && i.invoice_no.toLowerCase().includes(search)) ||
-      (i.party_name && i.party_name.toLowerCase().includes(search))
+      (i.party_name && i.party_name.toLowerCase().includes(search)) ||
+      (i.eway_no && i.eway_no.includes(search))
     );
   }
 
@@ -1435,29 +1529,38 @@ function renderInvoicesTable() {
 
   empty.classList.add('hidden');
   tbody.innerHTML = filtered.map(inv => `
-    <tr class="hover:bg-stone-800/40 transition-colors">
-      <td class="p-3.5 font-bold text-amber-400">${escapeHtml(inv.invoice_no)}</td>
+    <tr class="hover:bg-stone-900/60 transition-colors">
+      <td class="p-3.5 font-bold text-[#e28b49]">${escapeHtml(inv.invoice_no)}</td>
       <td class="p-3.5 text-stone-400">${escapeHtml(inv.date)}</td>
       <td class="p-3.5 font-sans">
         <div class="font-bold text-white uppercase">${escapeHtml(inv.party_name)}</div>
         <div class="text-[10px] text-stone-500 font-mono">${escapeHtml(inv.party_gstin || 'Unregistered')}</div>
       </td>
-      <td class="p-3.5 text-right font-mono text-stone-300">₹ ${Number(inv.subtotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-      <td class="p-3.5 text-right font-mono text-amber-400">₹ ${Number(inv.total_tax || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-      <td class="p-3.5 text-right font-mono font-bold text-white">₹ ${Number(inv.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-      <td class="p-3.5 text-center font-sans">
-        <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-950 text-emerald-400 border border-emerald-800/40">
-          ${escapeHtml(inv.status || 'Issued')}
-        </span>
+      <td class="p-3.5 font-mono">
+        ${inv.eway_no ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#b87333]/20 text-[#e28b49] border border-[#b87333]/40 cursor-pointer" onclick="previewEwayByNumber('${inv.eway_no}')">${escapeHtml(inv.eway_no)}</span>` : '<span class="text-stone-600">None</span>'}
       </td>
+      <td class="p-3.5 text-right font-mono text-stone-300">₹ ${Number(inv.subtotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+      <td class="p-3.5 text-right font-mono font-bold text-white">₹ ${Number(inv.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+      
+      <!-- Print & Download -->
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="previewInvoice('${inv.id}')" class="px-2.5 py-1 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/30 rounded text-xs font-bold mr-1">
-          🖨️ Print
+        <button onclick="previewInvoice('${inv.id}')" class="px-2.5 py-1 bg-[#b87333]/15 text-[#e28b49] hover:bg-[#b87333]/30 border border-[#b87333]/40 rounded text-xs font-bold mr-1" title="View & Print Invoice">
+          🖨️ View / Print
         </button>
-        <button onclick="openEwayModalForInvoice('${inv.id}')" class="px-2.5 py-1 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/30 rounded text-xs font-bold mr-1">
-          🚚 E-Way
+        <button onclick="downloadInvoiceReceiptDirect('${inv.id}')" class="px-2 py-1 bg-stone-800 text-stone-200 hover:bg-stone-700 rounded text-xs font-bold" title="Download Text Receipt">
+          ⬇️
         </button>
-        <button onclick="deleteInvoice('${inv.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold">
+      </td>
+
+      <!-- Share WhatsApp / Native -->
+      <td class="p-3.5 text-center font-sans whitespace-nowrap">
+        <button onclick="shareInvoice('${inv.id}')" class="px-2.5 py-1 bg-emerald-950/60 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/60 rounded text-xs font-bold flex items-center gap-1 mx-auto" title="Share via WhatsApp or Web Share">
+          <span>💬 Share</span>
+        </button>
+      </td>
+
+      <td class="p-3.5 text-center font-sans">
+        <button onclick="deleteInvoice('${inv.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold" title="Delete Bill">
           🗑️
         </button>
       </td>
@@ -1479,7 +1582,7 @@ async function deleteInvoice(invId) {
   }
 }
 
-// ================= E-WAY BILL SYSTEM =================
+// ================= STANDALONE E-WAY BILL SYSTEM =================
 function calculateEwayValidity() {
   const km = Number(document.getElementById('ewayDistance').value) || 0;
   const days = calculateEwayValidityDays(km);
@@ -1494,7 +1597,7 @@ function openEwayModal() {
 
   if (STATE.businessProfile) {
     document.getElementById('ewayFromPlace').value = STATE.businessProfile.state || 'Delhi';
-    document.getElementById('ewayFromPin').value = '110001';
+    document.getElementById('ewayFromPin').value = '110042';
   }
 
   document.getElementById('ewayModal').classList.remove('hidden');
@@ -1579,9 +1682,9 @@ function renderEwayTable() {
 
   empty.classList.add('hidden');
   tbody.innerHTML = STATE.ewayBills.map(b => `
-    <tr class="hover:bg-stone-800/40 transition-colors">
+    <tr class="hover:bg-stone-900/60 transition-colors">
       <td class="p-3.5">
-        <div class="font-mono font-bold text-blue-400">${escapeHtml(b.eway_no)}</div>
+        <div class="font-mono font-bold text-[#e28b49]">${escapeHtml(b.eway_no)}</div>
         <div class="text-[10px] text-stone-500 font-sans">Date: ${escapeHtml(b.gen_date)}</div>
       </td>
       <td class="p-3.5 font-mono text-stone-300 font-semibold">${escapeHtml(b.invoice_no)}</td>
@@ -1590,17 +1693,32 @@ function renderEwayTable() {
         <div class="text-[10px] text-stone-500 font-mono">PIN: ${escapeHtml(b.from_pincode)} to ${escapeHtml(b.to_pincode)}</div>
       </td>
       <td class="p-3.5">
-        <div class="font-mono font-bold text-amber-400">${escapeHtml(b.vehicle_no)}</div>
+        <div class="font-mono font-bold text-[#e28b49]">${escapeHtml(b.vehicle_no)}</div>
         <div class="text-[10px] text-stone-500 font-sans">${escapeHtml(b.transporter_name)}</div>
       </td>
       <td class="p-3.5 text-right font-mono">${b.distance_km} KM</td>
       <td class="p-3.5 font-semibold text-emerald-400">${escapeHtml(b.valid_until)}</td>
       <td class="p-3.5 text-right font-mono font-bold text-white">₹ ${Number(b.total_value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-      <td class="p-3.5 text-center font-sans">
-        <button onclick="previewEway('${b.id}')" class="px-3 py-1 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/30 rounded text-xs font-bold mr-1">
+      
+      <!-- Print & Download -->
+      <td class="p-3.5 text-center font-sans whitespace-nowrap">
+        <button onclick="previewEway('${b.id}')" class="px-2.5 py-1 bg-[#b87333]/15 text-[#e28b49] hover:bg-[#b87333]/30 border border-[#b87333]/40 rounded text-xs font-bold mr-1" title="Print E-Way Slip">
           🖨️ Slip
         </button>
-        <button onclick="deleteEway('${b.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold">
+        <button onclick="downloadEwaySlipDirect('${b.id}')" class="px-2 py-1 bg-stone-800 text-stone-200 hover:bg-stone-700 rounded text-xs font-bold" title="Download Text Pass">
+          ⬇️
+        </button>
+      </td>
+
+      <!-- Share -->
+      <td class="p-3.5 text-center font-sans whitespace-nowrap">
+        <button onclick="shareEway('${b.id}')" class="px-2.5 py-1 bg-emerald-950/60 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/60 rounded text-xs font-bold flex items-center gap-1 mx-auto" title="Share with Lorry Driver / Transporter">
+          <span>💬 Share</span>
+        </button>
+      </td>
+
+      <td class="p-3.5 text-center font-sans">
+        <button onclick="deleteEway('${b.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold" title="Delete E-Way">
           🗑️
         </button>
       </td>
@@ -1621,10 +1739,172 @@ async function deleteEway(id) {
   }
 }
 
+function previewEwayByNumber(ewayNo) {
+  const eway = STATE.ewayBills.find(b => b.eway_no === ewayNo);
+  if (eway) {
+    previewEway(eway.id);
+  } else {
+    showToast(`E-Way details for ${ewayNo} not found`, 'info');
+  }
+}
+
+// ================= DOWNLOAD & SHARE FEATURES =================
+
+// 1. Share Invoice via WhatsApp or Web Share
+function shareInvoice(invoiceId) {
+  const inv = STATE.invoices.find(i => i.id === invoiceId);
+  if (!inv) return;
+
+  const bizName = STATE.businessProfile?.business_name || 'A.K. METAL INDUSTRIES';
+  const phone = inv.party_phone ? inv.party_phone.replace(/[^0-9]/g, '') : '';
+  const ewayText = inv.eway_no ? `\n*E-Way Bill No:* ${inv.eway_no}` : '';
+
+  const msg = `*TAX INVOICE - ${bizName}*\n` +
+    `*Invoice No:* ${inv.invoice_no}\n` +
+    `*Date:* ${inv.date}\n` +
+    `*Billed To:* ${inv.party_name}\n` +
+    `*GSTIN:* ${inv.party_gstin || 'URP'}\n` +
+    ewayText + '\n' +
+    `*Taxable Amount:* Rs. ${Number(inv.subtotal).toFixed(2)}\n` +
+    `*GST Amount:* Rs. ${Number(inv.total_tax).toFixed(2)}\n` +
+    `*Grand Total:* Rs. ${Number(inv.grand_total).toFixed(2)}\n\n` +
+    `Verified at Weighbridge Scale Yard. Thank you for doing business with ${bizName}!`;
+
+  if (navigator.share && (!phone || window.innerWidth < 640)) {
+    navigator.share({
+      title: `${bizName} - Invoice ${inv.invoice_no}`,
+      text: msg
+    }).catch(() => {
+      openWhatsAppUrl(phone, msg);
+    });
+  } else {
+    openWhatsAppUrl(phone, msg);
+  }
+}
+
+// 2. Share E-Way Bill via WhatsApp or Web Share
+function shareEway(ewayId) {
+  const b = STATE.ewayBills.find(x => x.id === ewayId);
+  if (!b) return;
+
+  const bizName = STATE.businessProfile?.business_name || 'A.K. METAL INDUSTRIES';
+
+  const msg = `*OFFICIAL E-WAY BILL (FORM GST EWB-01)*\n` +
+    `*E-Way No:* ${b.eway_no}\n` +
+    `*Issued By:* ${bizName}\n` +
+    `*Invoice Ref:* ${b.invoice_no}\n` +
+    `*Lorry / Vehicle No:* ${b.vehicle_no}\n` +
+    `*Route:* ${b.from_place} (PIN ${b.from_pincode}) -> ${b.to_place} (PIN ${b.to_pincode})\n` +
+    `*Distance:* ${b.distance_km} KM\n` +
+    `*Valid Until:* ${b.valid_until}\n` +
+    `*Cargo:* ${b.item_commodity}\n` +
+    `*Consignment Value:* Rs. ${Number(b.total_value).toFixed(2)}\n\n` +
+    `Please present this official slip at interstate / intra-state commercial tax checkposts.`;
+
+  if (navigator.share && window.innerWidth < 640) {
+    navigator.share({
+      title: `E-Way Bill ${b.eway_no}`,
+      text: msg
+    }).catch(() => {
+      openWhatsAppUrl('', msg);
+    });
+  } else {
+    openWhatsAppUrl('', msg);
+  }
+}
+
+function openWhatsAppUrl(phone, msg) {
+  const cleanPhone = phone ? (phone.length === 10 ? '91' + phone : phone) : '';
+  const url = cleanPhone 
+    ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`
+    : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// 3. Download Formatted Text Slip / Receipt
+function downloadInvoiceReceiptDirect(invId) {
+  const inv = STATE.invoices.find(i => i.id === invId);
+  if (inv) downloadInvoiceTextReceipt(inv);
+}
+
+function downloadInvoiceTextReceipt(inv) {
+  const biz = STATE.businessProfile || { business_name: 'A.K. METAL INDUSTRIES', gstin: '07AAAAA0000A1Z5' };
+  
+  let content = `========================================================\n`;
+  content += `               ${biz.business_name}                    \n`;
+  content += `       METAL TRADING • COPPER SCRAP • RECYCLING         \n`;
+  content += `========================================================\n`;
+  content += `TAX INVOICE: ${inv.invoice_no}       Date: ${inv.date}\n`;
+  content += `GSTIN: ${biz.gstin}                  State: ${biz.state || 'Delhi'}\n`;
+  if (inv.eway_no) content += `E-WAY BILL NO: ${inv.eway_no}\n`;
+  content += `--------------------------------------------------------\n`;
+  content += `BILLED TO: ${inv.party_name}\n`;
+  content += `BUYER GSTIN: ${inv.party_gstin || 'Unregistered'}\n`;
+  content += `PHONE: ${inv.party_phone || '-'}\n`;
+  content += `DESTINATION: ${inv.party_state || '-'}\n`;
+  content += `--------------------------------------------------------\n`;
+  content += `Taxable Metal Value : Rs. ${Number(inv.subtotal).toFixed(2)}\n`;
+  content += `Total GST (18%)     : Rs. ${Number(inv.total_tax).toFixed(2)}\n`;
+  content += `GRAND TOTAL         : Rs. ${Number(inv.grand_total).toFixed(2)}\n`;
+  content += `========================================================\n`;
+  content += `Terms: Weighbridge weight final at scale yard.\n`;
+  content += `Generated via A.K. Metal Industries Portal.\n`;
+
+  downloadBlob(content, `Invoice-${inv.invoice_no}.txt`, 'text/plain');
+}
+
+function downloadEwaySlipDirect(ewayId) {
+  const b = STATE.ewayBills.find(x => x.id === ewayId);
+  if (b) downloadEwaySlipFile(b);
+}
+
+function downloadEwaySlipFile(b) {
+  const biz = STATE.businessProfile || { business_name: 'A.K. METAL INDUSTRIES', gstin: '07AAAAA0000A1Z5' };
+  
+  let content = `========================================================\n`;
+  content += `            FORM GST EWB-01 (E-WAY BILL PASS)           \n`;
+  content += `========================================================\n`;
+  content += `E-WAY BILL NO : ${b.eway_no}\n`;
+  content += `GENERATED DATE: ${b.gen_date}        VALID UNTIL: ${b.valid_until}\n`;
+  content += `SUPPLIER GSTIN: ${biz.gstin} (${biz.business_name})\n`;
+  content += `--------------------------------------------------------\n`;
+  content += `PART A (CONSIGNMENT DETAILS):\n`;
+  content += `Invoice Ref    : ${b.invoice_no}\n`;
+  content += `Commodity      : ${b.item_commodity}\n`;
+  content += `From Place     : ${b.from_place} (PIN: ${b.from_pincode})\n`;
+  content += `To Place       : ${b.to_place} (PIN: ${b.to_pincode})\n`;
+  content += `Consignment Val: Rs. ${Number(b.total_value).toFixed(2)}\n`;
+  content += `--------------------------------------------------------\n`;
+  content += `PART B (TRANSPORT VEHICLE DETAILS):\n`;
+  content += `Transport Mode : ${b.transport_mode}\n`;
+  content += `Vehicle Lorry  : ${b.vehicle_no}\n`;
+  content += `Distance       : ${b.distance_km} KM\n`;
+  content += `Transporter    : ${b.transporter_name}\n`;
+  content += `========================================================\n`;
+  content += `Electronic Transit Document. Valid at all checkposts.\n`;
+
+  downloadBlob(content, `EWayBill-${b.eway_no}.txt`, 'text/plain');
+}
+
+function downloadBlob(content, fileName, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`Downloaded: ${fileName}`, 'success');
+}
+
 // ================= PRINTABLE OFFICIAL TAX INVOICE & E-WAY BILL =================
 function previewInvoice(invoiceId) {
   const inv = STATE.invoices.find(i => i.id === invoiceId);
   if (!inv) return;
+
+  STATE.activeViewingInvoice = inv;
 
   const biz = STATE.businessProfile || {
     business_name: 'A.K. METAL INDUSTRIES',
@@ -1648,11 +1928,19 @@ function previewInvoice(invoiceId) {
   paper.innerHTML = `
     <div class="border-2 border-slate-900 p-6 max-w-3xl mx-auto font-sans text-slate-900 bg-white">
       
-      <!-- Top Title -->
-      <div class="text-center pb-3 border-b-2 border-slate-900">
-        <h2 class="text-xl font-black uppercase tracking-wider">A.K. METAL INDUSTRIES</h2>
-        <p class="text-xs font-bold tracking-widest text-slate-700 uppercase">METAL TRADING • COPPER SCRAP • PVC WIRE RECYCLING</p>
-        <div class="mt-1 inline-block border border-slate-900 px-3 py-0.5 text-[11px] font-black uppercase bg-slate-100">TAX INVOICE (RULE 46 OF CGST RULES)</div>
+      <!-- Top Title with Logo -->
+      <div class="flex items-center justify-between pb-3 border-b-2 border-slate-900">
+        <div class="flex items-center gap-3">
+          <img src="${CONFIG.logoUrl}" alt="A.K. Metal Industries Logo" class="w-14 h-14 object-contain">
+          <div>
+            <h2 class="text-xl font-black uppercase tracking-wider text-slate-900">${escapeHtml(biz.business_name)}</h2>
+            <p class="text-[11px] font-bold tracking-widest text-[#8c4618] uppercase">METAL TRADING • COPPER SCRAP • PVC WIRE RECYCLING</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="inline-block border border-slate-900 px-3 py-0.5 text-[11px] font-black uppercase bg-slate-100">TAX INVOICE (RULE 46)</div>
+          ${inv.eway_no ? `<div class="text-[11px] font-bold text-emerald-800 font-mono mt-1">E-Way: ${inv.eway_no}</div>` : ''}
+        </div>
       </div>
 
       <!-- Business & Invoice Meta Grid -->
@@ -1671,6 +1959,7 @@ function previewInvoice(invoiceId) {
           <div><span class="font-bold text-slate-600">Invoice Date:</span> <span class="font-mono font-bold">${escapeHtml(inv.date)}</span></div>
           <div><span class="font-bold text-slate-600">Place of Supply:</span> <span class="font-bold">${escapeHtml(inv.party_state || biz.state || '')}</span></div>
           <div><span class="font-bold text-slate-600">Tax Type:</span> <span class="uppercase font-bold">${isIntra ? 'Intra-State (CGST + SGST)' : 'Inter-State (IGST)'}</span></div>
+          ${inv.eway_no ? `<div><span class="font-bold text-slate-600">Official E-Way Pass:</span> <span class="font-mono font-bold text-emerald-700">${escapeHtml(inv.eway_no)}</span></div>` : ''}
         </div>
       </div>
 
@@ -1791,6 +2080,8 @@ function previewEway(ewayId) {
   const b = STATE.ewayBills.find(x => x.id === ewayId);
   if (!b) return;
 
+  STATE.activeViewingEway = b;
+
   const biz = STATE.businessProfile || {
     business_name: 'A.K. METAL INDUSTRIES',
     gstin: '07AAAAA0000A1Z5'
@@ -1800,12 +2091,15 @@ function previewEway(ewayId) {
   paper.innerHTML = `
     <div class="border-2 border-slate-900 p-6 max-w-3xl mx-auto font-sans text-slate-900 bg-white">
       
-      <!-- E-Way Bill Header -->
+      <!-- E-Way Bill Header with Logo -->
       <div class="border-b-2 border-slate-900 pb-3 flex items-center justify-between">
-        <div>
-          <h2 class="text-xl font-black uppercase tracking-wider text-slate-900">E-WAY BILL</h2>
-          <p class="text-xs font-bold text-slate-700">Form GST EWB-01 (Rule 138 of the CGST Rules, 2017)</p>
-          <p class="text-[11px] font-bold text-amber-800">Consignment: Copper Scrap & Recycled Materials</p>
+        <div class="flex items-center gap-3">
+          <img src="${CONFIG.logoUrl}" alt="Logo" class="w-12 h-12 object-contain">
+          <div>
+            <h2 class="text-xl font-black uppercase tracking-wider text-slate-900">E-WAY BILL</h2>
+            <p class="text-xs font-bold text-slate-700">Form GST EWB-01 (Rule 138 of the CGST Rules, 2017)</p>
+            <p class="text-[11px] font-bold text-[#8c4618]">Consignment: Copper Scrap & Recycled Materials</p>
+          </div>
         </div>
         <div class="text-right">
           <div class="barcode-box w-36 h-8"></div>
@@ -1869,7 +2163,7 @@ function previewEway(ewayId) {
 
       <!-- PART B -->
       <div class="mt-4">
-        <div class="bg-amber-800 text-white font-black text-xs px-3 py-1.5 uppercase flex justify-between">
+        <div class="bg-[#8c4618] text-white font-black text-xs px-3 py-1.5 uppercase flex justify-between">
           <span>PART - B (Vehicle & Lorry Details)</span>
           <span>Mode: ${escapeHtml(b.transport_mode)}</span>
         </div>
