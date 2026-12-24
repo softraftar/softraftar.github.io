@@ -17,19 +17,20 @@
 
   <!-- AUTHENTICATION SCREEN -->
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-black via-[#14100c] to-[#25150b]">
-    <div class="w-full max-w-md bg-[#120f0d]/95 backdrop-blur-md rounded-2xl shadow-2xl border border-[#b87333]/40 p-6 sm:p-8 relative overflow-hidden">
+    <div class="w-full max-w-md bg-[#120f0d]/95 backdrop-blur-md rounded-3xl shadow-2xl border border-[#b87333]/40 p-6 sm:p-8 relative overflow-hidden">
       
       <!-- Copper Glow Accent -->
-      <div class="absolute -top-24 -right-24 w-48 h-48 bg-[#b87333]/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -top-24 -right-24 w-52 h-52 bg-[#b87333]/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-[#c86432]/15 rounded-full blur-3xl pointer-events-none"></div>
 
-      <!-- Brand Logo & Header -->
+      <!-- Brand Logo & Header with Prominent Large Emblem -->
       <div class="text-center mb-6 relative">
-        <div class="inline-flex items-center justify-center p-1.5 rounded-2xl bg-gradient-to-br from-[#c86432] via-[#b87333] to-[#804218] shadow-lg shadow-[#b87333]/25 mb-3 border border-[#e28b49]">
-          <img src="https://trumpledroidweb.github.io/userimages/logo.png" alt="A.K. Metal Industries Logo" class="w-16 h-16 object-contain rounded-xl bg-black/60 p-1">
+        <div class="inline-flex items-center justify-center p-2.5 sm:p-3 rounded-3xl bg-gradient-to-br from-[#e28b49] via-[#b87333] to-[#804218] shadow-2xl shadow-[#b87333]/40 mb-4 border-2 border-[#f3a466]/80 ring-4 ring-[#b87333]/20 hover:scale-105 transition-transform duration-300">
+          <img src="https://trumpledroidweb.github.io/userimages/logo.png" alt="A.K. Metal Industries Logo" class="w-28 h-28 sm:w-36 sm:h-36 object-contain rounded-2xl bg-black/80 p-2.5 shadow-inner">
         </div>
-        <h1 class="text-2xl font-black text-white tracking-wide uppercase">A.K. Metal Industries</h1>
-        <div class="mt-1 flex flex-col items-center">
-          <span class="text-xs font-bold text-[#e28b49] tracking-widest uppercase">Metal Trading & E-Way Portal</span>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-wide uppercase">A.K. Metal Industries</h1>
+        <div class="mt-1.5 flex flex-col items-center gap-0.5">
+          <span class="text-xs font-black text-[#e28b49] tracking-widest uppercase">Metal Trading & E-Way Portal</span>
           <span class="text-[11px] font-medium text-stone-400">Copper Scrap • PVC Wire Recycling Plant</span>
         </div>
       </div>
@@ -333,7 +334,7 @@
                   <th class="p-3.5 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody id="batchesTableBody" class="divide-y divide-stone-800 font-mono">
+              <tbody id="batchesTableBody" class="divide-y border-stone-800 font-mono">
                 <!-- Dynamically populated -->
               </tbody>
             </table>
@@ -431,7 +432,7 @@
                       <th class="p-3 text-center">Slip / Action</th>
                     </tr>
                   </thead>
-                  <tbody id="partyTxTableBody" class="divide-y divide-stone-800/70 font-mono">
+                  <tbody id="partyTxTableBody" class="divide-y border-stone-800/70 font-mono">
                     <!-- Populated dynamically -->
                   </tbody>
                 </table>
@@ -479,7 +480,7 @@
                   <th class="p-3.5 text-center">Delete</th>
                 </tr>
               </thead>
-              <tbody id="invoicesTableBody" class="divide-y divide-stone-800 font-mono">
+              <tbody id="invoicesTableBody" class="divide-y border-stone-800 font-mono">
                 <!-- Dynamically populated -->
               </tbody>
             </table>
@@ -529,7 +530,7 @@
                   <th class="p-3.5 text-center">Delete</th>
                 </tr>
               </thead>
-              <tbody id="ewayTableBody" class="divide-y divide-stone-800 font-mono">
+              <tbody id="ewayTableBody" class="divide-y border-stone-800 font-mono">
                 <!-- Dynamically populated -->
               </tbody>
             </table>
@@ -954,7 +955,7 @@
                   <th class="p-2.5 w-10 text-center"></th>
                 </tr>
               </thead>
-              <tbody id="invoiceItemsTbody" class="divide-y divide-stone-800">
+              <tbody id="invoiceItemsTbody" class="divide-y border-stone-800">
                 <!-- Injected via JS -->
               </tbody>
             </table>
