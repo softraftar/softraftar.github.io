@@ -1,22 +1,26 @@
 /**
- * A.K. Metal Industries - Metal Trading & PVC Wire Recycling
- * Deterministic business math, scrap recovery calculations,
- * and integrated GST + E-Way Bill auto-generation, download, and sharing.
+ * A.K. Metal Industries - Full-Stack Web Application
+ * Client Logo: https://trumpledroidweb.github.io/userimages/ak-metal-industries-bill-logo.png
+ * Theme: Copper (#B87333, #D69A63) + Dark Black (#171717, #242424) + White (#FFFFFF)
+ * Features:
+ *  1. Dedicated GST Billing Page (rule 46 compliant)
+ *  2. Separate E-Way Bill Page (form GST EWB-01)
+ *  3. Editable Business Settings Page with persistent database synchronization
+ *  4. Automatic Billing Engine (Taxable amount, CGST/SGST/IGST, Total Tax, Grand Total, Words)
  */
 
-// ================= GLOBAL CONFIG & STATE =================
+// ================= CONFIGURATION & STATE =================
 const CONFIG = {
   apiBaseUrl: 'https://trumpledroid-api.cloudbeta28624.workers.dev',
-  imageWorkerUrl: 'https://trumpledroid-image.cloudbeta28624.workers.dev',
   appName: 'akmetalindustries',
   appId: 'akmetalindustries',
-  logoUrl: 'https://trumpledroidweb.github.io/userimages/logo.png'
+  clientLogoUrl: 'https://trumpledroidweb.github.io/userimages/ak-metal-industries-bill-logo.png'
 };
 
 const STATE = {
   token: localStorage.getItem('akmetal_token') || null,
   user: null,
-  businessProfile: null,
+  settings: null,
   parties: [],
   transactions: [],
   batches: [],
@@ -24,8 +28,15 @@ const STATE = {
   ewayBills: [],
   selectedPartyId: null,
   khataFilter: 'all',
-  activeViewingInvoice: null,
-  activeViewingEway: null
+  activeInvoice: null,
+  activeEway: null,
+  hsnCatalog: [
+    { name: 'Copper Wire Scrap (Berry / Birch)', hsn: '7404', rate: 18 },
+    { name: 'PVC Wire Plastic Regrind Granules', hsn: '3915', rate: 18 },
+    { name: 'Heavy Copper Cable Scrap', hsn: '7404', rate: 18 },
+    { name: 'Armature & Motor Winding Scrap', hsn: '7404', rate: 18 },
+    { name: 'Mixed Scrap Metal', hsn: '7204', rate: 18 }
+  ]
 };
 
 // ================= INITIALIZATION =================
@@ -45,11 +56,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   checkAuthSession();
 });
 
-// ================= API & IMAGE WORKER CLIENT =================
+// ================= API CLIENT =================
 const ApiClient = {
-  getHeaders(withAuth = true) {
+  getHeaders() {
     const headers = { 'Content-Type': 'application/json' };
-    if (withAuth && STATE.token) {
+    if (STATE.token) {
       headers['Authorization'] = `Bearer ${STATE.token}`;
     }
     return headers;
@@ -86,7 +97,7 @@ const ApiClient = {
     try {
       await fetch(`${CONFIG.apiBaseUrl}/logout`, {
         method: 'POST',
-        headers: this.getHeaders(true)
+        headers: this.getHeaders()
       });
     } catch (e) {}
   },
@@ -117,15 +128,11 @@ const ApiClient = {
     return await res.json();
   },
 
-  // Generic /data endpoints
   async createData(collection, data) {
     const res = await fetch(`${CONFIG.apiBaseUrl}/data`, {
       method: 'POST',
-      headers: this.getHeaders(true),
-      body: JSON.stringify({
-        collection,
-        data
-      })
+      headers: this.getHeaders(),
+      body: JSON.stringify({ collection, data })
     });
     const json = await res.json();
     if (!json.success || !json.record) {
@@ -137,7 +144,7 @@ const ApiClient = {
   async readData(collection) {
     const res = await fetch(`${CONFIG.apiBaseUrl}/data?collection=${encodeURIComponent(collection)}`, {
       method: 'GET',
-      headers: this.getHeaders(true)
+      headers: this.getHeaders()
     });
     const json = await res.json();
     if (!json.success || !Array.isArray(json.records)) {
@@ -149,11 +156,8 @@ const ApiClient = {
   async updateData(id, data) {
     const res = await fetch(`${CONFIG.apiBaseUrl}/data`, {
       method: 'PUT',
-      headers: this.getHeaders(true),
-      body: JSON.stringify({
-        id,
-        data
-      })
+      headers: this.getHeaders(),
+      body: JSON.stringify({ id, data })
     });
     const json = await res.json();
     if (!json.success) {
@@ -165,52 +169,23 @@ const ApiClient = {
   async deleteData(id) {
     const res = await fetch(`${CONFIG.apiBaseUrl}/data?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      headers: this.getHeaders(true)
+      headers: this.getHeaders()
     });
     const json = await res.json();
     if (!json.success) {
       throw new Error(json.error || json.message || 'Delete failed');
     }
     return json;
-  },
-
-  // Private Image Worker (Weighbridge Slips)
-  async uploadImage(fileBlob) {
-    const formData = new FormData();
-    formData.append('image', fileBlob);
-    const res = await fetch(`${CONFIG.imageWorkerUrl}/upload`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${STATE.token}`
-      },
-      body: formData
-    });
-    const json = await res.json();
-    if (!json.success || !json.image || !json.image.id) {
-      throw new Error(json.error || json.message || 'Weighbridge slip upload failed');
-    }
-    return json.image.id;
-  },
-
-  async getImageBlobUrl(imageId) {
-    const res = await fetch(`${CONFIG.imageWorkerUrl}/image?id=${encodeURIComponent(imageId)}`, {
-      headers: {
-        'Authorization': `Bearer ${STATE.token}`
-      }
-    });
-    if (!res.ok) throw new Error('Could not load slip image');
-    const blob = await res.blob();
-    return URL.createObjectURL(blob);
   }
 };
 
-// ================= UI NOTIFICATIONS =================
+// ================= TOAST NOTIFICATIONS =================
 function showToast(message, type = 'success') {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
-  const bg = type === 'success' ? 'bg-[#b87333] text-black font-black' : (type === 'error' ? 'bg-rose-600 text-white font-bold' : 'bg-stone-800 text-stone-200');
+  const bg = type === 'success' ? 'bg-[#B87333] text-white font-black' : (type === 'error' ? 'bg-rose-600 text-white font-bold' : 'bg-stone-800 text-stone-200');
   toast.className = `${bg} text-xs sm:text-sm px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 transform transition-all duration-300 pointer-events-auto border border-stone-800`;
-  toast.innerHTML = `<span>${type === 'success' ? '✓' : (type === 'error' ? '✕' : 'ℹ')}</span><span>${message}</span>`;
+  toast.innerHTML = `<span>${type === 'success' ? '✓' : (type === 'error' ? '✕' : 'ℹ')}</span><span>${escapeHtml(message)}</span>`;
   container.appendChild(toast);
   setTimeout(() => {
     toast.classList.add('opacity-0', 'translate-y-2');
@@ -218,17 +193,14 @@ function showToast(message, type = 'success') {
   }, 3500);
 }
 
-// ================= EVENT LISTENERS SETUP =================
+// ================= EVENT LISTENERS =================
 function setupEventListeners() {
-  // Auth Form Toggling
   document.getElementById('tabLoginBtn')?.addEventListener('click', () => toggleAuthForm('login'));
   document.getElementById('tabRegisterBtn')?.addEventListener('click', () => toggleAuthForm('register'));
 
-  // Auth Forms
   document.getElementById('loginForm')?.addEventListener('submit', handleLogin);
   document.getElementById('registerForm')?.addEventListener('submit', handleRegister);
 
-  // Forgot Password
   document.getElementById('openForgotBtn')?.addEventListener('click', () => {
     document.getElementById('forgotPasswordView').classList.remove('hidden');
     document.getElementById('loginForm').classList.add('hidden');
@@ -240,77 +212,44 @@ function setupEventListeners() {
   document.getElementById('sendOtpBtn')?.addEventListener('click', handleRequestOtp);
   document.getElementById('resetPasswordBtn')?.addEventListener('click', handleResetPassword);
 
-  // Top Nav tabs
-  document.querySelectorAll('.nav-tab').forEach(tab => {
-    tab.addEventListener('click', (e) => {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
       const target = e.currentTarget.getAttribute('data-target');
       switchTab(target);
     });
   });
 
-  // Logout
   document.getElementById('logoutBtn')?.addEventListener('click', handleLogout);
+  document.getElementById('settingsForm')?.addEventListener('submit', handleSaveSettings);
+  document.getElementById('setLogoUrl')?.addEventListener('input', (e) => {
+    const preview = document.getElementById('settingsLogoPreview');
+    if (preview && e.target.value.trim()) preview.src = e.target.value.trim();
+  });
 
-  // Business Profile Form
-  document.getElementById('businessProfileForm')?.addEventListener('submit', handleSaveProfile);
-
-  // Party Form
   document.getElementById('partyForm')?.addEventListener('submit', handleSaveParty);
-
-  // Transaction Form & Weighbridge File upload
   document.getElementById('txForm')?.addEventListener('submit', handleSaveTx);
   document.getElementById('txRateInput')?.addEventListener('input', calculateTxTotal);
   document.getElementById('txWeightInput')?.addEventListener('input', calculateTxTotal);
-  document.getElementById('txSlipFileInput')?.addEventListener('change', handleSlipFileUpload);
 
-  // Wire Recycling Batch Form & Live Calculations
   document.getElementById('batchForm')?.addEventListener('submit', handleSaveBatch);
   ['batchGrossWeight', 'batchCopperYieldPct', 'batchPvcYieldPct', 'batchCopperRate', 'batchPvcRate'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', calculateBatchYield);
   });
 
-  // GST Invoice Form & Dynamic Calculations
   document.getElementById('invoiceForm')?.addEventListener('submit', handleSaveInvoice);
   document.getElementById('invTaxTypeInput')?.addEventListener('change', calculateInvoiceTotals);
   document.getElementById('invPartySelect')?.addEventListener('change', handleInvoicePartySelect);
 
-  // Auto-Generate E-Way toggle inside Invoice Form
-  document.getElementById('autoGenEwayCheck')?.addEventListener('change', (e) => {
-    const fields = document.getElementById('autoEwayFields');
-    if (fields) {
-      if (e.target.checked) fields.classList.remove('hidden');
-      else fields.classList.add('hidden');
-    }
-  });
-
-  // Standalone E-Way Form & Validation
   document.getElementById('ewayForm')?.addEventListener('submit', handleSaveEway);
   document.getElementById('ewayInvoiceLink')?.addEventListener('change', handleEwayInvoiceSelect);
   document.getElementById('ewayDistance')?.addEventListener('input', calculateEwayValidity);
 
-  // Search Listeners
   document.getElementById('partySearchInput')?.addEventListener('input', renderPartiesList);
   document.getElementById('invoiceSearchInput')?.addEventListener('input', renderInvoicesTable);
-
-  // WhatsApp Reminder in Khata
   document.getElementById('sendWhatsappBtn')?.addEventListener('click', sendWhatsAppReminder);
-
-  // Download & Share Event Listeners in Preview Modals
-  document.getElementById('downloadInvoicePdfBtn')?.addEventListener('click', () => {
-    if (STATE.activeViewingInvoice) downloadInvoiceTextReceipt(STATE.activeViewingInvoice);
-  });
-  document.getElementById('shareInvoiceWhatsappBtn')?.addEventListener('click', () => {
-    if (STATE.activeViewingInvoice) shareInvoice(STATE.activeViewingInvoice.id);
-  });
-  document.getElementById('downloadEwaySlipBtn')?.addEventListener('click', () => {
-    if (STATE.activeViewingEway) downloadEwaySlipFile(STATE.activeViewingEway);
-  });
-  document.getElementById('shareEwayWhatsappBtn')?.addEventListener('click', () => {
-    if (STATE.activeViewingEway) shareEway(STATE.activeViewingEway.id);
-  });
 }
 
-// ================= AUTH WORKFLOWS =================
+// ================= AUTHENTICATION =================
 function toggleAuthForm(mode) {
   const loginForm = document.getElementById('loginForm');
   const regForm = document.getElementById('registerForm');
@@ -320,13 +259,13 @@ function toggleAuthForm(mode) {
   if (mode === 'login') {
     loginForm.classList.remove('hidden');
     regForm.classList.add('hidden');
-    loginBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-gradient-to-r from-[#c86432] to-[#b87333] text-black shadow-sm transition-all font-extrabold';
-    regBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg text-stone-400 hover:text-stone-200 transition-all';
+    loginBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-gradient-to-r from-[#D69A63] to-[#B87333] text-[#171717] shadow-sm font-extrabold';
+    regBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg text-stone-400 hover:text-stone-200';
   } else {
     loginForm.classList.add('hidden');
     regForm.classList.remove('hidden');
-    regBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-gradient-to-r from-[#c86432] to-[#b87333] text-black shadow-sm transition-all font-extrabold';
-    loginBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg text-stone-400 hover:text-stone-200 transition-all';
+    regBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-gradient-to-r from-[#D69A63] to-[#B87333] text-[#171717] shadow-sm font-extrabold';
+    loginBtn.className = 'flex-1 py-2 text-xs font-bold uppercase rounded-lg text-stone-400 hover:text-stone-200';
   }
 }
 
@@ -388,7 +327,7 @@ async function handleLogin(e) {
     showToast(err.message, 'error');
   } finally {
     submitBtn.disabled = false;
-    submitBtn.innerText = 'Authorize & Access Plant Portal';
+    submitBtn.innerText = 'Authorize & Access Portal';
   }
 }
 
@@ -458,7 +397,7 @@ function handleLogout() {
   localStorage.removeItem('akmetal_token');
   document.getElementById('mainApp').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
-  showToast('Logged out from plant terminal', 'info');
+  showToast('Logged out', 'info');
 }
 
 function checkAuthSession() {
@@ -474,7 +413,7 @@ async function onAuthenticated() {
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('mainApp').classList.remove('hidden');
   switchTab('tab-dashboard');
-  await loadAllPlantData();
+  await loadAllData();
 }
 
 // ================= TAB NAVIGATION =================
@@ -483,23 +422,24 @@ function switchTab(tabId) {
   const target = document.getElementById(tabId);
   if (target) target.classList.remove('hidden');
 
-  document.querySelectorAll('.nav-tab').forEach(tab => {
-    if (tab.getAttribute('data-target') === tabId) {
-      tab.classList.add('active-tab');
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    if (btn.getAttribute('data-target') === tabId) {
+      btn.classList.add('active-nav-btn');
     } else {
-      tab.classList.remove('active-tab');
+      btn.classList.remove('active-nav-btn');
     }
   });
 
   if (tabId === 'tab-dashboard') updateDashboardMetrics();
+  else if (tabId === 'tab-gst-billing') renderInvoicesTable();
+  else if (tabId === 'tab-eway-bills') renderEwayTable();
   else if (tabId === 'tab-recycling') renderBatchesTable();
   else if (tabId === 'tab-khata') renderPartiesList();
-  else if (tabId === 'tab-invoices') renderInvoicesTable();
-  else if (tabId === 'tab-eway') renderEwayTable();
+  else if (tabId === 'tab-settings') populateSettingsForm();
 }
 
-// ================= LOAD ALL CLOUD DATA =================
-async function loadAllPlantData() {
+// ================= CLOUD DATA FETCHING =================
+async function loadAllData() {
   try {
     const [profileRecs, partyRecs, txRecs, batchRecs, invoiceRecs, ewayRecs] = await Promise.all([
       ApiClient.readData('business_profile').catch(() => []),
@@ -511,11 +451,34 @@ async function loadAllPlantData() {
     ]);
 
     if (profileRecs.length > 0) {
-      STATE.businessProfile = { id: profileRecs[0].id, ...profileRecs[0].data };
-      populateProfileForm();
+      STATE.settings = { id: profileRecs[0].id, ...profileRecs[0].data };
+      if (STATE.settings.hsn_catalog_json) {
+        try { STATE.hsnCatalog = JSON.parse(STATE.settings.hsn_catalog_json); } catch (e) {}
+      }
     } else {
-      document.getElementById('profileWarningBanner').classList.remove('hidden');
+      STATE.settings = {
+        business_name: 'A.K. METAL INDUSTRIES',
+        gstin: '07AAAAA0000A1Z5',
+        phone: '9812345678',
+        email: 'contact@akmetals.in',
+        address: 'Plot No. 42, Metal & Scrap Recycling Industrial Area',
+        state: 'Delhi',
+        state_code: '07',
+        plant_location: 'Scale Yard 1',
+        bank_name: 'State Bank of India',
+        account_no: '38900000000',
+        ifsc: 'SBIN0001234',
+        upi_id: 'akmetals@sbi',
+        logo_url: CONFIG.clientLogoUrl,
+        default_gst_rate: 18,
+        show_qr_invoice: true,
+        terms_conditions: '1. Weight verified at our scale yard.\n2. Goods once sold will not be returned.\n3. Scrap sold under HSN 7404 / 3915.',
+        authorized_signatory: 'Authorized Partner / Manager'
+      };
     }
+
+    applyBranding();
+    populateSettingsForm();
 
     STATE.parties = partyRecs.map(r => ({ id: r.id, ...r.data }));
     STATE.transactions = txRecs.map(r => ({ id: r.id, ...r.data }));
@@ -524,748 +487,243 @@ async function loadAllPlantData() {
     STATE.ewayBills = ewayRecs.map(r => ({ id: r.id, ...r.data }));
 
     updateDashboardMetrics();
-    renderBatchesTable();
-    renderPartiesList();
     renderInvoicesTable();
     renderEwayTable();
+    renderBatchesTable();
+    renderPartiesList();
     populatePartyDropdowns();
   } catch (err) {
-    console.error('Data load error:', err);
+    console.error('Data loading error:', err);
     showToast('Failed to load cloud records', 'error');
   }
 }
 
-// ================= BUSINESS PROFILE =================
-function populateProfileForm() {
-  if (!STATE.businessProfile) return;
-  const p = STATE.businessProfile;
-  document.getElementById('profBusinessName').value = p.business_name || 'A.K. METAL INDUSTRIES';
-  document.getElementById('profGstin').value = p.gstin || '';
-  document.getElementById('profPhone').value = p.phone || '';
-  document.getElementById('profEmail').value = p.email || '';
-  document.getElementById('profAddress').value = p.address || '';
-  document.getElementById('profState').value = p.state || '';
-  document.getElementById('profStateCode').value = p.state_code || '';
-  document.getElementById('profPlantLocation').value = p.plant_location || 'Scale Yard 1';
-  document.getElementById('profBankName').value = p.bank_name || '';
-  document.getElementById('profAccountNo').value = p.account_no || '';
-  document.getElementById('profIfsc').value = p.ifsc || '';
-  document.getElementById('profUpi').value = p.upi_id || '';
+function applyBranding() {
+  const logo = STATE.settings?.logo_url || CONFIG.clientLogoUrl;
+  const name = STATE.settings?.business_name || 'A.K. METAL INDUSTRIES';
+  const gstin = STATE.settings?.gstin || '';
+  const yard = STATE.settings?.plant_location || 'Scale Yard 1';
 
-  if (p.business_name) {
-    document.getElementById('navBusinessName').innerText = p.business_name;
-  }
-  if (p.plant_location) {
-    document.getElementById('tickerPlantLocation').innerText = p.plant_location;
-  }
-  if (p.gstin) {
-    const badge = document.getElementById('navGstinBadge');
-    badge.classList.remove('hidden');
-    badge.innerText = `GSTIN: ${p.gstin}`;
-    document.getElementById('profileWarningBanner').classList.add('hidden');
-  }
-}
+  const authLogo = document.getElementById('authLogoImg');
+  if (authLogo) authLogo.src = logo;
 
-async function handleSaveProfile(e) {
-  e.preventDefault();
-  const btn = document.getElementById('saveProfileBtn');
-  btn.disabled = true;
-  btn.innerText = 'Updating Profile...';
+  const navLogo = document.getElementById('navLogoImg');
+  if (navLogo) navLogo.src = logo;
 
-  const data = {
-    business_name: document.getElementById('profBusinessName').value.trim() || 'A.K. METAL INDUSTRIES',
-    gstin: document.getElementById('profGstin').value.trim().toUpperCase(),
-    phone: document.getElementById('profPhone').value.trim(),
-    email: document.getElementById('profEmail').value.trim(),
-    address: document.getElementById('profAddress').value.trim(),
-    state: document.getElementById('profState').value.trim(),
-    state_code: document.getElementById('profStateCode').value.trim(),
-    plant_location: document.getElementById('profPlantLocation').value.trim(),
-    bank_name: document.getElementById('profBankName').value.trim(),
-    account_no: document.getElementById('profAccountNo').value.trim(),
-    ifsc: document.getElementById('profIfsc').value.trim().toUpperCase(),
-    upi_id: document.getElementById('profUpi').value.trim()
-  };
+  const navName = document.getElementById('navBusinessName');
+  if (navName) navName.innerText = name;
 
-  try {
-    if (STATE.businessProfile && STATE.businessProfile.id) {
-      await ApiClient.updateData(STATE.businessProfile.id, data);
-      STATE.businessProfile = { id: STATE.businessProfile.id, ...data };
+  const gstinBadge = document.getElementById('navGstinBadge');
+  if (gstinBadge) {
+    if (gstin) {
+      gstinBadge.classList.remove('hidden');
+      gstinBadge.innerText = `GSTIN: ${gstin}`;
     } else {
-      const rec = await ApiClient.createData('business_profile', data);
-      STATE.businessProfile = { id: rec.id, ...rec.data };
+      gstinBadge.classList.add('hidden');
     }
-    populateProfileForm();
-    showToast('A.K. Metal Industries profile updated!', 'success');
-  } catch (err) {
-    showToast(err.message, 'error');
-  } finally {
-    btn.disabled = false;
-    btn.innerText = 'Save Plant Profile';
-  }
-}
-
-// ================= DETERMINISTIC RECYCLING CALCULATIONS =================
-function calculateBatchYield() {
-  const gross = Number(document.getElementById('batchGrossWeight')?.value) || 0;
-  const cuPct = Number(document.getElementById('batchCopperYieldPct')?.value) || 0;
-  const pvcPct = Number(document.getElementById('batchPvcYieldPct')?.value) || 0;
-  const cuRate = Number(document.getElementById('batchCopperRate')?.value) || 0;
-  const pvcRate = Number(document.getElementById('batchPvcRate')?.value) || 0;
-
-  // Formula 1: Copper Recovery = (gross * cuPct) / 100
-  const recoveredCuKg = (gross * cuPct) / 100;
-  // Formula 2: PVC Recovery = (gross * pvcPct) / 100
-  const recoveredPvcKg = (gross * pvcPct) / 100;
-
-  const totalYieldPct = cuPct + pvcPct;
-  const lossPct = Math.max(0, 100 - totalYieldPct);
-  const lossKg = (gross * lossPct) / 100;
-
-  // Formula 3: Valuation = (Cu * CuRate) + (PVC * PvcRate)
-  const totalValuation = (recoveredCuKg * cuRate) + (recoveredPvcKg * pvcRate);
-
-  const cuEl = document.getElementById('batchCalcCopperKg');
-  const pvcEl = document.getElementById('batchCalcPvcKg');
-  const lossEl = document.getElementById('batchCalcLossKg');
-  const valEl = document.getElementById('batchCalcTotalVal');
-
-  if (cuEl) cuEl.innerText = `${recoveredCuKg.toFixed(2)} KG`;
-  if (pvcEl) pvcEl.innerText = `${recoveredPvcKg.toFixed(2)} KG`;
-  if (lossEl) lossEl.innerText = `${lossKg.toFixed(2)} KG (${lossPct.toFixed(1)}%)`;
-  if (valEl) valEl.innerText = `₹ ${totalValuation.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-
-  return {
-    gross,
-    cuPct,
-    pvcPct,
-    lossPct,
-    recoveredCuKg,
-    recoveredPvcKg,
-    totalValuation
-  };
-}
-
-function openBatchModal() {
-  document.getElementById('batchForm').reset();
-  document.getElementById('batchDateInput').value = new Date().toISOString().split('T')[0];
-  document.getElementById('batchCodeInput').value = `AKM-REC-${new Date().getFullYear()}-${String(STATE.batches.length + 1).padStart(3, '0')}`;
-  document.getElementById('batchGrossWeight').value = '1000';
-  document.getElementById('batchCopperYieldPct').value = '62';
-  document.getElementById('batchPvcYieldPct').value = '36';
-  document.getElementById('batchCopperRate').value = '785';
-  document.getElementById('batchPvcRate').value = '42';
-
-  calculateBatchYield();
-  document.getElementById('batchModal').classList.remove('hidden');
-}
-
-async function handleSaveBatch(e) {
-  e.preventDefault();
-  const btn = document.getElementById('saveBatchBtn');
-  btn.disabled = true;
-
-  const calc = calculateBatchYield();
-  const batchData = {
-    batch_code: document.getElementById('batchCodeInput').value.trim(),
-    material_name: document.getElementById('batchMaterialSelect').value,
-    gross_wire_weight: calc.gross,
-    copper_recovery_percent: calc.cuPct,
-    pvc_yield_percent: calc.pvcPct,
-    burning_loss_percent: calc.lossPct,
-    recovered_copper_kg: calc.recoveredCuKg,
-    recovered_pvc_kg: calc.recoveredPvcKg,
-    copper_spot_rate: Number(document.getElementById('batchCopperRate').value) || 785,
-    pvc_spot_rate: Number(document.getElementById('batchPvcRate').value) || 42,
-    total_recovery_value: calc.totalValuation,
-    status: 'Completed',
-    batch_date: document.getElementById('batchDateInput').value,
-    notes: document.getElementById('batchNotesInput').value.trim()
-  };
-
-  try {
-    const rec = await ApiClient.createData('recycling_batches', batchData);
-    STATE.batches.push({ id: rec.id, ...rec.data });
-    showToast(`Batch ${batchData.batch_code} recorded (${calc.recoveredCuKg.toFixed(1)} KG Copper)`, 'success');
-    closeModal('batchModal');
-    renderBatchesTable();
-    updateDashboardMetrics();
-  } catch (err) {
-    showToast(err.message, 'error');
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function renderBatchesTable() {
-  const tbody = document.getElementById('batchesTableBody');
-  const empty = document.getElementById('batchesEmptyState');
-  const countBadge = document.getElementById('batchCountBadge');
-
-  if (countBadge) countBadge.innerText = `${STATE.batches.length} Batches`;
-
-  if (STATE.batches.length === 0) {
-    tbody.innerHTML = '';
-    empty.classList.remove('hidden');
-    return;
   }
 
-  empty.classList.add('hidden');
-  tbody.innerHTML = STATE.batches.map(b => `
-    <tr class="hover:bg-stone-900/60 transition-colors">
-      <td class="p-3.5">
-        <div class="font-bold text-[#e28b49]">${escapeHtml(b.batch_code)}</div>
-        <div class="text-[10px] text-stone-500">${escapeHtml(b.batch_date)}</div>
+  const yardEl = document.getElementById('tickerPlantLocation');
+  if (yardEl) yardEl.innerText = yard;
+}
+
+// ================= SETTINGS MANAGEMENT =================
+function populateSettingsForm() {
+  const s = STATE.settings;
+  if (!s) return;
+
+  document.getElementById('setCompanyName').value = s.business_name || 'A.K. METAL INDUSTRIES';
+  document.getElementById('setGstin').value = s.gstin || '';
+  document.getElementById('setPhone').value = s.phone || '';
+  document.getElementById('setEmail').value = s.email || '';
+  document.getElementById('setAddress').value = s.address || '';
+  document.getElementById('setState').value = s.state || 'Delhi';
+  document.getElementById('setStateCode').value = s.state_code || '07';
+  document.getElementById('setPlantLocation').value = s.plant_location || 'Scale Yard 1';
+  document.getElementById('setLogoUrl').value = s.logo_url || CONFIG.clientLogoUrl;
+  document.getElementById('settingsLogoPreview').src = s.logo_url || CONFIG.clientLogoUrl;
+  document.getElementById('setDefaultGstRate').value = String(s.default_gst_rate || 18);
+  document.getElementById('setBankName').value = s.bank_name || '';
+  document.getElementById('setAccountNo').value = s.account_no || '';
+  document.getElementById('setIfsc').value = s.ifsc || '';
+  document.getElementById('setUpi').value = s.upi_id || '';
+  document.getElementById('setUpiQrUrl').value = s.upi_qr_url || '';
+  document.getElementById('setShowQrInvoice').checked = s.show_qr_invoice !== false;
+  document.getElementById('setTermsConditions').value = s.terms_conditions || '';
+  document.getElementById('setAuthorizedSignatory').value = s.authorized_signatory || 'Authorized Partner / Manager';
+
+  renderHsnCatalogRows();
+}
+
+function renderHsnCatalogRows() {
+  const tbody = document.getElementById('hsnCatalogTbody');
+  if (!tbody) return;
+  tbody.innerHTML = STATE.hsnCatalog.map((item, idx) => `
+    <tr class="hover:bg-stone-900/40">
+      <td class="p-2.5">
+        <input type="text" class="catalog-name w-full bg-[#171717] border border-stone-800 rounded px-2 py-1 text-xs text-white" value="${escapeHtml(item.name)}">
       </td>
-      <td class="p-3.5 font-sans font-medium text-stone-300">${escapeHtml(b.material_name)}</td>
-      <td class="p-3.5 text-right font-bold text-white">${Number(b.gross_wire_weight).toFixed(1)} KG</td>
-      <td class="p-3.5 text-right text-[#e28b49]">${Number(b.copper_recovery_percent).toFixed(1)}%</td>
-      <td class="p-3.5 text-right font-black text-amber-300">${Number(b.recovered_copper_kg).toFixed(1)} KG</td>
-      <td class="p-3.5 text-right text-sky-400">${Number(b.recovered_pvc_kg).toFixed(1)} KG</td>
-      <td class="p-3.5 text-right font-bold text-emerald-400">₹ ${Number(b.total_recovery_value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-      <td class="p-3.5 text-center font-sans">
-        <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-950 text-emerald-400 border border-emerald-800/40">
-          ${escapeHtml(b.status || 'Processed')}
-        </span>
+      <td class="p-2.5">
+        <input type="text" class="catalog-hsn w-full bg-[#171717] border border-stone-800 rounded px-2 py-1 text-xs text-[#D69A63] font-mono" value="${escapeHtml(item.hsn)}">
       </td>
-      <td class="p-3.5 text-center">
-        <button onclick="deleteBatch('${b.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold" title="Delete Batch">🗑️</button>
+      <td class="p-2.5">
+        <input type="number" class="catalog-rate w-full bg-[#171717] border border-stone-800 rounded px-2 py-1 text-xs text-right text-white font-mono" value="${item.rate}">
+      </td>
+      <td class="p-2.5 text-center">
+        <button type="button" onclick="removeHsnCatalogRow(${idx})" class="text-rose-400 hover:text-rose-300 font-bold">&times;</button>
       </td>
     </tr>
   `).join('');
 }
 
-async function deleteBatch(id) {
-  if (!confirm('Are you sure you want to delete this wire batch?')) return;
+function addHsnCatalogRow() {
+  STATE.hsnCatalog.push({
+    name: 'New Metal Scrap Item',
+    hsn: '7404',
+    rate: Number(document.getElementById('setDefaultGstRate')?.value) || 18
+  });
+  renderHsnCatalogRows();
+}
+
+function removeHsnCatalogRow(idx) {
+  STATE.hsnCatalog.splice(idx, 1);
+  renderHsnCatalogRows();
+}
+
+async function handleSaveSettings(e) {
+  e.preventDefault();
+  const btn = document.getElementById('saveSettingsBtn');
+  btn.disabled = true;
+  btn.innerText = 'Saving Settings to Database...';
+
+  // Read updated HSN items
+  const rows = document.querySelectorAll('#hsnCatalogTbody tr');
+  const updatedCatalog = [];
+  rows.forEach(r => {
+    const name = r.querySelector('.catalog-name')?.value.trim();
+    const hsn = r.querySelector('.catalog-hsn')?.value.trim();
+    const rate = Number(r.querySelector('.catalog-rate')?.value) || 18;
+    if (name && hsn) {
+      updatedCatalog.push({ name, hsn, rate });
+    }
+  });
+  STATE.hsnCatalog = updatedCatalog.length > 0 ? updatedCatalog : STATE.hsnCatalog;
+
+  const data = {
+    business_name: document.getElementById('setCompanyName').value.trim() || 'A.K. METAL INDUSTRIES',
+    gstin: document.getElementById('setGstin').value.trim().toUpperCase(),
+    phone: document.getElementById('setPhone').value.trim(),
+    email: document.getElementById('setEmail').value.trim(),
+    address: document.getElementById('setAddress').value.trim(),
+    state: document.getElementById('setState').value.trim(),
+    state_code: document.getElementById('setStateCode').value.trim(),
+    plant_location: document.getElementById('setPlantLocation').value.trim(),
+    logo_url: document.getElementById('setLogoUrl').value.trim() || CONFIG.clientLogoUrl,
+    default_gst_rate: Number(document.getElementById('setDefaultGstRate').value) || 18,
+    bank_name: document.getElementById('setBankName').value.trim(),
+    account_no: document.getElementById('setAccountNo').value.trim(),
+    ifsc: document.getElementById('setIfsc').value.trim().toUpperCase(),
+    upi_id: document.getElementById('setUpi').value.trim(),
+    upi_qr_url: document.getElementById('setUpiQrUrl').value.trim(),
+    show_qr_invoice: document.getElementById('setShowQrInvoice').checked,
+    terms_conditions: document.getElementById('setTermsConditions').value.trim(),
+    authorized_signatory: document.getElementById('setAuthorizedSignatory').value.trim(),
+    hsn_catalog_json: JSON.stringify(STATE.hsnCatalog)
+  };
+
   try {
-    await ApiClient.deleteData(id);
-    STATE.batches = STATE.batches.filter(b => b.id !== id);
-    showToast('Recycling batch removed', 'info');
-    renderBatchesTable();
-    updateDashboardMetrics();
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
-}
-
-// ================= DETERMINISTIC KHATA (LEDGER) CALCULATIONS =================
-function calculatePartyBalance(partyId) {
-  const partyTxs = STATE.transactions.filter(t => t.party_id === partyId);
-  let totalDebit = 0;  // You Gave (Udhar / scrap payment)
-  let totalCredit = 0; // You Received (Jama / scrap delivered)
-
-  partyTxs.forEach(t => {
-    const amt = Number(t.amount) || 0;
-    if (t.type === 'gave') totalDebit += amt;
-    else if (t.type === 'got') totalCredit += amt;
-  });
-
-  const netBalance = totalDebit - totalCredit;
-  return {
-    totalDebit,
-    totalCredit,
-    netBalance,
-    txCount: partyTxs.length
-  };
-}
-
-function calculateOverallBalances() {
-  let overallGet = 0;  // Lene hain
-  let overallGive = 0; // Dene hain
-  let totalCopperRecovered = 0;
-
-  STATE.parties.forEach(p => {
-    const { netBalance } = calculatePartyBalance(p.id);
-    if (netBalance > 0) overallGet += netBalance;
-    else if (netBalance < 0) overallGive += Math.abs(netBalance);
-  });
-
-  STATE.batches.forEach(b => {
-    totalCopperRecovered += Number(b.recovered_copper_kg) || 0;
-  });
-
-  let totalInvoiced = 0;
-  STATE.invoices.forEach(inv => {
-    totalInvoiced += Number(inv.grand_total) || 0;
-  });
-
-  return {
-    totalGet: overallGet,
-    totalGive: overallGive,
-    totalCopperRecovered,
-    totalInvoiced,
-    batchCount: STATE.batches.length,
-    invoiceCount: STATE.invoices.length,
-    ewayCount: STATE.ewayBills.length
-  };
-}
-
-function calculateEwayValidityDays(distanceKm) {
-  const km = Number(distanceKm) || 0;
-  if (km <= 0) return 1;
-  return Math.max(1, Math.ceil(km / 200));
-}
-
-// ================= DASHBOARD RENDER =================
-function updateDashboardMetrics() {
-  const metrics = calculateOverallBalances();
-  document.getElementById('dashTotalGet').innerText = `₹ ${metrics.totalGet.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-  document.getElementById('dashTotalGive').innerText = `₹ ${metrics.totalGive.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-  document.getElementById('dashTotalCopperKg').innerText = `${metrics.totalCopperRecovered.toLocaleString('en-IN', { minimumFractionDigits: 1 })} KG`;
-  document.getElementById('dashTotalInvoiced').innerText = `₹ ${metrics.totalInvoiced.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-  document.getElementById('dashBatchCount').innerText = `${metrics.batchCount} Wire Stripping Batches`;
-  document.getElementById('dashInvoiceCount').innerText = `${metrics.invoiceCount} GST Scrap Invoices`;
-
-  // Render recent batches
-  const batchesList = document.getElementById('dashBatchesList');
-  if (STATE.batches.length === 0) {
-    batchesList.innerHTML = `<p class="text-xs text-stone-500 py-6 text-center">No wire batches processed yet.</p>`;
-  } else {
-    const recent = [...STATE.batches].reverse().slice(0, 4);
-    batchesList.innerHTML = recent.map(b => `
-      <div onclick="switchTab('tab-recycling')" class="py-2.5 flex items-center justify-between hover:bg-stone-900/60 cursor-pointer rounded-lg px-2">
-        <div>
-          <div class="text-xs font-bold text-[#e28b49] font-mono">${escapeHtml(b.batch_code)}</div>
-          <div class="text-[11px] text-stone-400 font-sans">${escapeHtml(b.material_name)} (${b.gross_wire_weight} KG)</div>
-        </div>
-        <div class="text-right">
-          <div class="text-xs font-mono font-bold text-emerald-400">Cu: ${Number(b.recovered_copper_kg).toFixed(1)} KG</div>
-          <div class="text-[10px] text-stone-500">${b.copper_recovery_percent}% yield</div>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  // Render recent parties
-  const partiesList = document.getElementById('dashPartiesList');
-  if (STATE.parties.length === 0) {
-    partiesList.innerHTML = `<p class="text-xs text-stone-500 py-6 text-center">No scrap vendors or foundries registered.</p>`;
-  } else {
-    const topParties = [...STATE.parties].slice(0, 5);
-    partiesList.innerHTML = topParties.map(p => {
-      const { netBalance } = calculatePartyBalance(p.id);
-      const isDue = netBalance > 0;
-      const isAdv = netBalance < 0;
-      const balColor = isDue ? 'text-emerald-400' : (isAdv ? 'text-rose-400' : 'text-stone-400');
-      const balLabel = isDue ? 'Receivable' : (isAdv ? 'Payable' : 'Settled');
-
-      return `
-        <div onclick="selectParty('${p.id}'); switchTab('tab-khata');" class="py-2.5 flex items-center justify-between hover:bg-stone-900/60 cursor-pointer rounded-lg px-2">
-          <div>
-            <div class="text-xs font-bold text-stone-200 uppercase">${escapeHtml(p.name)}</div>
-            <div class="text-[11px] text-stone-500">${escapeHtml(p.phone || '')} • ${p.type === 'supplier' ? 'Scrap Vendor' : 'Foundry'}</div>
-          </div>
-          <div class="text-right">
-            <div class="text-xs font-mono font-bold ${balColor}">₹ ${Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
-            <div class="text-[10px] text-stone-500 uppercase">${balLabel}</div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-}
-
-// ================= KHATA (LEDGER) OPERATIONS =================
-function setKhataFilter(filter) {
-  STATE.khataFilter = filter;
-  ['all', 'supplier', 'customer'].forEach(f => {
-    const btn = document.getElementById(`khataFilter${f === 'all' ? 'All' : (f === 'supplier' ? 'Suppliers' : 'Customers')}`);
-    if (!btn) return;
-    if (f === filter) {
-      btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#b87333] text-black uppercase';
+    if (STATE.settings && STATE.settings.id) {
+      await ApiClient.updateData(STATE.settings.id, data);
+      STATE.settings = { id: STATE.settings.id, ...data };
     } else {
-      btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 uppercase';
+      const rec = await ApiClient.createData('business_profile', data);
+      STATE.settings = { id: rec.id, ...rec.data };
     }
-  });
-  renderPartiesList();
-}
 
-function renderPartiesList() {
-  const container = document.getElementById('partiesContainer');
-  const search = (document.getElementById('partySearchInput')?.value || '').toLowerCase();
-
-  let filtered = STATE.parties;
-  if (STATE.khataFilter !== 'all') {
-    filtered = filtered.filter(p => p.type === STATE.khataFilter);
-  }
-  if (search) {
-    filtered = filtered.filter(p => 
-      (p.name && p.name.toLowerCase().includes(search)) ||
-      (p.phone && p.phone.includes(search))
-    );
-  }
-
-  const badge = document.getElementById('partyListCountBadge');
-  if (badge) badge.innerText = filtered.length;
-
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div class="p-6 text-center text-xs text-stone-500">
-        No accounts found matching filter.
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = filtered.map(p => {
-    const { netBalance } = calculatePartyBalance(p.id);
-    const isSelected = STATE.selectedPartyId === p.id;
-    const isDue = netBalance > 0;
-    const isAdv = netBalance < 0;
-    const colorClass = isDue ? 'text-emerald-400' : (isAdv ? 'text-rose-400' : 'text-stone-400');
-    const badgeText = isDue ? 'Receivable' : (isAdv ? 'Payable' : 'Settled');
-
-    return `
-      <div onclick="selectParty('${p.id}')" class="p-3 cursor-pointer rounded-xl transition-all ${isSelected ? 'bg-[#b87333]/15 border border-[#b87333]/50' : 'hover:bg-stone-900/60'}">
-        <div class="flex items-center justify-between">
-          <div class="font-bold text-xs text-stone-200 uppercase truncate">${escapeHtml(p.name)}</div>
-          <div class="font-mono text-xs font-bold ${colorClass}">
-            ₹ ${Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </div>
-        </div>
-        <div class="flex items-center justify-between mt-1 text-[11px] text-stone-500">
-          <span>${escapeHtml(p.phone || '')}</span>
-          <span class="text-[10px] font-bold uppercase ${colorClass}">${badgeText}</span>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function selectParty(partyId) {
-  STATE.selectedPartyId = partyId;
-  const party = STATE.parties.find(p => p.id === partyId);
-  if (!party) return;
-
-  renderPartiesList();
-
-  document.getElementById('ledgerEmptyState').classList.add('hidden');
-  document.getElementById('ledgerActiveState').classList.remove('hidden');
-
-  document.getElementById('activePartyName').innerText = party.name;
-  document.getElementById('activePartyPhone').innerText = `Phone: ${party.phone || 'N/A'}`;
-  document.getElementById('activePartyGstin').innerText = party.gstin ? `GSTIN: ${party.gstin}` : 'Scrap Dealer / Unregistered';
-
-  const typeBadge = document.getElementById('activePartyTypeBadge');
-  typeBadge.innerText = party.type === 'supplier' ? 'Scrap Vendor' : 'Foundry / Buyer';
-  typeBadge.className = party.type === 'supplier' 
-    ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#c86432]/15 text-[#e28b49] border border-[#c86432]/40'
-    : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/30';
-
-  renderPartyTransactions(partyId);
-}
-
-function renderPartyTransactions(partyId) {
-  const { netBalance } = calculatePartyBalance(partyId);
-  const balEl = document.getElementById('activePartyNetBalance');
-
-  if (netBalance > 0) {
-    balEl.innerText = `₹ ${netBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-    balEl.className = 'text-2xl font-black font-mono text-emerald-400';
-  } else if (netBalance < 0) {
-    balEl.innerText = `₹ ${Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-    balEl.className = 'text-2xl font-black font-mono text-rose-400';
-  } else {
-    balEl.innerText = '₹ 0.00';
-    balEl.className = 'text-2xl font-black font-mono text-stone-400';
-  }
-
-  const txs = STATE.transactions.filter(t => t.party_id === partyId).sort((a,b) => new Date(b.date) - new Date(a.date));
-  const tbody = document.getElementById('partyTxTableBody');
-
-  if (txs.length === 0) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="6" class="p-6 text-center text-xs text-stone-500 font-sans">
-          No ledger transactions yet. Use buttons above to record Udhar or Jama.
-        </td>
-      </tr>
-    `;
-    return;
-  }
-
-  tbody.innerHTML = txs.map(t => {
-    const isGave = t.type === 'gave';
-    const hasSlip = !!t.slip_image_id;
-
-    return `
-      <tr class="hover:bg-stone-900/60">
-        <td class="p-3 text-stone-300 whitespace-nowrap">${escapeHtml(t.date || '')}</td>
-        <td class="p-3 text-stone-300">
-          ${t.weight_kg ? `<b>${t.weight_kg} KG</b> @ ₹${t.rate_per_kg || 0}` : '-'}
-        </td>
-        <td class="p-3 text-stone-300 font-sans font-medium">${escapeHtml(t.note || '-')}</td>
-        <td class="p-3 text-right font-mono font-bold text-rose-400">${isGave ? `₹ ${Number(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}</td>
-        <td class="p-3 text-right font-mono font-bold text-emerald-400">${!isGave ? `₹ ${Number(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}</td>
-        <td class="p-3 text-center whitespace-nowrap font-sans">
-          ${hasSlip ? `<button onclick="viewSlip('${t.slip_image_id}')" class="px-2 py-0.5 rounded bg-[#b87333]/20 text-[#e28b49] border border-[#b87333]/40 text-[10px] font-bold mr-1">Weigh Slip</button>` : ''}
-          <button onclick="deleteTx('${t.id}')" class="text-rose-400 hover:text-rose-300 font-bold text-xs" title="Delete entry">🗑️</button>
-        </td>
-      </tr>
-    `;
-  }).join('');
-}
-
-function openPartyModal(defaultType = 'supplier') {
-  document.getElementById('partyNameInput').value = '';
-  document.getElementById('partyPhoneInput').value = '';
-  document.getElementById('partyGstinInput').value = '';
-  document.getElementById('partyStateInput').value = '';
-
-  const radio = document.querySelector(`input[name="partyType"][value="${defaultType}"]`);
-  if (radio) radio.checked = true;
-
-  document.getElementById('partyModal').classList.remove('hidden');
-}
-
-async function handleSaveParty(e) {
-  e.preventDefault();
-  const btn = document.getElementById('savePartyBtn');
-  btn.disabled = true;
-
-  const type = document.querySelector('input[name="partyType"]:checked').value;
-  const name = document.getElementById('partyNameInput').value.trim();
-  const phone = document.getElementById('partyPhoneInput').value.trim();
-  const material_type = document.getElementById('partyMaterialInput').value;
-  const gstin = document.getElementById('partyGstinInput').value.trim().toUpperCase();
-  const state = document.getElementById('partyStateInput').value.trim();
-
-  try {
-    const rec = await ApiClient.createData('parties', {
-      name,
-      phone,
-      type,
-      material_type,
-      gstin,
-      address: '',
-      state
-    });
-    STATE.parties.push({ id: rec.id, ...rec.data });
-    showToast(`${name} registered in trading directory!`, 'success');
-    closeModal('partyModal');
-    renderPartiesList();
-    populatePartyDropdowns();
-    selectParty(rec.id);
-    updateDashboardMetrics();
+    applyBranding();
+    showToast('Business Settings saved in database!', 'success');
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
     btn.disabled = false;
+    btn.innerText = 'Save Business Settings to Database';
   }
 }
 
-function calculateTxTotal() {
-  const weight = Number(document.getElementById('txWeightInput')?.value) || 0;
-  const rate = Number(document.getElementById('txRateInput')?.value) || 0;
-  if (weight > 0 && rate > 0) {
-    document.getElementById('txAmountInput').value = (weight * rate).toFixed(2);
-  }
-}
+// ================= DEDICATED GST BILLING MODULE =================
+let invoiceRowCount = 0;
 
-function openTxModal(type) {
-  if (!STATE.selectedPartyId) {
-    showToast('Please select a trading account first', 'error');
-    return;
-  }
-  document.getElementById('txTypeInput').value = type;
-  document.getElementById('txAmountInput').value = '';
-  document.getElementById('txWeightInput').value = '';
-  document.getElementById('txRateInput').value = '';
-  document.getElementById('txNoteInput').value = '';
-  document.getElementById('txSlipImageId').value = '';
-  document.getElementById('txSlipFileInput').value = '';
-  document.getElementById('txUploadStatus').innerText = 'Attach photo under 200 KB for plant archives.';
-  document.getElementById('txDateInput').value = new Date().toISOString().split('T')[0];
-
-  const title = document.getElementById('txModalTitle');
-  const btn = document.getElementById('saveTxBtn');
-  if (type === 'gave') {
-    title.innerText = '🔴 You Gave / Paid (Udhar / Scrap Payment)';
-    btn.className = 'px-5 py-2 text-xs font-black uppercase text-white bg-rose-600 rounded-xl shadow-xs';
-  } else {
-    title.innerText = '🟢 You Received Metal / Payment (Jama)';
-    btn.className = 'px-5 py-2 text-xs font-black uppercase text-black bg-[#b87333] rounded-xl shadow-xs';
-  }
-
-  document.getElementById('txModal').classList.remove('hidden');
-}
-
-async function handleSlipFileUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-
-  const status = document.getElementById('txUploadStatus');
-  status.innerText = 'Compressing & uploading slip...';
-
-  try {
-    const compressedBlob = await compressImageLocally(file, 1200, 1200, 0.7);
-    if (compressedBlob.size > 204800) {
-      throw new Error('Image exceeds 200 KB limit after compression. Please choose a smaller photo.');
-    }
-
-    const imageId = await ApiClient.uploadImage(compressedBlob);
-    document.getElementById('txSlipImageId').value = imageId;
-    status.innerText = `✓ Weighbridge Slip Attached (ID: ${imageId.slice(0, 8)}...)`;
-    status.className = 'text-[11px] text-[#e28b49] font-bold';
-  } catch (err) {
-    status.innerText = `Error: ${err.message}`;
-    status.className = 'text-[11px] text-rose-400 font-bold';
-  }
-}
-
-async function handleSaveTx(e) {
-  e.preventDefault();
-  if (!STATE.selectedPartyId) return;
-
-  const btn = document.getElementById('saveTxBtn');
-  btn.disabled = true;
-
-  const type = document.getElementById('txTypeInput').value;
-  const amount = Number(document.getElementById('txAmountInput').value);
-  const weight_kg = Number(document.getElementById('txWeightInput').value) || 0;
-  const rate_per_kg = Number(document.getElementById('txRateInput').value) || 0;
-  const date = document.getElementById('txDateInput').value;
-  const note = document.getElementById('txNoteInput').value.trim();
-  const slip_image_id = document.getElementById('txSlipImageId').value.trim();
-
-  try {
-    const rec = await ApiClient.createData('transactions', {
-      party_id: STATE.selectedPartyId,
-      type,
-      amount,
-      weight_kg,
-      rate_per_kg,
-      note,
-      slip_image_id,
-      date
-    });
-    STATE.transactions.push({ id: rec.id, ...rec.data });
-    showToast('Ledger entry recorded!', 'success');
-    closeModal('txModal');
-    renderPartyTransactions(STATE.selectedPartyId);
-    renderPartiesList();
-    updateDashboardMetrics();
-  } catch (err) {
-    showToast(err.message, 'error');
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-async function viewSlip(imageId) {
-  if (!imageId) return;
-  try {
-    const blobUrl = await ApiClient.getImageBlobUrl(imageId);
-    const img = document.getElementById('previewSlipImg');
-    img.src = blobUrl;
-    document.getElementById('imagePreviewModal').classList.remove('hidden');
-  } catch (err) {
-    showToast('Failed to load weighbridge slip: ' + err.message, 'error');
-  }
-}
-
-async function deleteTx(txId) {
-  if (!confirm('Are you sure you want to delete this ledger entry?')) return;
-  try {
-    await ApiClient.deleteData(txId);
-    STATE.transactions = STATE.transactions.filter(t => t.id !== txId);
-    showToast('Ledger entry deleted', 'info');
-    renderPartyTransactions(STATE.selectedPartyId);
-    renderPartiesList();
-    updateDashboardMetrics();
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
-}
-
-function sendWhatsAppReminder() {
-  if (!STATE.selectedPartyId) return;
-  const party = STATE.parties.find(p => p.id === STATE.selectedPartyId);
-  if (!party || !party.phone) {
-    showToast('Customer phone not registered', 'error');
-    return;
-  }
-
-  const { netBalance } = calculatePartyBalance(party.id);
-  const myBiz = STATE.businessProfile ? STATE.businessProfile.business_name : 'A.K. METAL INDUSTRIES';
-  
-  let msg = '';
-  if (netBalance > 0) {
-    msg = `Namaste ${party.name}, your metal scrap balance of Rs. ${netBalance.toFixed(2)} is pending with ${myBiz}. Please arrange payment transfer at your earliest. Thank you!`;
-  } else {
-    msg = `Namaste ${party.name}, account statement from ${myBiz}. Outstanding balance: Rs. ${Math.abs(netBalance).toFixed(2)}. Thank you for trading with us!`;
-  }
-
-  const cleanPhone = party.phone.replace(/[^0-9]/g, '');
-  const url = `https://api.whatsapp.com/send?phone=${cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone}&text=${encodeURIComponent(msg)}`;
-  window.open(url, '_blank');
-}
-
-// ================= GST TAX INVOICES + AUTOMATIC E-WAY GENERATION =================
-let invoiceItemCount = 0;
-
-function openInvoiceModal() {
+function openCreateInvoiceModal() {
   const form = document.getElementById('invoiceForm');
   form.reset();
+
   document.getElementById('invDateInput').value = new Date().toISOString().split('T')[0];
   document.getElementById('invNumberInput').value = `AKM-${new Date().getFullYear()}-${String(STATE.invoices.length + 1).padStart(3, '0')}`;
-  
-  if (STATE.businessProfile && STATE.businessProfile.state) {
-    document.getElementById('invPartyState').value = STATE.businessProfile.state;
-  }
-
-  document.getElementById('autoGenEwayCheck').checked = true;
-  document.getElementById('autoEwayFields').classList.remove('hidden');
   document.getElementById('invVehicleNo').value = 'DL01EA4580';
-  document.getElementById('invDistanceKm').value = '180';
-  document.getElementById('invTransporterName').value = 'Shree Ram Freight Carriers';
-  document.getElementById('invDispatchPin').value = '110042';
+  document.getElementById('invNotesInput').value = STATE.settings?.terms_conditions || '1. Weight verified at scale yard.\n2. Copper Scrap sold under HSN 7404.';
+
+  if (STATE.settings?.state) {
+    document.getElementById('invPartyState').value = STATE.settings.state;
+  }
 
   const tbody = document.getElementById('invoiceItemsTbody');
   tbody.innerHTML = '';
-  invoiceItemCount = 0;
+  invoiceRowCount = 0;
 
-  // Add 2 default metal scrap items
-  addInvoiceItemRow('Copper Scrap (Berry / Wire Scrap)', '7404', 500, 785, 0, 18);
+  // Add default scrap rows with HSN & configured rates
+  addInvoiceItemRow('Copper Wire Scrap (Berry / Birch)', '7404', 500, 785, 0, 18);
   addInvoiceItemRow('PVC Wire Scrap Plastic Regrind', '3915', 300, 42, 0, 18);
 
   calculateInvoiceTotals();
   document.getElementById('invoiceModal').classList.remove('hidden');
 }
 
-function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 780, disc = 0, gst = 18) {
-  invoiceItemCount++;
+function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 785, disc = 0, gst = 18) {
+  invoiceRowCount++;
   const tbody = document.getElementById('invoiceItemsTbody');
-  const rowId = `itemRow_${invoiceItemCount}`;
+  const rowId = `itemRow_${invoiceRowCount}`;
 
   const tr = document.createElement('tr');
   tr.id = rowId;
-  tr.className = 'hover:bg-stone-900/60 transition-colors';
+  tr.className = 'hover:bg-stone-900/40 transition-colors';
+
+  // HSN catalog options
+  const catalogOptions = STATE.hsnCatalog.map(c => 
+    `<option value="${escapeHtml(c.name)}" data-hsn="${escapeHtml(c.hsn)}" data-rate="${c.rate}">${escapeHtml(c.name)} (${c.hsn})</option>`
+  ).join('');
+
   tr.innerHTML = `
     <td class="p-2">
-      <input type="text" class="item-desc w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs text-white" placeholder="Scrap Grade" value="${escapeHtml(desc)}">
+      <div class="flex flex-col gap-1">
+        <select class="item-preset bg-[#171717] border border-stone-800 text-xs text-stone-300 rounded px-2 py-1">
+          <option value="">-- Quick Select Scrap --</option>
+          ${catalogOptions}
+        </select>
+        <input type="text" class="item-desc w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-white" placeholder="Product / Scrap Grade" value="${escapeHtml(desc)}">
+      </div>
     </td>
     <td class="p-2">
-      <input type="text" class="item-hsn w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs font-mono text-[#e28b49]" placeholder="7404" value="${escapeHtml(hsn)}">
+      <input type="text" class="item-hsn w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs font-mono text-[#D69A63]" value="${escapeHtml(hsn)}">
     </td>
     <td class="p-2">
-      <input type="number" min="0.1" step="0.5" class="item-qty w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs text-right font-mono text-white" value="${qty}">
+      <input type="number" min="0.1" step="0.5" class="item-qty w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white" value="${qty}">
     </td>
     <td class="p-2">
-      <input type="number" min="0" step="0.5" class="item-rate w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs text-right font-mono text-white" value="${rate}">
+      <input type="number" min="0" step="0.5" class="item-rate w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white" value="${rate}">
     </td>
     <td class="p-2">
-      <input type="number" min="0" max="100" step="0.1" class="item-disc w-full px-2 py-1 bg-black border border-stone-800 rounded text-xs text-right font-mono text-white" value="${disc}">
+      <input type="number" min="0" max="100" step="0.1" class="item-disc w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white" value="${disc}">
     </td>
     <td class="p-2">
-      <select class="item-gst w-full px-1.5 py-1 bg-black border border-stone-800 rounded text-xs font-semibold text-[#e28b49]">
-        <option value="18" ${gst === 18 ? 'selected' : ''}>18% (Standard Scrap)</option>
+      <select class="item-gst w-full px-1.5 py-1 bg-[#171717] border border-stone-700 rounded text-xs font-semibold text-[#D69A63]">
+        <option value="18" ${gst === 18 ? 'selected' : ''}>18% (Scrap)</option>
         <option value="5" ${gst === 5 ? 'selected' : ''}>5%</option>
         <option value="12" ${gst === 12 ? 'selected' : ''}>12%</option>
-        <option value="0" ${gst === 0 ? 'selected' : ''}>0% (Exempt)</option>
+        <option value="28" ${gst === 28 ? 'selected' : ''}>28%</option>
+        <option value="0" ${gst === 0 ? 'selected' : ''}>0% (Nil)</option>
       </select>
     </td>
-    <td class="p-2 text-right font-mono font-bold text-[#e28b49] item-taxable-val">
+    <td class="p-2 text-right font-mono font-bold text-[#D69A63] item-taxable-val">
       ₹ 0.00
     </td>
     <td class="p-2 text-center">
@@ -1274,6 +732,18 @@ function addInvoiceItemRow(desc = '', hsn = '7404', qty = 100, rate = 780, disc 
   `;
 
   tbody.appendChild(tr);
+
+  // Auto fill upon selecting preset
+  const presetSelect = tr.querySelector('.item-preset');
+  presetSelect.addEventListener('change', (e) => {
+    const selectedOpt = e.target.options[e.target.selectedIndex];
+    if (selectedOpt && selectedOpt.value) {
+      tr.querySelector('.item-desc').value = selectedOpt.value;
+      tr.querySelector('.item-hsn').value = selectedOpt.getAttribute('data-hsn') || '7404';
+      tr.querySelector('.item-gst').value = selectedOpt.getAttribute('data-rate') || '18';
+      calculateInvoiceTotals();
+    }
+  });
 
   tr.querySelectorAll('input, select').forEach(input => {
     input.addEventListener('input', calculateInvoiceTotals);
@@ -1291,6 +761,7 @@ function removeInvoiceItemRow(rowId) {
   }
 }
 
+// Automatic Billing Calculations
 function calculateInvoiceTotals() {
   const taxScheme = document.getElementById('invTaxTypeInput').value;
   const rows = document.querySelectorAll('#invoiceItemsTbody tr');
@@ -1301,18 +772,21 @@ function calculateInvoiceTotals() {
   let totalIgst = 0;
 
   rows.forEach(row => {
-    const qty = Number(row.querySelector('.item-qty').value) || 0;
-    const rate = Number(row.querySelector('.item-rate').value) || 0;
-    const disc = Number(row.querySelector('.item-disc').value) || 0;
-    const gstRate = Number(row.querySelector('.item-gst').value) || 0;
+    const qty = Number(row.querySelector('.item-qty')?.value) || 0;
+    const rate = Number(row.querySelector('.item-rate')?.value) || 0;
+    const disc = Number(row.querySelector('.item-disc')?.value) || 0;
+    const gstRate = Number(row.querySelector('.item-gst')?.value) || 0;
 
+    // Formula: Taxable Amount = (Quantity * Rate) - Discount
     const rawVal = qty * rate;
     const discAmt = (rawVal * disc) / 100;
     const taxableVal = Math.max(0, rawVal - discAmt);
 
-    row.querySelector('.item-taxable-val').innerText = `₹ ${taxableVal.toFixed(2)}`;
+    const taxableEl = row.querySelector('.item-taxable-val');
+    if (taxableEl) taxableEl.innerText = `₹ ${taxableVal.toFixed(2)}`;
     totalTaxable += taxableVal;
 
+    // Formula: GST Calculation
     const taxAmt = (taxableVal * gstRate) / 100;
     if (taxScheme === 'intra') {
       totalCgst += taxAmt / 2;
@@ -1324,6 +798,7 @@ function calculateInvoiceTotals() {
 
   const totalTax = totalCgst + totalSgst + totalIgst;
   const grandTotal = totalTaxable + totalTax;
+  const words = numberToWordsIndian(grandTotal);
 
   document.getElementById('invCalcTaxable').innerText = `₹ ${totalTaxable.toFixed(2)}`;
   document.getElementById('invCalcCgst').innerText = `₹ ${totalCgst.toFixed(2)}`;
@@ -1331,6 +806,7 @@ function calculateInvoiceTotals() {
   document.getElementById('invCalcIgst').innerText = `₹ ${totalIgst.toFixed(2)}`;
   document.getElementById('invCalcTotalTax').innerText = `₹ ${totalTax.toFixed(2)}`;
   document.getElementById('invCalcGrandTotal').innerText = `₹ ${grandTotal.toFixed(2)}`;
+  document.getElementById('invCalcInWords').innerText = `Rupees ${words} Only`;
 
   if (taxScheme === 'intra') {
     document.getElementById('invCalcCgstRow').classList.remove('hidden');
@@ -1348,7 +824,8 @@ function calculateInvoiceTotals() {
     sgst: totalSgst,
     igst: totalIgst,
     totalTax,
-    grandTotal
+    grandTotal,
+    amountInWords: `Rupees ${words} Only`
   };
 }
 
@@ -1363,8 +840,9 @@ function handleInvoicePartySelect(e) {
     document.getElementById('invPartyAddress').value = p.address || '';
     document.getElementById('invPartyState').value = p.state || '';
 
-    if (STATE.businessProfile && STATE.businessProfile.state && p.state) {
-      if (STATE.businessProfile.state.toLowerCase() !== p.state.toLowerCase()) {
+    // Auto switch between Intra / Inter state tax
+    if (STATE.settings?.state && p.state) {
+      if (STATE.settings.state.trim().toLowerCase() !== p.state.trim().toLowerCase()) {
         document.getElementById('invTaxTypeInput').value = 'inter';
       } else {
         document.getElementById('invTaxTypeInput').value = 'intra';
@@ -1378,132 +856,69 @@ async function handleSaveInvoice(e) {
   e.preventDefault();
   const btn = document.getElementById('saveInvoiceBtn');
   btn.disabled = true;
-  btn.innerText = 'Creating Bill & E-Way...';
+  btn.innerText = 'Creating GST Invoice...';
 
   const totals = calculateInvoiceTotals();
   const rows = document.querySelectorAll('#invoiceItemsTbody tr');
   const items = [];
 
   rows.forEach(r => {
-    const desc = r.querySelector('.item-desc').value.trim();
+    const desc = r.querySelector('.item-desc')?.value.trim();
     if (desc) {
       items.push({
         description: desc,
-        hsn: r.querySelector('.item-hsn').value.trim(),
-        qty: Number(r.querySelector('.item-qty').value) || 1,
-        rate: Number(r.querySelector('.item-rate').value) || 0,
-        discount: Number(r.querySelector('.item-disc').value) || 0,
-        gst_rate: Number(r.querySelector('.item-gst').value) || 0
+        hsn: r.querySelector('.item-hsn')?.value.trim() || '7404',
+        qty: Number(r.querySelector('.item-qty')?.value) || 1,
+        rate: Number(r.querySelector('.item-rate')?.value) || 0,
+        discount: Number(r.querySelector('.item-disc')?.value) || 0,
+        gst_rate: Number(r.querySelector('.item-gst')?.value) || 18
       });
     }
   });
 
   if (items.length === 0) {
-    showToast('Add at least one scrap item row', 'error');
+    showToast('Add at least one item', 'error');
     btn.disabled = false;
-    btn.innerText = 'Save GST Bill & Generate E-Way';
+    btn.innerText = 'Save & Generate GST Invoice';
     return;
   }
 
-  const invoiceNo = document.getElementById('invNumberInput').value.trim();
-  const dateVal = document.getElementById('invDateInput').value;
-  const partyName = document.getElementById('invPartyName').value.trim();
-  const partyPhone = document.getElementById('invPartyPhone').value.trim();
-  const partyGstin = document.getElementById('invPartyGstin').value.trim().toUpperCase();
-  const partyAddress = document.getElementById('invPartyAddress').value.trim();
-  const partyState = document.getElementById('invPartyState').value.trim();
-  const taxType = document.getElementById('invTaxTypeInput').value;
-  const weighbridgeSlipNo = document.getElementById('invWeighbridgeSlip').value.trim();
-  const notes = document.getElementById('invNotesInput').value.trim();
-  
-  // E-Way generation variables
-  const isAutoGenEway = document.getElementById('autoGenEwayCheck').checked;
-  const vehicleNo = document.getElementById('invVehicleNo').value.trim().toUpperCase() || 'DL01EA4580';
-  const distanceKm = Number(document.getElementById('invDistanceKm').value) || 180;
-  const transporterName = document.getElementById('invTransporterName').value.trim() || 'Private Truck';
-  const dispatchPin = document.getElementById('invDispatchPin').value.trim() || '110042';
-
-  // Generate 12-digit E-Way Number
-  let ewayNo = '';
-  if (isAutoGenEway) {
-    ewayNo = `${Math.floor(1000 + Math.random() * 9000)}${Math.floor(1000 + Math.random() * 9000)}${Math.floor(1000 + Math.random() * 9000)}`;
-  }
-
   const invoiceData = {
-    invoice_no: invoiceNo,
-    date: dateVal,
-    party_name: partyName,
-    party_phone: partyPhone,
-    party_gstin: partyGstin,
-    party_address: partyAddress,
-    party_state: partyState,
-    tax_type: taxType,
+    invoice_no: document.getElementById('invNumberInput').value.trim(),
+    date: document.getElementById('invDateInput').value,
+    party_name: document.getElementById('invPartyName').value.trim(),
+    party_phone: document.getElementById('invPartyPhone').value.trim(),
+    party_gstin: document.getElementById('invPartyGstin').value.trim().toUpperCase(),
+    party_address: document.getElementById('invPartyAddress').value.trim(),
+    party_state: document.getElementById('invPartyState').value.trim(),
+    tax_type: document.getElementById('invTaxTypeInput').value,
     items_json: JSON.stringify(items),
     subtotal: totals.subtotal,
     cgst: totals.cgst,
     sgst: totals.sgst,
     igst: totals.igst,
-    tcs_amount: 0,
     total_tax: totals.totalTax,
     grand_total: totals.grandTotal,
-    vehicle_no: vehicleNo,
-    weighbridge_slip_no: weighbridgeSlipNo,
-    eway_no: ewayNo,
-    notes: notes,
+    amount_in_words: totals.amountInWords,
+    vehicle_no: document.getElementById('invVehicleNo').value.trim().toUpperCase(),
+    notes: document.getElementById('invNotesInput').value.trim(),
     status: 'Issued'
   };
 
   try {
-    // 1. Create Invoice in backend
-    const invRec = await ApiClient.createData('invoices', invoiceData);
-    STATE.invoices.push({ id: invRec.id, ...invRec.data });
-
-    // 2. If E-Way enabled, create linked E-Way Bill in backend
-    if (isAutoGenEway && ewayNo) {
-      const validityDays = calculateEwayValidityDays(distanceKm);
-      const expDate = new Date();
-      expDate.setDate(expDate.getDate() + validityDays);
-
-      const ewayData = {
-        eway_no: ewayNo,
-        invoice_no: invoiceNo,
-        gen_date: dateVal,
-        supply_type: 'Outward - Supply',
-        item_commodity: items[0]?.description || 'Copper Scrap (HSN 7404)',
-        total_weight_mt: Number((items.reduce((acc, it) => acc + (it.qty || 0), 0) / 1000).toFixed(2)),
-        from_place: STATE.businessProfile?.state || 'Delhi',
-        from_pincode: dispatchPin,
-        to_place: partyState || 'Foundry Destination',
-        to_pincode: '302001',
-        distance_km: distanceKm,
-        transporter_name: transporterName,
-        transporter_id: '',
-        transport_mode: 'Road',
-        vehicle_no: vehicleNo,
-        valid_until: expDate.toISOString().split('T')[0],
-        total_value: totals.grandTotal
-      };
-
-      const ewayRec = await ApiClient.createData('eway_bills', ewayData);
-      STATE.ewayBills.push({ id: ewayRec.id, ...ewayRec.data });
-      showToast(`GST Bill & E-Way #${ewayNo} generated together!`, 'success');
-    } else {
-      showToast(`GST Invoice ${invoiceNo} generated!`, 'success');
-    }
-
+    const rec = await ApiClient.createData('invoices', invoiceData);
+    STATE.invoices.push({ id: rec.id, ...rec.data });
+    showToast(`GST Invoice ${invoiceData.invoice_no} created successfully!`, 'success');
     closeModal('invoiceModal');
     renderInvoicesTable();
-    renderEwayTable();
     updateDashboardMetrics();
     populatePartyDropdowns();
-
-    // Open print preview directly for immediate download / sharing
-    previewInvoice(invRec.id);
+    previewInvoice(rec.id);
   } catch (err) {
     showToast(err.message, 'error');
   } finally {
     btn.disabled = false;
-    btn.innerText = 'Save GST Bill & Generate E-Way';
+    btn.innerText = 'Save & Generate GST Invoice';
   }
 }
 
@@ -1514,10 +929,9 @@ function renderInvoicesTable() {
 
   let filtered = STATE.invoices;
   if (search) {
-    filtered = filtered.filter(i => 
+    filtered = filtered.filter(i =>
       (i.invoice_no && i.invoice_no.toLowerCase().includes(search)) ||
-      (i.party_name && i.party_name.toLowerCase().includes(search)) ||
-      (i.eway_no && i.eway_no.includes(search))
+      (i.party_name && i.party_name.toLowerCase().includes(search))
     );
   }
 
@@ -1529,50 +943,44 @@ function renderInvoicesTable() {
 
   empty.classList.add('hidden');
   tbody.innerHTML = filtered.map(inv => `
-    <tr class="hover:bg-stone-900/60 transition-colors">
-      <td class="p-3.5 font-bold text-[#e28b49]">${escapeHtml(inv.invoice_no)}</td>
+    <tr class="hover:bg-stone-900/40 transition-colors">
+      <td class="p-3.5 font-bold text-[#D69A63]">${escapeHtml(inv.invoice_no)}</td>
       <td class="p-3.5 text-stone-400">${escapeHtml(inv.date)}</td>
       <td class="p-3.5 font-sans">
         <div class="font-bold text-white uppercase">${escapeHtml(inv.party_name)}</div>
         <div class="text-[10px] text-stone-500 font-mono">${escapeHtml(inv.party_gstin || 'Unregistered')}</div>
       </td>
-      <td class="p-3.5 font-mono">
-        ${inv.eway_no ? `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#b87333]/20 text-[#e28b49] border border-[#b87333]/40 cursor-pointer" onclick="previewEwayByNumber('${inv.eway_no}')">${escapeHtml(inv.eway_no)}</span>` : '<span class="text-stone-600">None</span>'}
+      <td class="p-3.5 font-sans">
+        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${inv.tax_type === 'intra' ? 'bg-[#B87333]/20 text-[#D69A63] border border-[#B87333]/40' : 'bg-blue-950/40 text-blue-400 border border-blue-800/40'}">
+          ${inv.tax_type === 'intra' ? 'Intra (CGST+SGST)' : 'Inter (IGST)'}
+        </span>
       </td>
       <td class="p-3.5 text-right font-mono text-stone-300">₹ ${Number(inv.subtotal || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-      <td class="p-3.5 text-right font-mono font-bold text-white">₹ ${Number(inv.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+      <td class="p-3.5 text-right font-mono text-[#D69A63]">₹ ${Number(inv.total_tax || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+      <td class="p-3.5 text-right font-mono font-bold text-emerald-400">₹ ${Number(inv.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
       
-      <!-- Print & Download -->
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="previewInvoice('${inv.id}')" class="px-2.5 py-1 bg-[#b87333]/15 text-[#e28b49] hover:bg-[#b87333]/30 border border-[#b87333]/40 rounded text-xs font-bold mr-1" title="View & Print Invoice">
+        <button onclick="previewInvoice('${inv.id}')" class="px-2.5 py-1 bg-[#B87333]/20 text-[#D69A63] hover:bg-[#B87333]/40 border border-[#B87333]/40 rounded text-xs font-bold mr-1">
           🖨️ View / Print
         </button>
-        <button onclick="downloadInvoiceReceiptDirect('${inv.id}')" class="px-2 py-1 bg-stone-800 text-stone-200 hover:bg-stone-700 rounded text-xs font-bold" title="Download Text Receipt">
-          ⬇️
-        </button>
       </td>
-
-      <!-- Share WhatsApp / Native -->
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="shareInvoice('${inv.id}')" class="px-2.5 py-1 bg-emerald-950/60 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/60 rounded text-xs font-bold flex items-center gap-1 mx-auto" title="Share via WhatsApp or Web Share">
-          <span>💬 Share</span>
+        <button onclick="shareInvoiceWhatsApp('${inv.id}')" class="px-2.5 py-1 bg-emerald-950/50 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/50 rounded text-xs font-bold">
+          💬 Share
         </button>
       </td>
-
       <td class="p-3.5 text-center font-sans">
-        <button onclick="deleteInvoice('${inv.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold" title="Delete Bill">
-          🗑️
-        </button>
+        <button onclick="deleteInvoice('${inv.id}')" class="text-rose-400 hover:text-rose-300 font-bold text-xs" title="Delete Bill">🗑️</button>
       </td>
     </tr>
   `).join('');
 }
 
-async function deleteInvoice(invId) {
+async function deleteInvoice(id) {
   if (!confirm('Are you sure you want to delete this GST bill?')) return;
   try {
-    await ApiClient.deleteData(invId);
-    STATE.invoices = STATE.invoices.filter(i => i.id !== invId);
+    await ApiClient.deleteData(id);
+    STATE.invoices = STATE.invoices.filter(i => i.id !== id);
     showToast('Invoice deleted', 'info');
     renderInvoicesTable();
     updateDashboardMetrics();
@@ -1582,32 +990,28 @@ async function deleteInvoice(invId) {
   }
 }
 
-// ================= STANDALONE E-WAY BILL SYSTEM =================
+// ================= SEPARATE E-WAY BILL MODULE =================
 function calculateEwayValidity() {
-  const km = Number(document.getElementById('ewayDistance').value) || 0;
-  const days = calculateEwayValidityDays(km);
-  document.getElementById('ewayCalcValidity').value = `${days} Day(s)`;
+  const km = Number(document.getElementById('ewayDistance')?.value) || 0;
+  const days = Math.max(1, Math.ceil(km / 200));
+  const el = document.getElementById('ewayCalcValidity');
+  if (el) el.value = `${days} Day(s)`;
 }
 
-function openEwayModal() {
-  document.getElementById('ewayForm').reset();
+function openCreateEwayModal() {
+  const form = document.getElementById('ewayForm');
+  form.reset();
+
   document.getElementById('ewayDocDate').value = new Date().toISOString().split('T')[0];
   document.getElementById('ewayDistance').value = '180';
   calculateEwayValidity();
 
-  if (STATE.businessProfile) {
-    document.getElementById('ewayFromPlace').value = STATE.businessProfile.state || 'Delhi';
+  if (STATE.settings) {
+    document.getElementById('ewayFromPlace').value = STATE.settings.state || 'Delhi';
     document.getElementById('ewayFromPin').value = '110042';
   }
 
   document.getElementById('ewayModal').classList.remove('hidden');
-}
-
-function openEwayModalForInvoice(invoiceId) {
-  openEwayModal();
-  const select = document.getElementById('ewayInvoiceLink');
-  select.value = invoiceId;
-  handleEwayInvoiceSelect({ target: { value: invoiceId } });
 }
 
 function handleEwayInvoiceSelect(e) {
@@ -1620,6 +1024,7 @@ function handleEwayInvoiceSelect(e) {
   document.getElementById('ewayDocDate').value = inv.date;
   document.getElementById('ewayTotalValue').value = inv.grand_total;
   document.getElementById('ewayToPlace').value = inv.party_state || inv.party_name;
+  if (inv.vehicle_no) document.getElementById('ewayVehicleNo').value = inv.vehicle_no;
 }
 
 async function handleSaveEway(e) {
@@ -1627,12 +1032,13 @@ async function handleSaveEway(e) {
   const btn = document.getElementById('saveEwayBtn');
   btn.disabled = true;
 
-  const distanceKm = Number(document.getElementById('ewayDistance').value) || 0;
-  const validityDays = calculateEwayValidityDays(distanceKm);
+  const distanceKm = Number(document.getElementById('ewayDistance').value) || 180;
+  const validityDays = Math.max(1, Math.ceil(distanceKm / 200));
 
   const expDate = new Date();
   expDate.setDate(expDate.getDate() + validityDays);
 
+  // Official formatted E-Way Bill Number (12 Digits)
   const ewayNo = `${Math.floor(1000 + Math.random() * 9000)}${Math.floor(1000 + Math.random() * 9000)}${Math.floor(1000 + Math.random() * 9000)}`;
 
   const ewayData = {
@@ -1652,7 +1058,8 @@ async function handleSaveEway(e) {
     transport_mode: document.getElementById('ewayTransportMode').value,
     vehicle_no: document.getElementById('ewayVehicleNo').value.trim().toUpperCase(),
     valid_until: expDate.toISOString().split('T')[0],
-    total_value: Number(document.getElementById('ewayTotalValue').value) || 0
+    total_value: Number(document.getElementById('ewayTotalValue').value) || 0,
+    notes: 'Transport under Rule 138 CGST Rules'
   };
 
   try {
@@ -1682,9 +1089,9 @@ function renderEwayTable() {
 
   empty.classList.add('hidden');
   tbody.innerHTML = STATE.ewayBills.map(b => `
-    <tr class="hover:bg-stone-900/60 transition-colors">
+    <tr class="hover:bg-stone-900/40 transition-colors">
       <td class="p-3.5">
-        <div class="font-mono font-bold text-[#e28b49]">${escapeHtml(b.eway_no)}</div>
+        <div class="font-mono font-bold text-[#D69A63]">${escapeHtml(b.eway_no)}</div>
         <div class="text-[10px] text-stone-500 font-sans">Date: ${escapeHtml(b.gen_date)}</div>
       </td>
       <td class="p-3.5 font-mono text-stone-300 font-semibold">${escapeHtml(b.invoice_no)}</td>
@@ -1693,34 +1100,25 @@ function renderEwayTable() {
         <div class="text-[10px] text-stone-500 font-mono">PIN: ${escapeHtml(b.from_pincode)} to ${escapeHtml(b.to_pincode)}</div>
       </td>
       <td class="p-3.5">
-        <div class="font-mono font-bold text-[#e28b49]">${escapeHtml(b.vehicle_no)}</div>
+        <div class="font-mono font-bold text-[#D69A63]">${escapeHtml(b.vehicle_no)}</div>
         <div class="text-[10px] text-stone-500 font-sans">${escapeHtml(b.transporter_name)}</div>
       </td>
       <td class="p-3.5 text-right font-mono">${b.distance_km} KM</td>
       <td class="p-3.5 font-semibold text-emerald-400">${escapeHtml(b.valid_until)}</td>
       <td class="p-3.5 text-right font-mono font-bold text-white">₹ ${Number(b.total_value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
       
-      <!-- Print & Download -->
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="previewEway('${b.id}')" class="px-2.5 py-1 bg-[#b87333]/15 text-[#e28b49] hover:bg-[#b87333]/30 border border-[#b87333]/40 rounded text-xs font-bold mr-1" title="Print E-Way Slip">
+        <button onclick="previewEway('${b.id}')" class="px-2.5 py-1 bg-[#B87333]/20 text-[#D69A63] hover:bg-[#B87333]/40 border border-[#B87333]/40 rounded text-xs font-bold mr-1">
           🖨️ Slip
         </button>
-        <button onclick="downloadEwaySlipDirect('${b.id}')" class="px-2 py-1 bg-stone-800 text-stone-200 hover:bg-stone-700 rounded text-xs font-bold" title="Download Text Pass">
-          ⬇️
-        </button>
       </td>
-
-      <!-- Share -->
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="shareEway('${b.id}')" class="px-2.5 py-1 bg-emerald-950/60 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/60 rounded text-xs font-bold flex items-center gap-1 mx-auto" title="Share with Lorry Driver / Transporter">
-          <span>💬 Share</span>
+        <button onclick="shareEwayWhatsApp('${b.id}')" class="px-2.5 py-1 bg-emerald-950/50 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/50 rounded text-xs font-bold">
+          💬 Share
         </button>
       </td>
-
       <td class="p-3.5 text-center font-sans">
-        <button onclick="deleteEway('${b.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold" title="Delete E-Way">
-          🗑️
-        </button>
+        <button onclick="deleteEway('${b.id}')" class="text-rose-400 hover:text-rose-300 font-bold text-xs" title="Delete E-Way">🗑️</button>
       </td>
     </tr>
   `).join('');
@@ -1739,151 +1137,411 @@ async function deleteEway(id) {
   }
 }
 
-function previewEwayByNumber(ewayNo) {
-  const eway = STATE.ewayBills.find(b => b.eway_no === ewayNo);
-  if (eway) {
-    previewEway(eway.id);
-  } else {
-    showToast(`E-Way details for ${ewayNo} not found`, 'info');
-  }
-}
-
-// ================= DOWNLOAD & SHARE FEATURES =================
-
-// 1. Share Invoice via WhatsApp or Web Share
-function shareInvoice(invoiceId) {
-  const inv = STATE.invoices.find(i => i.id === invoiceId);
+// ================= PRINT & PREVIEW: COPPER & BLACK INVOICE =================
+function previewInvoice(id) {
+  const inv = STATE.invoices.find(i => i.id === id);
   if (!inv) return;
 
-  const bizName = STATE.businessProfile?.business_name || 'A.K. METAL INDUSTRIES';
-  const phone = inv.party_phone ? inv.party_phone.replace(/[^0-9]/g, '') : '';
-  const ewayText = inv.eway_no ? `\n*E-Way Bill No:* ${inv.eway_no}` : '';
+  STATE.activeInvoice = inv;
+  const s = STATE.settings || {};
+  const logoUrl = s.logo_url || CONFIG.clientLogoUrl;
 
-  const msg = `*TAX INVOICE - ${bizName}*\n` +
-    `*Invoice No:* ${inv.invoice_no}\n` +
-    `*Date:* ${inv.date}\n` +
-    `*Billed To:* ${inv.party_name}\n` +
-    `*GSTIN:* ${inv.party_gstin || 'URP'}\n` +
-    ewayText + '\n' +
-    `*Taxable Amount:* Rs. ${Number(inv.subtotal).toFixed(2)}\n` +
-    `*GST Amount:* Rs. ${Number(inv.total_tax).toFixed(2)}\n` +
-    `*Grand Total:* Rs. ${Number(inv.grand_total).toFixed(2)}\n\n` +
-    `Verified at Weighbridge Scale Yard. Thank you for doing business with ${bizName}!`;
+  let items = [];
+  try { items = JSON.parse(inv.items_json); } catch (e) { items = []; }
 
-  if (navigator.share && (!phone || window.innerWidth < 640)) {
-    navigator.share({
-      title: `${bizName} - Invoice ${inv.invoice_no}`,
-      text: msg
-    }).catch(() => {
-      openWhatsAppUrl(phone, msg);
-    });
-  } else {
-    openWhatsAppUrl(phone, msg);
-  }
+  const isIntra = inv.tax_type === 'intra';
+  const paper = document.getElementById('printInvoicePaper');
+
+  paper.innerHTML = `
+    <div class="border-2 border-[#171717] p-6 max-w-3xl mx-auto font-sans text-[#171717] bg-white">
+      
+      <!-- Copper & Black Invoice Header with Client's Exact Logo -->
+      <div class="flex items-center justify-between pb-4 border-b-2 border-[#B87333]">
+        <div class="flex items-center gap-4">
+          <img src="${logoUrl}" alt="A.K. Metal Industries" class="h-16 max-w-[220px] object-contain">
+          <div>
+            <h2 class="text-xl font-black uppercase tracking-wide text-[#171717]">${escapeHtml(s.business_name || 'A.K. METAL INDUSTRIES')}</h2>
+            <p class="text-[11px] font-bold text-[#B87333] tracking-widest uppercase">COPPER SCRAP • PVC WIRE RECYCLING PLANT</p>
+            <p class="text-[11px] text-stone-600">${escapeHtml(s.address || '')}</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="inline-block bg-[#171717] text-[#D69A63] border border-[#B87333] px-3 py-1 text-xs font-black uppercase tracking-wider rounded">
+            TAX INVOICE
+          </div>
+          <p class="text-[11px] font-bold mt-1 text-stone-700">Original for Recipient</p>
+        </div>
+      </div>
+
+      <!-- Seller & Buyer Meta Grid -->
+      <div class="grid grid-cols-2 gap-4 py-3 border-b border-[#171717] text-xs">
+        <div class="space-y-1">
+          <p class="font-bold text-[#B87333] uppercase text-[10px]">Consignor / Seller:</p>
+          <p class="font-black text-sm">${escapeHtml(s.business_name || 'A.K. METAL INDUSTRIES')}</p>
+          <p>GSTIN: <span class="font-mono font-bold">${escapeHtml(s.gstin || '07AAAAA0000A1Z5')}</span></p>
+          <p>State: ${escapeHtml(s.state || 'Delhi')} (Code: ${escapeHtml(s.state_code || '07')})</p>
+          <p>Phone: ${escapeHtml(s.phone || '')}</p>
+        </div>
+        <div class="text-right space-y-1">
+          <div><span class="font-bold text-stone-600">Invoice No:</span> <span class="font-mono font-black text-sm text-[#171717]">${escapeHtml(inv.invoice_no)}</span></div>
+          <div><span class="font-bold text-stone-600">Invoice Date:</span> <span class="font-mono font-bold">${escapeHtml(inv.date)}</span></div>
+          <div><span class="font-bold text-stone-600">Vehicle No:</span> <span class="font-mono font-bold">${escapeHtml(inv.vehicle_no || '-')}</span></div>
+          <div><span class="font-bold text-stone-600">Tax Type:</span> <span class="font-bold uppercase text-[#B87333]">${isIntra ? 'Intra-State (CGST + SGST)' : 'Inter-State (IGST)'}</span></div>
+        </div>
+      </div>
+
+      <!-- Buyer Details -->
+      <div class="py-2.5 border-b border-[#171717] text-xs">
+        <p class="font-bold text-[#B87333] uppercase text-[10px]">Billed To (Customer / Buyer):</p>
+        <div class="flex justify-between items-start mt-0.5">
+          <div>
+            <p class="font-black text-sm uppercase">${escapeHtml(inv.party_name)}</p>
+            <p class="text-stone-700">${escapeHtml(inv.party_address || '-')}</p>
+            <p>State: ${escapeHtml(inv.party_state || '')}</p>
+          </div>
+          <div class="text-right">
+            <p>Buyer GSTIN: <span class="font-mono font-bold">${escapeHtml(inv.party_gstin || 'Unregistered')}</span></p>
+            <p>Phone: ${escapeHtml(inv.party_phone || '-')}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Items Grid with Copper Headers -->
+      <table class="w-full text-left text-xs border-collapse my-3">
+        <thead>
+          <tr class="bg-[#171717] text-white border-b-2 border-[#B87333] font-bold uppercase text-[10px]">
+            <th class="p-2 w-8 text-center border-r border-stone-800">#</th>
+            <th class="p-2 border-r border-stone-800">Product / Scrap Description</th>
+            <th class="p-2 text-center w-20 border-r border-stone-800">HSN</th>
+            <th class="p-2 text-right w-20 border-r border-stone-800">Qty (KG)</th>
+            <th class="p-2 text-right w-24 border-r border-stone-800">Rate (₹)</th>
+            <th class="p-2 text-right w-14 border-r border-stone-800">Disc %</th>
+            <th class="p-2 text-center w-14 border-r border-stone-800">GST %</th>
+            <th class="p-2 text-right w-28 text-[#D69A63]">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200">
+          ${items.map((it, idx) => {
+            const raw = (it.qty || 1) * (it.rate || 0);
+            const discAmt = (raw * (it.discount || 0)) / 100;
+            const lineAmt = raw - discAmt;
+            return `
+              <tr>
+                <td class="p-2 border-r border-stone-200 text-center font-mono">${idx + 1}</td>
+                <td class="p-2 border-r border-stone-200 font-bold">${escapeHtml(it.description)}</td>
+                <td class="p-2 border-r border-stone-200 text-center font-mono text-[#B87333] font-bold">${escapeHtml(it.hsn || '7404')}</td>
+                <td class="p-2 border-r border-stone-200 text-right font-mono">${it.qty}</td>
+                <td class="p-2 border-r border-stone-200 text-right font-mono">${Number(it.rate).toFixed(2)}</td>
+                <td class="p-2 border-r border-stone-200 text-right font-mono">${it.discount || 0}%</td>
+                <td class="p-2 border-r border-stone-200 text-center font-mono font-bold">${it.gst_rate}%</td>
+                <td class="p-2 text-right font-mono font-bold text-[#171717]">${lineAmt.toFixed(2)}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+
+      <!-- Calculations and Payment Breakdown -->
+      <div class="grid grid-cols-2 gap-4 border-t-2 border-[#B87333] pt-3 text-xs">
+        <div class="space-y-2">
+          <!-- Bank & UPI Details -->
+          <div class="p-2.5 bg-stone-50 border border-stone-300 rounded text-[11px]">
+            <span class="font-bold block uppercase text-[#B87333]">Bank Details:</span>
+            <span>Bank: ${escapeHtml(s.bank_name || 'State Bank of India')}</span><br>
+            <span>A/c: ${escapeHtml(s.account_no || '38900000000')}</span><br>
+            <span>IFSC: ${escapeHtml(s.ifsc || 'SBIN0001234')}</span><br>
+            <span>UPI ID: ${escapeHtml(s.upi_id || 'akmetals@sbi')}</span>
+          </div>
+
+          ${s.show_qr_invoice && s.upi_qr_url ? `
+            <div class="flex items-center gap-2 pt-1">
+              <img src="${escapeHtml(s.upi_qr_url)}" alt="UPI QR" class="w-16 h-16 object-contain border border-stone-300 rounded p-1">
+              <div class="text-[10px] text-stone-600">
+                <span class="font-bold text-black uppercase">Scan to Pay via UPI</span><br>
+                <span>Instant settlement for copper scrap</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="text-[10px] text-stone-600 italic">
+            Terms: ${escapeHtml(inv.notes || s.terms_conditions || 'Weight final at scale yard.')}
+          </div>
+        </div>
+
+        <div class="space-y-1 text-right">
+          <div class="flex justify-between py-1 border-b border-stone-200">
+            <span class="font-semibold text-stone-600">Taxable Amount:</span>
+            <span class="font-mono font-bold">₹ ${Number(inv.subtotal || 0).toFixed(2)}</span>
+          </div>
+          ${isIntra ? `
+            <div class="flex justify-between py-1 border-b border-stone-200">
+              <span class="text-stone-600">CGST (9%):</span>
+              <span class="font-mono font-bold text-[#B87333]">₹ ${Number(inv.cgst || 0).toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-stone-200">
+              <span class="text-stone-600">SGST (9%):</span>
+              <span class="font-mono font-bold text-[#B87333]">₹ ${Number(inv.sgst || 0).toFixed(2)}</span>
+            </div>
+          ` : `
+            <div class="flex justify-between py-1 border-b border-stone-200">
+              <span class="text-stone-600">IGST (18%):</span>
+              <span class="font-mono font-bold text-[#B87333]">₹ ${Number(inv.igst || 0).toFixed(2)}</span>
+            </div>
+          `}
+          <div class="flex justify-between py-1.5 border-b-2 border-[#171717] font-black text-sm">
+            <span>Invoice Total (INR):</span>
+            <span class="font-mono text-base text-[#171717]">₹ ${Number(inv.grand_total || 0).toFixed(2)}</span>
+          </div>
+          <p class="text-[10px] text-stone-600 pt-1">
+            Amount in Words: <b class="text-[#171717]">${escapeHtml(inv.amount_in_words || '')}</b>
+          </p>
+        </div>
+      </div>
+
+      <!-- Signature Footer -->
+      <div class="mt-8 pt-4 border-t border-stone-300 flex justify-between items-end text-xs">
+        <div class="text-[10px] text-stone-500">
+          <p>Official Computer Generated Invoice</p>
+          <p>A.K. Metal Industries - Scaling & Recycling System</p>
+        </div>
+        <div class="text-right">
+          <p class="font-bold uppercase text-stone-800">For ${escapeHtml(s.business_name || 'A.K. METAL INDUSTRIES')}</p>
+          <div class="h-10"></div>
+          <p class="font-bold border-t border-stone-400 pt-1 text-stone-700">${escapeHtml(s.authorized_signatory || 'Authorized Partner / Manager')}</p>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  document.getElementById('printInvoiceModal').classList.remove('hidden');
 }
 
-// 2. Share E-Way Bill via WhatsApp or Web Share
-function shareEway(ewayId) {
-  const b = STATE.ewayBills.find(x => x.id === ewayId);
+// ================= PRINT & PREVIEW: OFFICIAL E-WAY BILL =================
+function previewEway(id) {
+  const b = STATE.ewayBills.find(x => x.id === id);
   if (!b) return;
 
-  const bizName = STATE.businessProfile?.business_name || 'A.K. METAL INDUSTRIES';
+  STATE.activeEway = b;
+  const s = STATE.settings || {};
+  const logoUrl = s.logo_url || CONFIG.clientLogoUrl;
+  const paper = document.getElementById('printEwayPaper');
 
-  const msg = `*OFFICIAL E-WAY BILL (FORM GST EWB-01)*\n` +
-    `*E-Way No:* ${b.eway_no}\n` +
-    `*Issued By:* ${bizName}\n` +
-    `*Invoice Ref:* ${b.invoice_no}\n` +
-    `*Lorry / Vehicle No:* ${b.vehicle_no}\n` +
-    `*Route:* ${b.from_place} (PIN ${b.from_pincode}) -> ${b.to_place} (PIN ${b.to_pincode})\n` +
-    `*Distance:* ${b.distance_km} KM\n` +
-    `*Valid Until:* ${b.valid_until}\n` +
-    `*Cargo:* ${b.item_commodity}\n` +
-    `*Consignment Value:* Rs. ${Number(b.total_value).toFixed(2)}\n\n` +
-    `Please present this official slip at interstate / intra-state commercial tax checkposts.`;
+  paper.innerHTML = `
+    <div class="border-2 border-[#171717] p-6 max-w-3xl mx-auto font-sans text-[#171717] bg-white">
+      
+      <!-- E-Way Header with Logo -->
+      <div class="border-b-2 border-[#B87333] pb-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img src="${logoUrl}" alt="Logo" class="h-12 max-w-[180px] object-contain">
+          <div>
+            <h2 class="text-xl font-black uppercase tracking-wider text-[#171717]">E-WAY BILL PASS</h2>
+            <p class="text-xs font-bold text-stone-700">Form GST EWB-01 (Rule 138 of the CGST Rules, 2017)</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="bg-[#171717] text-[#D69A63] border border-[#B87333] px-3 py-1 font-mono text-sm font-black rounded">
+            ${b.eway_no}
+          </div>
+          <p class="text-[10px] text-stone-500 mt-1">Official Electronic Transit Pass</p>
+        </div>
+      </div>
 
-  if (navigator.share && window.innerWidth < 640) {
-    navigator.share({
-      title: `E-Way Bill ${b.eway_no}`,
-      text: msg
-    }).catch(() => {
-      openWhatsAppUrl('', msg);
-    });
-  } else {
-    openWhatsAppUrl('', msg);
-  }
+      <!-- Core Validity & Route Grid -->
+      <div class="grid grid-cols-2 gap-4 py-3 border-b border-[#171717] text-xs bg-stone-50 p-3 rounded mt-3">
+        <div>
+          <p><span class="font-bold text-stone-600">E-Way Bill No:</span> <span class="font-mono font-black text-sm text-[#171717]">${b.eway_no}</span></p>
+          <p><span class="font-bold text-stone-600">Generated Date:</span> <span class="font-bold">${b.gen_date}</span></p>
+          <p><span class="font-bold text-stone-600">Generated By:</span> <span class="font-mono font-bold">${escapeHtml(s.gstin || '07AAAAA0000A1Z5')} (${escapeHtml(s.business_name || 'A.K. METAL INDUSTRIES')})</span></p>
+        </div>
+        <div class="text-right">
+          <p><span class="font-bold text-stone-600">Valid From:</span> <span class="font-mono">${b.gen_date}</span></p>
+          <p><span class="font-bold text-rose-700">Valid Until:</span> <span class="font-mono font-bold">${b.valid_until} (11:59 PM)</span></p>
+          <p><span class="font-bold text-stone-600">Transit Distance:</span> <span class="font-bold text-[#B87333]">${b.distance_km} KM</span></p>
+        </div>
+      </div>
+
+      <!-- PART A: Consignment Details -->
+      <div class="mt-4">
+        <div class="bg-[#171717] text-[#D69A63] font-black text-xs px-3 py-1.5 uppercase flex justify-between border-b border-[#B87333]">
+          <span>PART - A (Consignment Details)</span>
+          <span>Doc Ref: ${escapeHtml(b.invoice_no)}</span>
+        </div>
+        <table class="w-full text-left text-xs border border-[#171717] border-t-0">
+          <tbody class="divide-y divide-stone-200">
+            <tr>
+              <td class="p-2 font-bold w-1/3 bg-stone-50">1. GSTIN of Supplier:</td>
+              <td class="p-2 font-mono font-bold">${escapeHtml(s.gstin || '07AAAAA0000A1Z5')}</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-stone-50">2. Place of Dispatch:</td>
+              <td class="p-2">${escapeHtml(b.from_place)} (PIN: ${escapeHtml(b.from_pincode)})</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-stone-50">3. Place of Delivery:</td>
+              <td class="p-2">${escapeHtml(b.to_place)} (PIN: ${escapeHtml(b.to_pincode)})</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-stone-50">4. Document No. & Date:</td>
+              <td class="p-2 font-mono font-bold">${escapeHtml(b.invoice_no)} Dt. ${escapeHtml(b.gen_date)}</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-stone-50">5. Consignment Value:</td>
+              <td class="p-2 font-mono font-black text-sm text-[#171717]">₹ ${Number(b.total_value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-stone-50">6. Goods / Scrap:</td>
+              <td class="p-2 font-bold">${escapeHtml(b.item_commodity)}</td>
+            </tr>
+            <tr>
+              <td class="p-2 font-bold bg-stone-50">7. Supply Reason:</td>
+              <td class="p-2 font-bold">${escapeHtml(b.supply_type || 'Outward - Supply')}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PART B: Vehicle & Transport -->
+      <div class="mt-4">
+        <div class="bg-[#242424] text-white font-black text-xs px-3 py-1.5 uppercase flex justify-between border-b border-[#B87333]">
+          <span>PART - B (Vehicle & Transporter Details)</span>
+          <span>Mode: ${escapeHtml(b.transport_mode)}</span>
+        </div>
+        <table class="w-full text-left text-xs border border-[#171717] border-t-0">
+          <thead class="bg-stone-100 font-bold border-b border-stone-300">
+            <tr>
+              <th class="p-2">Mode</th>
+              <th class="p-2">Vehicle / Lorry No</th>
+              <th class="p-2">From Location</th>
+              <th class="p-2">Transporter Name</th>
+              <th class="p-2">Transporter ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="p-2 font-semibold">${escapeHtml(b.transport_mode)}</td>
+              <td class="p-2 font-mono font-black text-sm text-[#B87333]">${escapeHtml(b.vehicle_no)}</td>
+              <td class="p-2">${escapeHtml(b.from_place)}</td>
+              <td class="p-2 font-bold">${escapeHtml(b.transporter_name)}</td>
+              <td class="p-2 font-mono">${escapeHtml(b.transporter_id || 'Self')}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer -->
+      <div class="mt-6 pt-4 border-t-2 border-[#171717] flex items-center justify-between text-[11px] text-stone-600">
+        <div>
+          <p class="font-bold text-[#171717]">Checkpost Verification Slip</p>
+          <p>Scan or verify at interstate / intra-state commercial tax barriers</p>
+        </div>
+        <div class="text-right font-mono">
+          <p>E-Way Bill: ${b.eway_no}</p>
+          <p>Valid Transit Authorization</p>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  document.getElementById('printEwayModal').classList.remove('hidden');
 }
 
-function openWhatsAppUrl(phone, msg) {
-  const cleanPhone = phone ? (phone.length === 10 ? '91' + phone : phone) : '';
+// ================= DOWNLOAD & SHARE UTILITIES =================
+function downloadCurrentInvoiceTxt() {
+  if (!STATE.activeInvoice) return;
+  const inv = STATE.activeInvoice;
+  const s = STATE.settings || {};
+
+  let text = `========================================================\n`;
+  text += `                ${s.business_name || 'A.K. METAL INDUSTRIES'}           \n`;
+  text += `         COPPER SCRAP • PVC WIRE RECYCLING PLANT        \n`;
+  text += `========================================================\n`;
+  text += `TAX INVOICE: ${inv.invoice_no}       Date: ${inv.date}\n`;
+  text += `GSTIN: ${s.gstin || '07AAAAA0000A1Z5'}     State: ${s.state || 'Delhi'}\n`;
+  text += `--------------------------------------------------------\n`;
+  text += `CUSTOMER: ${inv.party_name}\n`;
+  text += `GSTIN: ${inv.party_gstin || 'Unregistered'}\n`;
+  text += `--------------------------------------------------------\n`;
+  text += `Taxable Value : Rs. ${Number(inv.subtotal).toFixed(2)}\n`;
+  text += `Total GST Tax : Rs. ${Number(inv.total_tax).toFixed(2)}\n`;
+  text += `GRAND TOTAL   : Rs. ${Number(inv.grand_total).toFixed(2)}\n`;
+  text += `Amount in Words: ${inv.amount_in_words || ''}\n`;
+  text += `========================================================\n`;
+
+  downloadBlob(text, `Invoice-${inv.invoice_no}.txt`, 'text/plain');
+}
+
+function shareCurrentInvoiceWhatsApp() {
+  if (!STATE.activeInvoice) return;
+  shareInvoiceWhatsApp(STATE.activeInvoice.id);
+}
+
+function shareInvoiceWhatsApp(id) {
+  const inv = STATE.invoices.find(i => i.id === id);
+  if (!inv) return;
+
+  const s = STATE.settings || {};
+  const msg = `*TAX INVOICE - ${s.business_name || 'A.K. METAL INDUSTRIES'}*\n` +
+    `*Invoice No:* ${inv.invoice_no}\n` +
+    `*Date:* ${inv.date}\n` +
+    `*Customer:* ${inv.party_name}\n` +
+    `*Taxable:* Rs. ${Number(inv.subtotal).toFixed(2)}\n` +
+    `*GST Tax:* Rs. ${Number(inv.total_tax).toFixed(2)}\n` +
+    `*Grand Total:* Rs. ${Number(inv.grand_total).toFixed(2)}\n\n` +
+    `Thank you for doing business with ${s.business_name || 'A.K. Metal Industries'}!`;
+
+  const phone = inv.party_phone ? inv.party_phone.replace(/[^0-9]/g, '') : '';
+  const cleanPhone = phone.length === 10 ? '91' + phone : phone;
   const url = cleanPhone 
     ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`
     : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
   window.open(url, '_blank');
 }
 
-// 3. Download Formatted Text Slip / Receipt
-function downloadInvoiceReceiptDirect(invId) {
-  const inv = STATE.invoices.find(i => i.id === invId);
-  if (inv) downloadInvoiceTextReceipt(inv);
+function downloadCurrentEwayTxt() {
+  if (!STATE.activeEway) return;
+  const b = STATE.activeEway;
+  const s = STATE.settings || {};
+
+  let text = `========================================================\n`;
+  text += `           FORM GST EWB-01 (E-WAY BILL PASS)            \n`;
+  text += `========================================================\n`;
+  text += `E-WAY BILL NO : ${b.eway_no}\n`;
+  text += `DOC REFERENCE : ${b.invoice_no}       Date: ${b.gen_date}\n`;
+  text += `SUPPLIER GSTIN: ${s.gstin || '07AAAAA0000A1Z5'} (${s.business_name || 'A.K. METAL INDUSTRIES'})\n`;
+  text += `ROUTE         : ${b.from_place} (PIN ${b.from_pincode}) -> ${b.to_place} (PIN ${b.to_pincode})\n`;
+  text += `DISTANCE      : ${b.distance_km} KM (Valid Until: ${b.valid_until})\n`;
+  text += `VEHICLE NO    : ${b.vehicle_no}\n`;
+  text += `COMMODITY     : ${b.item_commodity}\n`;
+  text += `VALUE         : Rs. ${Number(b.total_value).toFixed(2)}\n`;
+  text += `========================================================\n`;
+
+  downloadBlob(text, `EWayBill-${b.eway_no}.txt`, 'text/plain');
 }
 
-function downloadInvoiceTextReceipt(inv) {
-  const biz = STATE.businessProfile || { business_name: 'A.K. METAL INDUSTRIES', gstin: '07AAAAA0000A1Z5' };
-  
-  let content = `========================================================\n`;
-  content += `               ${biz.business_name}                    \n`;
-  content += `       METAL TRADING • COPPER SCRAP • RECYCLING         \n`;
-  content += `========================================================\n`;
-  content += `TAX INVOICE: ${inv.invoice_no}       Date: ${inv.date}\n`;
-  content += `GSTIN: ${biz.gstin}                  State: ${biz.state || 'Delhi'}\n`;
-  if (inv.eway_no) content += `E-WAY BILL NO: ${inv.eway_no}\n`;
-  content += `--------------------------------------------------------\n`;
-  content += `BILLED TO: ${inv.party_name}\n`;
-  content += `BUYER GSTIN: ${inv.party_gstin || 'Unregistered'}\n`;
-  content += `PHONE: ${inv.party_phone || '-'}\n`;
-  content += `DESTINATION: ${inv.party_state || '-'}\n`;
-  content += `--------------------------------------------------------\n`;
-  content += `Taxable Metal Value : Rs. ${Number(inv.subtotal).toFixed(2)}\n`;
-  content += `Total GST (18%)     : Rs. ${Number(inv.total_tax).toFixed(2)}\n`;
-  content += `GRAND TOTAL         : Rs. ${Number(inv.grand_total).toFixed(2)}\n`;
-  content += `========================================================\n`;
-  content += `Terms: Weighbridge weight final at scale yard.\n`;
-  content += `Generated via A.K. Metal Industries Portal.\n`;
-
-  downloadBlob(content, `Invoice-${inv.invoice_no}.txt`, 'text/plain');
+function shareCurrentEwayWhatsApp() {
+  if (!STATE.activeEway) return;
+  shareEwayWhatsApp(STATE.activeEway.id);
 }
 
-function downloadEwaySlipDirect(ewayId) {
-  const b = STATE.ewayBills.find(x => x.id === ewayId);
-  if (b) downloadEwaySlipFile(b);
-}
+function shareEwayWhatsApp(id) {
+  const b = STATE.ewayBills.find(x => x.id === id);
+  if (!b) return;
 
-function downloadEwaySlipFile(b) {
-  const biz = STATE.businessProfile || { business_name: 'A.K. METAL INDUSTRIES', gstin: '07AAAAA0000A1Z5' };
-  
-  let content = `========================================================\n`;
-  content += `            FORM GST EWB-01 (E-WAY BILL PASS)           \n`;
-  content += `========================================================\n`;
-  content += `E-WAY BILL NO : ${b.eway_no}\n`;
-  content += `GENERATED DATE: ${b.gen_date}        VALID UNTIL: ${b.valid_until}\n`;
-  content += `SUPPLIER GSTIN: ${biz.gstin} (${biz.business_name})\n`;
-  content += `--------------------------------------------------------\n`;
-  content += `PART A (CONSIGNMENT DETAILS):\n`;
-  content += `Invoice Ref    : ${b.invoice_no}\n`;
-  content += `Commodity      : ${b.item_commodity}\n`;
-  content += `From Place     : ${b.from_place} (PIN: ${b.from_pincode})\n`;
-  content += `To Place       : ${b.to_place} (PIN: ${b.to_pincode})\n`;
-  content += `Consignment Val: Rs. ${Number(b.total_value).toFixed(2)}\n`;
-  content += `--------------------------------------------------------\n`;
-  content += `PART B (TRANSPORT VEHICLE DETAILS):\n`;
-  content += `Transport Mode : ${b.transport_mode}\n`;
-  content += `Vehicle Lorry  : ${b.vehicle_no}\n`;
-  content += `Distance       : ${b.distance_km} KM\n`;
-  content += `Transporter    : ${b.transporter_name}\n`;
-  content += `========================================================\n`;
-  content += `Electronic Transit Document. Valid at all checkposts.\n`;
+  const s = STATE.settings || {};
+  const msg = `*OFFICIAL E-WAY BILL (FORM GST EWB-01)*\n` +
+    `*E-Way No:* ${b.eway_no}\n` +
+    `*Issued By:* ${s.business_name || 'A.K. METAL INDUSTRIES'}\n` +
+    `*Invoice Ref:* ${b.invoice_no}\n` +
+    `*Vehicle / Lorry:* ${b.vehicle_no}\n` +
+    `*Route:* ${b.from_place} -> ${b.to_place}\n` +
+    `*Valid Until:* ${b.valid_until}\n` +
+    `*Consignment Value:* Rs. ${Number(b.total_value).toFixed(2)}\n\n` +
+    `Please present at commercial tax checkposts.`;
 
-  downloadBlob(content, `EWayBill-${b.eway_no}.txt`, 'text/plain');
+  const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
 }
 
 function downloadBlob(content, fileName, mimeType) {
@@ -1899,359 +1557,466 @@ function downloadBlob(content, fileName, mimeType) {
   showToast(`Downloaded: ${fileName}`, 'success');
 }
 
-// ================= PRINTABLE OFFICIAL TAX INVOICE & E-WAY BILL =================
-function previewInvoice(invoiceId) {
-  const inv = STATE.invoices.find(i => i.id === invoiceId);
-  if (!inv) return;
+// ================= DETERMINISTIC RECYCLING BATCH LOGIC =================
+function calculateBatchYield() {
+  const gross = Number(document.getElementById('batchGrossWeight')?.value) || 0;
+  const cuPct = Number(document.getElementById('batchCopperYieldPct')?.value) || 0;
+  const pvcPct = Number(document.getElementById('batchPvcYieldPct')?.value) || 0;
+  const cuRate = Number(document.getElementById('batchCopperRate')?.value) || 0;
+  const pvcRate = Number(document.getElementById('batchPvcRate')?.value) || 0;
 
-  STATE.activeViewingInvoice = inv;
+  const recoveredCuKg = (gross * cuPct) / 100;
+  const recoveredPvcKg = (gross * pvcPct) / 100;
+  const totalValuation = (recoveredCuKg * cuRate) + (recoveredPvcKg * pvcRate);
 
-  const biz = STATE.businessProfile || {
-    business_name: 'A.K. METAL INDUSTRIES',
-    gstin: '07AAAAA0000A1Z5',
-    phone: '9812345678',
-    address: 'Plot 42, Industrial Area, Metal Recycling Complex',
-    state: 'Delhi',
-    state_code: '07'
+  const cuEl = document.getElementById('batchCalcCopperKg');
+  const pvcEl = document.getElementById('batchCalcPvcKg');
+  const valEl = document.getElementById('batchCalcTotalVal');
+
+  if (cuEl) cuEl.innerText = `${recoveredCuKg.toFixed(2)} KG`;
+  if (pvcEl) pvcEl.innerText = `${recoveredPvcKg.toFixed(2)} KG`;
+  if (valEl) valEl.innerText = `₹ ${totalValuation.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+
+  return { gross, cuPct, pvcPct, recoveredCuKg, recoveredPvcKg, totalValuation };
+}
+
+function openBatchModal() {
+  document.getElementById('batchForm').reset();
+  document.getElementById('batchDateInput').value = new Date().toISOString().split('T')[0];
+  document.getElementById('batchCodeInput').value = `AKM-REC-${new Date().getFullYear()}-${String(STATE.batches.length + 1).padStart(3, '0')}`;
+  document.getElementById('batchGrossWeight').value = '1000';
+  document.getElementById('batchCopperYieldPct').value = '62';
+  document.getElementById('batchPvcYieldPct').value = '36';
+  document.getElementById('batchCopperRate').value = '785';
+  document.getElementById('batchPvcRate').value = '42';
+
+  calculateBatchYield();
+  document.getElementById('batchModal').classList.remove('hidden');
+}
+
+async function handleSaveBatch(e) {
+  e.preventDefault();
+  const btn = document.getElementById('saveBatchBtn');
+  btn.disabled = true;
+
+  const calc = calculateBatchYield();
+  const batchData = {
+    batch_code: document.getElementById('batchCodeInput').value.trim(),
+    material_name: document.getElementById('batchMaterialSelect').value,
+    gross_wire_weight: calc.gross,
+    copper_recovery_percent: calc.cuPct,
+    pvc_yield_percent: calc.pvcPct,
+    burning_loss_percent: Math.max(0, 100 - (calc.cuPct + calc.pvcPct)),
+    recovered_copper_kg: calc.recoveredCuKg,
+    recovered_pvc_kg: calc.recoveredPvcKg,
+    copper_spot_rate: Number(document.getElementById('batchCopperRate').value) || 785,
+    pvc_spot_rate: Number(document.getElementById('batchPvcRate').value) || 42,
+    total_recovery_value: calc.totalValuation,
+    status: 'Completed',
+    batch_date: document.getElementById('batchDateInput').value,
+    notes: 'PVC Wire Stripping Batch'
   };
 
-  let items = [];
   try {
-    items = JSON.parse(inv.items_json);
-  } catch (e) {
-    items = [];
+    const rec = await ApiClient.createData('recycling_batches', batchData);
+    STATE.batches.push({ id: rec.id, ...rec.data });
+    showToast(`Batch ${batchData.batch_code} saved!`, 'success');
+    closeModal('batchModal');
+    renderBatchesTable();
+    updateDashboardMetrics();
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderBatchesTable() {
+  const tbody = document.getElementById('batchesTableBody');
+  const empty = document.getElementById('batchesEmptyState');
+  const countBadge = document.getElementById('batchCountBadge');
+
+  if (countBadge) countBadge.innerText = `${STATE.batches.length} Batches`;
+
+  if (STATE.batches.length === 0) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
   }
 
-  const isIntra = inv.tax_type === 'intra';
-  const paper = document.getElementById('printInvoicePaper');
-
-  paper.innerHTML = `
-    <div class="border-2 border-slate-900 p-6 max-w-3xl mx-auto font-sans text-slate-900 bg-white">
-      
-      <!-- Top Title with Logo -->
-      <div class="flex items-center justify-between pb-3 border-b-2 border-slate-900">
-        <div class="flex items-center gap-3">
-          <img src="${CONFIG.logoUrl}" alt="A.K. Metal Industries Logo" class="w-14 h-14 object-contain">
-          <div>
-            <h2 class="text-xl font-black uppercase tracking-wider text-slate-900">${escapeHtml(biz.business_name)}</h2>
-            <p class="text-[11px] font-bold tracking-widest text-[#8c4618] uppercase">METAL TRADING • COPPER SCRAP • PVC WIRE RECYCLING</p>
-          </div>
-        </div>
-        <div class="text-right">
-          <div class="inline-block border border-slate-900 px-3 py-0.5 text-[11px] font-black uppercase bg-slate-100">TAX INVOICE (RULE 46)</div>
-          ${inv.eway_no ? `<div class="text-[11px] font-bold text-emerald-800 font-mono mt-1">E-Way: ${inv.eway_no}</div>` : ''}
-        </div>
-      </div>
-
-      <!-- Business & Invoice Meta Grid -->
-      <div class="grid grid-cols-2 gap-4 py-4 border-b-2 border-slate-900 text-xs">
-        <div>
-          <span class="text-[10px] font-bold uppercase text-slate-500">Consignor / Seller</span>
-          <h3 class="text-base font-black text-slate-900 uppercase">${escapeHtml(biz.business_name)}</h3>
-          <p class="text-slate-700">${escapeHtml(biz.address || '')}</p>
-          <p class="font-bold">GSTIN: <span class="font-mono">${escapeHtml(biz.gstin || '07AAAAA0000A1Z5')}</span></p>
-          <p>State: ${escapeHtml(biz.state || 'Delhi')} (Code: ${escapeHtml(biz.state_code || '07')})</p>
-          <p>Phone: ${escapeHtml(biz.phone || '')}</p>
-          ${inv.weighbridge_slip_no ? `<p class="font-bold text-slate-800">Weighbridge Slip: <span class="font-mono">${escapeHtml(inv.weighbridge_slip_no)}</span></p>` : ''}
-        </div>
-        <div class="text-right space-y-1">
-          <div><span class="font-bold text-slate-600">Invoice No:</span> <span class="font-mono font-black text-sm text-slate-900">${escapeHtml(inv.invoice_no)}</span></div>
-          <div><span class="font-bold text-slate-600">Invoice Date:</span> <span class="font-mono font-bold">${escapeHtml(inv.date)}</span></div>
-          <div><span class="font-bold text-slate-600">Place of Supply:</span> <span class="font-bold">${escapeHtml(inv.party_state || biz.state || '')}</span></div>
-          <div><span class="font-bold text-slate-600">Tax Type:</span> <span class="uppercase font-bold">${isIntra ? 'Intra-State (CGST + SGST)' : 'Inter-State (IGST)'}</span></div>
-          ${inv.eway_no ? `<div><span class="font-bold text-slate-600">Official E-Way Pass:</span> <span class="font-mono font-bold text-emerald-700">${escapeHtml(inv.eway_no)}</span></div>` : ''}
-        </div>
-      </div>
-
-      <!-- Buyer Details -->
-      <div class="py-3 border-b-2 border-slate-900 text-xs">
-        <span class="text-[10px] font-bold uppercase text-slate-500">Billed To (Customer / Smelter)</span>
-        <div class="flex justify-between items-start mt-1">
-          <div>
-            <h4 class="font-black text-sm text-slate-900 uppercase">${escapeHtml(inv.party_name)}</h4>
-            <p class="text-slate-700">${escapeHtml(inv.party_address || 'Plant / Foundry Destination')}</p>
-            <p>State: ${escapeHtml(inv.party_state || '')}</p>
-          </div>
-          <div class="text-right">
-            <p class="font-bold">Buyer GSTIN: <span class="font-mono">${escapeHtml(inv.party_gstin || 'URP / Consumer')}</span></p>
-            <p>Phone: ${escapeHtml(inv.party_phone || '-')}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Items Table -->
-      <table class="w-full text-left text-xs border-collapse my-3">
-        <thead>
-          <tr class="border-b-2 border-slate-900 bg-slate-100 font-bold uppercase text-[11px]">
-            <th class="p-2 border-r border-slate-300 w-8 text-center">#</th>
-            <th class="p-2 border-r border-slate-300">Scrap Description & Grade</th>
-            <th class="p-2 border-r border-slate-300 text-center w-20">HSN</th>
-            <th class="p-2 border-r border-slate-300 text-right w-20">Qty (KG)</th>
-            <th class="p-2 border-r border-slate-300 text-right w-24">Rate (₹/KG)</th>
-            <th class="p-2 border-r border-slate-300 text-right w-14">Disc %</th>
-            <th class="p-2 border-r border-slate-300 text-center w-14">GST %</th>
-            <th class="p-2 text-right w-28">Amount (₹)</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-200">
-          ${items.map((it, idx) => {
-            const raw = (it.qty || 1) * (it.rate || 0);
-            const discAmt = (raw * (it.discount || 0)) / 100;
-            const lineAmt = raw - discAmt;
-            return `
-              <tr>
-                <td class="p-2 border-r border-slate-200 text-center">${idx + 1}</td>
-                <td class="p-2 border-r border-slate-200 font-bold">${escapeHtml(it.description)}</td>
-                <td class="p-2 border-r border-slate-200 text-center font-mono font-bold">${escapeHtml(it.hsn || '7404')}</td>
-                <td class="p-2 border-r border-slate-200 text-right font-mono">${it.qty}</td>
-                <td class="p-2 border-r border-slate-200 text-right font-mono">${Number(it.rate).toFixed(2)}</td>
-                <td class="p-2 border-r border-slate-200 text-right font-mono">${it.discount || 0}%</td>
-                <td class="p-2 border-r border-slate-200 text-center font-mono font-bold">${it.gst_rate}%</td>
-                <td class="p-2 text-right font-mono font-bold">${lineAmt.toFixed(2)}</td>
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
-      </table>
-
-      <!-- Calculations Grid -->
-      <div class="grid grid-cols-2 gap-4 border-t-2 border-slate-900 pt-3 text-xs">
-        <div class="space-y-2">
-          <div class="p-2.5 bg-slate-50 border border-slate-200 rounded text-[11px]">
-            <span class="font-bold block uppercase text-slate-700">Bank Details for RTGS / NEFT:</span>
-            <span>Bank: ${escapeHtml(biz.bank_name || 'State Bank of India')}</span><br>
-            <span>A/c: ${escapeHtml(biz.account_no || '38900000000')}</span><br>
-            <span>IFSC: ${escapeHtml(biz.ifsc || 'SBIN0001234')}</span><br>
-            <span>UPI: ${escapeHtml(biz.upi_id || 'akmetals@sbi')}</span>
-          </div>
-          <div class="text-[11px] text-slate-600 italic">
-            Terms: ${escapeHtml(inv.notes || '1. Weight verified at weighbridge scale. 2. Copper Scrap sold under HSN 7404.')}
-          </div>
-        </div>
-
-        <div class="space-y-1 text-right">
-          <div class="flex justify-between py-1 border-b border-slate-200">
-            <span class="font-semibold text-slate-600">Taxable Metal Total:</span>
-            <span class="font-mono font-bold">₹ ${Number(inv.subtotal || 0).toFixed(2)}</span>
-          </div>
-          ${isIntra ? `
-            <div class="flex justify-between py-1 border-b border-slate-200">
-              <span class="text-slate-600">CGST (9%):</span>
-              <span class="font-mono font-bold">₹ ${Number(inv.cgst || 0).toFixed(2)}</span>
-            </div>
-            <div class="flex justify-between py-1 border-b border-slate-200">
-              <span class="text-slate-600">SGST (9%):</span>
-              <span class="font-mono font-bold">₹ ${Number(inv.sgst || 0).toFixed(2)}</span>
-            </div>
-          ` : `
-            <div class="flex justify-between py-1 border-b border-slate-200">
-              <span class="text-slate-600">IGST (18%):</span>
-              <span class="font-mono font-bold">₹ ${Number(inv.igst || 0).toFixed(2)}</span>
-            </div>
-          `}
-          <div class="flex justify-between py-2 border-b-2 border-slate-900 font-extrabold text-sm">
-            <span>Grand Total (INR):</span>
-            <span class="font-mono text-base">₹ ${Number(inv.grand_total || 0).toFixed(2)}</span>
-          </div>
-          <p class="text-[10px] text-slate-500 pt-1">Chargeable (in words): <b>Rupees ${numberToWordsIndian(inv.grand_total)} Only</b></p>
-        </div>
-      </div>
-
-      <!-- Signatures Footer -->
-      <div class="mt-8 pt-6 border-t border-slate-300 flex justify-between items-end text-xs">
-        <div>
-          <div class="w-16 h-16 qr-box rounded"></div>
-          <p class="text-[10px] text-slate-500 mt-1">A.K. Metal Industries Verified</p>
-        </div>
-        <div class="text-right">
-          <p class="font-bold text-slate-900 uppercase">For ${escapeHtml(biz.business_name)}</p>
-          <div class="h-12"></div>
-          <p class="text-slate-600 font-bold border-t border-slate-400 pt-1">Authorized Partner / Manager</p>
-        </div>
-      </div>
-
-    </div>
-  `;
-
-  document.getElementById('printInvoiceModal').classList.remove('hidden');
+  empty.classList.add('hidden');
+  tbody.innerHTML = STATE.batches.map(b => `
+    <tr class="hover:bg-stone-900/40 transition-colors">
+      <td class="p-3.5">
+        <div class="font-bold text-[#D69A63]">${escapeHtml(b.batch_code)}</div>
+        <div class="text-[10px] text-stone-500">${escapeHtml(b.batch_date)}</div>
+      </td>
+      <td class="p-3.5 font-sans font-medium text-stone-300">${escapeHtml(b.material_name)}</td>
+      <td class="p-3.5 text-right font-bold text-white">${Number(b.gross_wire_weight).toFixed(1)} KG</td>
+      <td class="p-3.5 text-right text-[#D69A63]">${Number(b.copper_recovery_percent).toFixed(1)}%</td>
+      <td class="p-3.5 text-right font-black text-amber-300">${Number(b.recovered_copper_kg).toFixed(1)} KG</td>
+      <td class="p-3.5 text-right text-emerald-400">${Number(b.recovered_pvc_kg).toFixed(1)} KG</td>
+      <td class="p-3.5 text-right font-bold text-white">₹ ${Number(b.total_recovery_value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
+      <td class="p-3.5 text-center font-sans">
+        <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-950 text-emerald-400 border border-emerald-800/40">
+          Completed
+        </span>
+      </td>
+      <td class="p-3.5 text-center">
+        <button onclick="deleteBatch('${b.id}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold" title="Delete Batch">🗑️</button>
+      </td>
+    </tr>
+  `).join('');
 }
 
-function previewEway(ewayId) {
-  const b = STATE.ewayBills.find(x => x.id === ewayId);
-  if (!b) return;
+async function deleteBatch(id) {
+  if (!confirm('Are you sure you want to delete this batch?')) return;
+  try {
+    await ApiClient.deleteData(id);
+    STATE.batches = STATE.batches.filter(b => b.id !== id);
+    showToast('Batch removed', 'info');
+    renderBatchesTable();
+    updateDashboardMetrics();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
 
-  STATE.activeViewingEway = b;
+// ================= KHATA & TRADING PARTNERS =================
+function calculatePartyBalance(partyId) {
+  const partyTxs = STATE.transactions.filter(t => t.party_id === partyId);
+  let totalDebit = 0;  // You Gave (Udhar)
+  let totalCredit = 0; // You Received (Jama)
 
-  const biz = STATE.businessProfile || {
-    business_name: 'A.K. METAL INDUSTRIES',
-    gstin: '07AAAAA0000A1Z5'
+  partyTxs.forEach(t => {
+    const amt = Number(t.amount) || 0;
+    if (t.type === 'gave') totalDebit += amt;
+    else if (t.type === 'got') totalCredit += amt;
+  });
+
+  return { totalDebit, totalCredit, netBalance: totalDebit - totalCredit };
+}
+
+function setKhataFilter(filter) {
+  STATE.khataFilter = filter;
+  ['all', 'supplier', 'customer'].forEach(f => {
+    const btn = document.getElementById(`khataFilter${f === 'all' ? 'All' : (f === 'supplier' ? 'Suppliers' : 'Customers')}`);
+    if (!btn) return;
+    if (f === filter) {
+      btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#B87333] text-white uppercase';
+    } else {
+      btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#171717] text-stone-300 hover:bg-stone-800 uppercase';
+    }
+  });
+  renderPartiesList();
+}
+
+function renderPartiesList() {
+  const container = document.getElementById('partiesContainer');
+  const search = (document.getElementById('partySearchInput')?.value || '').toLowerCase();
+
+  let filtered = STATE.parties;
+  if (STATE.khataFilter !== 'all') {
+    filtered = filtered.filter(p => p.type === STATE.khataFilter);
+  }
+  if (search) {
+    filtered = filtered.filter(p =>
+      (p.name && p.name.toLowerCase().includes(search)) ||
+      (p.phone && p.phone.includes(search))
+    );
+  }
+
+  const badge = document.getElementById('partyListCountBadge');
+  if (badge) badge.innerText = filtered.length;
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="p-6 text-center text-xs text-stone-500">No accounts found.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(p => {
+    const { netBalance } = calculatePartyBalance(p.id);
+    const isSelected = STATE.selectedPartyId === p.id;
+    const isDue = netBalance > 0;
+    const isAdv = netBalance < 0;
+    const colorClass = isDue ? 'text-emerald-400' : (isAdv ? 'text-rose-400' : 'text-stone-400');
+    const badgeText = isDue ? 'Receivable' : (isAdv ? 'Payable' : 'Settled');
+
+    return `
+      <div onclick="selectParty('${p.id}')" class="p-3 cursor-pointer rounded-xl transition-all ${isSelected ? 'bg-[#B87333]/20 border border-[#B87333]' : 'hover:bg-stone-900/50'}">
+        <div class="flex items-center justify-between">
+          <div class="font-bold text-xs text-stone-200 uppercase truncate">${escapeHtml(p.name)}</div>
+          <div class="font-mono text-xs font-bold ${colorClass}">
+            ₹ ${Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          </div>
+        </div>
+        <div class="flex items-center justify-between mt-1 text-[11px] text-stone-500">
+          <span>${escapeHtml(p.phone || '')}</span>
+          <span class="text-[10px] font-bold uppercase ${colorClass}">${badgeText}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectParty(partyId) {
+  STATE.selectedPartyId = partyId;
+  const party = STATE.parties.find(p => p.id === partyId);
+  if (!party) return;
+
+  renderPartiesList();
+  document.getElementById('ledgerEmptyState').classList.add('hidden');
+  document.getElementById('ledgerActiveState').classList.remove('hidden');
+
+  document.getElementById('activePartyName').innerText = party.name;
+  document.getElementById('activePartyPhone').innerText = `Phone: ${party.phone || 'N/A'}`;
+  document.getElementById('activePartyGstin').innerText = party.gstin ? `GSTIN: ${party.gstin}` : 'Scrap Dealer / Unregistered';
+
+  const typeBadge = document.getElementById('activePartyTypeBadge');
+  typeBadge.innerText = party.type === 'supplier' ? 'Scrap Vendor' : 'Foundry / Buyer';
+
+  renderPartyTransactions(partyId);
+}
+
+function renderPartyTransactions(partyId) {
+  const { netBalance } = calculatePartyBalance(partyId);
+  const balEl = document.getElementById('activePartyNetBalance');
+
+  if (netBalance > 0) {
+    balEl.innerText = `₹ ${netBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+    balEl.className = 'text-2xl font-black font-mono text-emerald-400';
+  } else if (netBalance < 0) {
+    balEl.innerText = `₹ ${Math.abs(netBalance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+    balEl.className = 'text-2xl font-black font-mono text-rose-400';
+  } else {
+    balEl.innerText = '₹ 0.00';
+    balEl.className = 'text-2xl font-black font-mono text-stone-400';
+  }
+
+  const txs = STATE.transactions.filter(t => t.party_id === partyId).sort((a,b) => new Date(b.date) - new Date(a.date));
+  const tbody = document.getElementById('partyTxTableBody');
+
+  if (txs.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs text-stone-500">No transactions recorded yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = txs.map(t => {
+    const isGave = t.type === 'gave';
+    return `
+      <tr class="hover:bg-stone-900/40">
+        <td class="p-3 text-stone-300 whitespace-nowrap">${escapeHtml(t.date || '')}</td>
+        <td class="p-3 text-stone-300">${t.weight_kg ? `<b>${t.weight_kg} KG</b> @ ₹${t.rate_per_kg || 0}` : '-'}</td>
+        <td class="p-3 text-stone-300 font-sans font-medium">${escapeHtml(t.note || '-')}</td>
+        <td class="p-3 text-right font-mono font-bold text-rose-400">${isGave ? `₹ ${Number(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}</td>
+        <td class="p-3 text-right font-mono font-bold text-emerald-400">${!isGave ? `₹ ${Number(t.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-'}</td>
+        <td class="p-3 text-center">
+          <button onclick="deleteTx('${t.id}')" class="text-rose-400 hover:text-rose-300 font-bold text-xs">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openPartyModal() {
+  document.getElementById('partyNameInput').value = '';
+  document.getElementById('partyPhoneInput').value = '';
+  document.getElementById('partyGstinInput').value = '';
+  document.getElementById('partyAddressInput').value = '';
+  document.getElementById('partyStateInput').value = STATE.settings?.state || 'Delhi';
+  document.getElementById('partyModal').classList.remove('hidden');
+}
+
+async function handleSaveParty(e) {
+  e.preventDefault();
+  const btn = document.getElementById('savePartyBtn');
+  btn.disabled = true;
+
+  const type = document.querySelector('input[name="partyType"]:checked').value;
+  const name = document.getElementById('partyNameInput').value.trim();
+  const phone = document.getElementById('partyPhoneInput').value.trim();
+  const gstin = document.getElementById('partyGstinInput').value.trim().toUpperCase();
+  const address = document.getElementById('partyAddressInput').value.trim();
+  const state = document.getElementById('partyStateInput').value.trim();
+
+  try {
+    const rec = await ApiClient.createData('parties', {
+      name, phone, type, gstin, address, state, material_type: 'Scrap'
+    });
+    STATE.parties.push({ id: rec.id, ...rec.data });
+    showToast(`${name} added!`, 'success');
+    closeModal('partyModal');
+    renderPartiesList();
+    populatePartyDropdowns();
+    selectParty(rec.id);
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function openTxModal(type) {
+  if (!STATE.selectedPartyId) {
+    showToast('Select a trading partner first', 'error');
+    return;
+  }
+
+  document.getElementById('txTypeInput').value = type;
+  document.getElementById('txAmountInput').value = '';
+  document.getElementById('txWeightInput').value = '';
+  document.getElementById('txRateInput').value = '';
+  document.getElementById('txNoteInput').value = '';
+  document.getElementById('txDateInput').value = new Date().toISOString().split('T')[0];
+
+  const title = document.getElementById('txModalTitle');
+  const btn = document.getElementById('saveTxBtn');
+  if (type === 'gave') {
+    title.innerText = '🔴 You Gave / Paid (Udhar)';
+    btn.className = 'px-5 py-2 text-xs font-black uppercase text-white bg-rose-700 rounded-xl';
+  } else {
+    title.innerText = '🟢 You Received Metal / Cash (Jama)';
+    btn.className = 'px-5 py-2 text-xs font-black uppercase text-white bg-emerald-700 rounded-xl';
+  }
+
+  document.getElementById('txModal').classList.remove('hidden');
+}
+
+function calculateTxTotal() {
+  const weight = Number(document.getElementById('txWeightInput')?.value) || 0;
+  const rate = Number(document.getElementById('txRateInput')?.value) || 0;
+  if (weight > 0 && rate > 0) {
+    document.getElementById('txAmountInput').value = (weight * rate).toFixed(2);
+  }
+}
+
+async function handleSaveTx(e) {
+  e.preventDefault();
+  if (!STATE.selectedPartyId) return;
+
+  const btn = document.getElementById('saveTxBtn');
+  btn.disabled = true;
+
+  const txData = {
+    party_id: STATE.selectedPartyId,
+    type: document.getElementById('txTypeInput').value,
+    amount: Number(document.getElementById('txAmountInput').value),
+    weight_kg: Number(document.getElementById('txWeightInput').value) || 0,
+    rate_per_kg: Number(document.getElementById('txRateInput').value) || 0,
+    date: document.getElementById('txDateInput').value,
+    note: document.getElementById('txNoteInput').value.trim()
   };
 
-  const paper = document.getElementById('printEwayPaper');
-  paper.innerHTML = `
-    <div class="border-2 border-slate-900 p-6 max-w-3xl mx-auto font-sans text-slate-900 bg-white">
-      
-      <!-- E-Way Bill Header with Logo -->
-      <div class="border-b-2 border-slate-900 pb-3 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <img src="${CONFIG.logoUrl}" alt="Logo" class="w-12 h-12 object-contain">
-          <div>
-            <h2 class="text-xl font-black uppercase tracking-wider text-slate-900">E-WAY BILL</h2>
-            <p class="text-xs font-bold text-slate-700">Form GST EWB-01 (Rule 138 of the CGST Rules, 2017)</p>
-            <p class="text-[11px] font-bold text-[#8c4618]">Consignment: Copper Scrap & Recycled Materials</p>
-          </div>
-        </div>
-        <div class="text-right">
-          <div class="barcode-box w-36 h-8"></div>
-          <span class="font-mono text-xs font-black">${b.eway_no}</span>
-        </div>
-      </div>
-
-      <!-- Main E-Way Key Numbers -->
-      <div class="grid grid-cols-2 gap-4 py-3 border-b-2 border-slate-900 text-xs bg-slate-50 p-3 rounded mt-3">
-        <div>
-          <p class="font-bold">E-Way Bill No: <span class="font-mono text-sm font-black text-slate-900">${b.eway_no}</span></p>
-          <p class="text-slate-600">Generated Date: <span class="font-bold text-slate-900">${b.gen_date}</span></p>
-          <p class="text-slate-600">Generated By: <span class="font-mono font-bold">${escapeHtml(biz.gstin || '07AAAAA0000A1Z5')} - ${escapeHtml(biz.business_name)}</span></p>
-        </div>
-        <div class="text-right">
-          <p class="font-bold text-emerald-800">Valid From: <span class="font-mono">${b.gen_date}</span></p>
-          <p class="font-bold text-rose-800">Valid Until: <span class="font-mono text-sm">${b.valid_until} (11:59 PM)</span></p>
-          <p class="text-slate-600">Route Distance: <span class="font-bold text-slate-900">${b.distance_km} KM</span></p>
-        </div>
-      </div>
-
-      <!-- PART A -->
-      <div class="mt-4">
-        <div class="bg-slate-900 text-white font-black text-xs px-3 py-1.5 uppercase flex justify-between">
-          <span>PART - A (Consignment Information)</span>
-          <span>Doc Ref: ${escapeHtml(b.invoice_no)}</span>
-        </div>
-        <table class="w-full text-left text-xs border border-slate-900 border-t-0">
-          <tbody class="divide-y divide-slate-200">
-            <tr>
-              <td class="p-2 font-bold w-1/3 bg-slate-50">1. GSTIN of Supplier:</td>
-              <td class="p-2 font-mono font-bold">${escapeHtml(biz.gstin || '07AAAAA0000A1Z5')}</td>
-            </tr>
-            <tr>
-              <td class="p-2 font-bold bg-slate-50">2. Place of Dispatch:</td>
-              <td class="p-2">${escapeHtml(b.from_place)} (PIN: ${escapeHtml(b.from_pincode)})</td>
-            </tr>
-            <tr>
-              <td class="p-2 font-bold bg-slate-50">3. Place of Delivery:</td>
-              <td class="p-2">${escapeHtml(b.to_place)} (PIN: ${escapeHtml(b.to_pincode)})</td>
-            </tr>
-            <tr>
-              <td class="p-2 font-bold bg-slate-50">4. Document No. & Date:</td>
-              <td class="p-2 font-mono font-bold">${escapeHtml(b.invoice_no)} Dt. ${escapeHtml(b.gen_date)}</td>
-            </tr>
-            <tr>
-              <td class="p-2 font-bold bg-slate-50">5. Value of Scrap (₹):</td>
-              <td class="p-2 font-mono font-black text-sm">₹ ${Number(b.total_value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
-            </tr>
-            <tr>
-              <td class="p-2 font-bold bg-slate-50">6. Scrap Description:</td>
-              <td class="p-2 font-bold">${escapeHtml(b.item_commodity)}</td>
-            </tr>
-            <tr>
-              <td class="p-2 font-bold bg-slate-50">7. Reason for Transportation:</td>
-              <td class="p-2 font-bold">${escapeHtml(b.supply_type || 'Outward - Supply')}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- PART B -->
-      <div class="mt-4">
-        <div class="bg-[#8c4618] text-white font-black text-xs px-3 py-1.5 uppercase flex justify-between">
-          <span>PART - B (Vehicle & Lorry Details)</span>
-          <span>Mode: ${escapeHtml(b.transport_mode)}</span>
-        </div>
-        <table class="w-full text-left text-xs border border-slate-900 border-t-0">
-          <thead class="bg-slate-100 font-bold border-b border-slate-300">
-            <tr>
-              <th class="p-2">Mode</th>
-              <th class="p-2">Vehicle / Lorry No</th>
-              <th class="p-2">From Yard</th>
-              <th class="p-2">Entered Date</th>
-              <th class="p-2">Transporter Name</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="p-2 font-semibold">${escapeHtml(b.transport_mode)}</td>
-              <td class="p-2 font-mono font-black text-sm text-slate-900">${escapeHtml(b.vehicle_no)}</td>
-              <td class="p-2">${escapeHtml(b.from_place)}</td>
-              <td class="p-2 font-mono">${escapeHtml(b.gen_date)}</td>
-              <td class="p-2 font-bold">${escapeHtml(b.transporter_name)} <br><span class="font-mono text-[10px] text-slate-500">${escapeHtml(b.transporter_id || 'Self')}</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Verification Notice -->
-      <div class="mt-6 pt-4 border-t-2 border-slate-900 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-16 h-16 qr-box rounded"></div>
-          <div class="text-[11px] text-slate-600">
-            <p class="font-bold text-slate-900">Scan at Interstate / Intra-state Checkpost</p>
-            <p>A.K. Metal Industries - Transit Verification</p>
-          </div>
-        </div>
-        <div class="text-right text-[11px] text-slate-500">
-          <p>Electronic Way Bill - No physical signature required</p>
-          <p class="font-mono text-[10px]">${b.eway_no} / SYSTEM AUTH</p>
-        </div>
-      </div>
-
-    </div>
-  `;
-
-  document.getElementById('printEwayModal').classList.remove('hidden');
+  try {
+    const rec = await ApiClient.createData('transactions', txData);
+    STATE.transactions.push({ id: rec.id, ...rec.data });
+    showToast('Ledger entry recorded!', 'success');
+    closeModal('txModal');
+    renderPartyTransactions(STATE.selectedPartyId);
+    renderPartiesList();
+    updateDashboardMetrics();
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
 }
 
-// ================= IMAGE COMPRESSION HELPER =================
-function compressImageLocally(file, maxWidth = 1200, maxHeight = 1200, quality = 0.7) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
+async function deleteTx(id) {
+  if (!confirm('Are you sure you want to delete this ledger entry?')) return;
+  try {
+    await ApiClient.deleteData(id);
+    STATE.transactions = STATE.transactions.filter(t => t.id !== id);
+    showToast('Entry deleted', 'info');
+    renderPartyTransactions(STATE.selectedPartyId);
+    renderPartiesList();
+    updateDashboardMetrics();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
 
-        if (width > height) {
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-        } else {
-          if (height > maxHeight) {
-            width = Math.round((width * maxHeight) / height);
-            height = maxHeight;
-          }
-        }
+function sendWhatsAppReminder() {
+  if (!STATE.selectedPartyId) return;
+  const party = STATE.parties.find(p => p.id === STATE.selectedPartyId);
+  if (!party || !party.phone) {
+    showToast('Customer phone not provided', 'error');
+    return;
+  }
 
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
+  const { netBalance } = calculatePartyBalance(party.id);
+  const myBiz = STATE.settings?.business_name || 'A.K. METAL INDUSTRIES';
+  const msg = netBalance > 0
+    ? `Namaste ${party.name}, your balance of Rs. ${netBalance.toFixed(2)} is pending with ${myBiz}. Please arrange transfer. Thank you!`
+    : `Namaste ${party.name}, statement from ${myBiz}. Balance: Rs. ${Math.abs(netBalance).toFixed(2)}. Thank you!`;
 
-        canvas.toBlob((blob) => {
-          if (blob) resolve(blob);
-          else reject(new Error('Canvas compression failed'));
-        }, 'image/jpeg', quality);
-      };
-      img.onerror = () => reject(new Error('Failed to load image for compression'));
-      img.src = event.target.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read file'));
-    reader.readAsDataURL(file);
+  const phone = party.phone.replace(/[^0-9]/g, '');
+  const cleanPhone = phone.length === 10 ? '91' + phone : phone;
+  const url = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+}
+
+// ================= DASHBOARD METRICS =================
+function updateDashboardMetrics() {
+  let totalInvoiced = 0;
+  STATE.invoices.forEach(i => totalInvoiced += Number(i.grand_total) || 0);
+
+  let totalCopperRecovered = 0;
+  STATE.batches.forEach(b => totalCopperRecovered += Number(b.recovered_copper_kg) || 0);
+
+  let netKhata = 0;
+  STATE.parties.forEach(p => {
+    const { netBalance } = calculatePartyBalance(p.id);
+    netKhata += netBalance;
   });
+
+  document.getElementById('dashTotalInvoiced').innerText = `₹ ${totalInvoiced.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+  document.getElementById('dashInvoiceCount').innerText = `${STATE.invoices.length} GST Invoices`;
+  document.getElementById('dashTotalEway').innerText = String(STATE.ewayBills.length);
+  document.getElementById('dashTotalCopperKg').innerText = `${totalCopperRecovered.toFixed(1)} KG`;
+  document.getElementById('dashBatchCount').innerText = `${STATE.batches.length} Wire Batches`;
+  document.getElementById('dashNetBalance').innerText = `₹ ${netKhata.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+
+  // Recent Invoices
+  const recentInvoicesEl = document.getElementById('dashRecentInvoices');
+  if (STATE.invoices.length === 0) {
+    recentInvoicesEl.innerHTML = `<p class="text-xs text-stone-500 py-6 text-center">No invoices created yet.</p>`;
+  } else {
+    recentInvoicesEl.innerHTML = [...STATE.invoices].reverse().slice(0, 4).map(inv => `
+      <div onclick="previewInvoice('${inv.id}')" class="py-2.5 flex items-center justify-between hover:bg-stone-900/60 cursor-pointer rounded-lg px-2">
+        <div>
+          <div class="text-xs font-bold text-[#D69A63] font-mono">${escapeHtml(inv.invoice_no)}</div>
+          <div class="text-[11px] text-stone-300 font-sans">${escapeHtml(inv.party_name)}</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-mono font-bold text-emerald-400">₹ ${Number(inv.grand_total).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+          <div class="text-[10px] text-stone-500">${escapeHtml(inv.date)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Recent E-Way Bills
+  const recentEwayEl = document.getElementById('dashRecentEway');
+  if (STATE.ewayBills.length === 0) {
+    recentEwayEl.innerHTML = `<p class="text-xs text-stone-500 py-6 text-center">No E-Way bills recorded yet.</p>`;
+  } else {
+    recentEwayEl.innerHTML = [...STATE.ewayBills].reverse().slice(0, 4).map(b => `
+      <div onclick="previewEway('${b.id}')" class="py-2.5 flex items-center justify-between hover:bg-stone-900/60 cursor-pointer rounded-lg px-2">
+        <div>
+          <div class="text-xs font-bold text-[#D69A63] font-mono">${escapeHtml(b.eway_no)}</div>
+          <div class="text-[11px] text-stone-300 font-sans">${escapeHtml(b.from_place)} &rarr; ${escapeHtml(b.to_place)} (${b.vehicle_no})</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs font-mono font-bold text-white">₹ ${Number(b.total_value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+          <div class="text-[10px] text-emerald-400">Valid: ${escapeHtml(b.valid_until)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
 }
 
-// ================= DROPDOWNS & HELPERS =================
+// ================= HELPERS & MODALS =================
 function populatePartyDropdowns() {
   const invSelect = document.getElementById('invPartySelect');
   if (invSelect) {
