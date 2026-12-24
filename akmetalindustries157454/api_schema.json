@@ -86,6 +86,7 @@
         "grand_total": "number",
         "vehicle_no": "string",
         "weighbridge_slip_no": "string",
+        "eway_no": "string",
         "notes": "string",
         "status": "string"
       },
