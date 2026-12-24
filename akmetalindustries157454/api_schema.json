@@ -1,0 +1,144 @@
+{
+  "backend": true,
+  "api_base_url": "https://trumpledroid-api.cloudbeta28624.workers.dev",
+  "roles": {
+    "user": ["own"]
+  },
+  "collections": {
+    "business_profile": {
+      "fields": {
+        "business_name": "string",
+        "gstin": "string",
+        "phone": "string",
+        "email": "string",
+        "address": "string",
+        "state": "string",
+        "state_code": "string",
+        "plant_location": "string",
+        "bank_name": "string",
+        "account_no": "string",
+        "ifsc": "string",
+        "upi_id": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "parties": {
+      "fields": {
+        "name": "string",
+        "phone": "string",
+        "type": "string",
+        "material_type": "string",
+        "gstin": "string",
+        "address": "string",
+        "state": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "transactions": {
+      "fields": {
+        "party_id": "string",
+        "type": "string",
+        "amount": "number",
+        "weight_kg": "number",
+        "rate_per_kg": "number",
+        "note": "string",
+        "slip_image_id": "string",
+        "date": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "recycling_batches": {
+      "fields": {
+        "batch_code": "string",
+        "material_name": "string",
+        "gross_wire_weight": "number",
+        "copper_recovery_percent": "number",
+        "pvc_yield_percent": "number",
+        "burning_loss_percent": "number",
+        "recovered_copper_kg": "number",
+        "recovered_pvc_kg": "number",
+        "copper_spot_rate": "number",
+        "pvc_spot_rate": "number",
+        "total_recovery_value": "number",
+        "status": "string",
+        "batch_date": "string",
+        "notes": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "invoices": {
+      "fields": {
+        "invoice_no": "string",
+        "date": "string",
+        "party_name": "string",
+        "party_gstin": "string",
+        "party_phone": "string",
+        "party_address": "string",
+        "party_state": "string",
+        "tax_type": "string",
+        "items_json": "string",
+        "subtotal": "number",
+        "cgst": "number",
+        "sgst": "number",
+        "igst": "number",
+        "tcs_amount": "number",
+        "total_tax": "number",
+        "grand_total": "number",
+        "vehicle_no": "string",
+        "weighbridge_slip_no": "string",
+        "notes": "string",
+        "status": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "eway_bills": {
+      "fields": {
+        "eway_no": "string",
+        "invoice_no": "string",
+        "gen_date": "string",
+        "supply_type": "string",
+        "item_commodity": "string",
+        "total_weight_mt": "number",
+        "from_place": "string",
+        "from_pincode": "string",
+        "to_place": "string",
+        "to_pincode": "string",
+        "distance_km": "number",
+        "transporter_name": "string",
+        "transporter_id": "string",
+        "transport_mode": "string",
+        "vehicle_no": "string",
+        "valid_until": "string",
+        "total_value": "number"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    }
+  },
+  "logic": {
+    "wire_copper_recovery": {
+      "type": "calculation",
+      "inputs": ["gross_wire_weight", "copper_recovery_percent"],
+      "formula": "(gross_wire_weight * copper_recovery_percent) / 100"
+    },
+    "wire_pvc_recovery": {
+      "type": "calculation",
+      "inputs": ["gross_wire_weight", "pvc_yield_percent"],
+      "formula": "(gross_wire_weight * pvc_yield_percent) / 100"
+    },
+    "batch_total_valuation": {
+      "type": "calculation",
+      "inputs": ["recovered_copper_kg", "copper_spot_rate", "recovered_pvc_kg", "pvc_spot_rate"],
+      "formula": "(recovered_copper_kg * copper_spot_rate) + (recovered_pvc_kg * pvc_spot_rate)"
+    },
+    "party_ledger_balance": {
+      "type": "calculation",
+      "inputs": ["total_debit", "total_credit"],
+      "formula": "total_debit - total_credit"
+    },
+    "eway_validity_days": {
+      "type": "calculation",
+      "inputs": ["distance_km"],
+      "formula": "Math.max(1, Math.ceil(distance_km / 200))"
+    }
+  }
+}
