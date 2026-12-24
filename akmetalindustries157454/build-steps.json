@@ -2,85 +2,78 @@
   "steps": [
     {
       "step": 1,
-      "title": "Configure Application Metadata & Scrap Industrial Schema",
-      "description": "Define app-meta.json and api_schema.json tailored for copper scrap trading, PVC wire recycling, weight batches, GST billing, and e-way logistics.",
+      "title": "Configure Application Metadata and Copper Theme Specifications",
+      "description": "Align app-meta.json and schema for integrated Copper-Black industrial branding and seamless GST-E-Way linkage.",
       "files": ["app-meta.json", "api_schema.json"],
       "status": "pending"
     },
     {
       "step": 2,
-      "title": "Structure Metal Trading HTML5 Dashboard & Layout",
-      "description": "Construct high-productivity interface including live scrap rate ticker, wire recycling recovery calculator, khata ledger, and consignment managers.",
-      "files": ["index.html"],
+      "title": "Update Schema for Integrated E-Way Billing & Quick Sharing",
+      "description": "Refine collections to cross-reference invoices with E-Way numbers, QR transport verification, and shareable payloads.",
+      "files": ["api_schema.json"],
       "status": "pending"
     },
     {
       "step": 3,
-      "title": "Style Industrial Metal Theme & Print Layouts",
-      "description": "Apply Tailwind CSS styling with copper-bronze accents, metallic badges, weighbridge slip layouts, and GST tax invoice print formats.",
-      "files": ["style.css"],
+      "title": "Integrate Official Logo on Auth Screen and Dashboard",
+      "description": "Embed https://trumpledroidweb.github.io/userimages/logo.png on login/signup portal and dashboard navigation.",
+      "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 4,
-      "title": "Implement TrumpleDroid Backend & Image Worker Client",
-      "description": "Build authenticated API client supporting /register, /login, /logout, /data CRUD, and Private Image Worker for weighbridge slip uploads.",
-      "files": ["script.js"],
+      "title": "Refactor UI Styling to Deep Black and Rich Copper Metallic Theme",
+      "description": "Implement copper hues (#b87333, #c86432, #d97736) paired with deep charcoal-black backdrops and metallic accents.",
+      "files": ["style.css", "index.html"],
       "status": "pending"
     },
     {
       "step": 5,
-      "title": "Develop Secure User Auth & OTP Password Recovery",
-      "description": "Integrate cloud authentication with OTP password reset via /request-otp and /reset-password for owner and plant manager accounts.",
+      "title": "Implement Auto E-Way Generation on Every GST Bill Creation",
+      "description": "Provide a default toggle on GST Bill creation to automatically produce compliant Part-A and Part-B E-Way bills.",
       "files": ["script.js", "index.html"],
       "status": "pending"
     },
     {
       "step": 6,
-      "title": "Build Metal Scrap Recycling & Recovery Yield Engine",
-      "description": "Implement local deterministic calculations for PVC wire stripping yield, copper recovery percentage, PVC regrind output, and net value.",
+      "title": "Develop 1-Click E-Way Bill Download Feature",
+      "description": "Enable instant slip download (HTML/Print-ready format & formatted text file receipt) for truck drivers and weighbridges.",
       "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 7,
-      "title": "Develop Scrap Supplier & Foundry Ledger (Khata)",
-      "description": "Create dual-entry ledger for scrap yard suppliers (kabadiwalas/scrap vendors) and industrial smelter buyers with WhatsApp balance reminders.",
+      "title": "Build Multi-Platform WhatsApp & Web Share for E-Way Bills & Invoices",
+      "description": "Integrate native Web Share API and formatted WhatsApp dispatch links to instantly send bills to transporters and buyers.",
       "files": ["script.js", "index.html"],
       "status": "pending"
     },
     {
       "step": 8,
-      "title": "Implement Industrial GST Invoicing for HSN 7404 & 3915",
-      "description": "Generate GST invoices with tare weight, gross weight deduction, HSN 7404 (Copper Scrap), HSN 3915 (PVC Scrap), and CGST/SGST/IGST tax rates.",
+      "title": "Enhance Wire Stripping & Copper Recovery Valuation Engine",
+      "description": "Maintain local deterministic calculations for scrap wire yields, regrind valuations, and ledger balances.",
       "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 9,
-      "title": "Build E-Way Bill (EWB-01) Generator for Scrap Transport",
-      "description": "Implement road transport E-Way bills with Part A consignment value and Part B truck registration, driver/transporter info, and validity days.",
+      "title": "Implement Weighbridge Ticket Upload via Private Image Worker",
+      "description": "Ensure lorry weighbridge receipts and inspection slips are compressed under 200 KB and safely archived.",
       "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 10,
-      "title": "Integrate Private Image Worker for Weighbridge Tickets",
-      "description": "Enable compressed photo capture and cloud uploads for lorry weighbridge receipts, scrap quality inspections, and material slips.",
-      "files": ["script.js"],
+      "title": "Develop Printable Official GST EWB-01 & Tax Invoice Layouts",
+      "description": "Build standardized printable tax invoices and Part-A/Part-B transit pass documents with QR codes.",
+      "files": ["index.html", "style.css", "script.js"],
       "status": "pending"
     },
     {
       "step": 11,
-      "title": "Implement Print & PDF Generators for Bills and E-Way Slips",
-      "description": "Render government-compliant printable tax invoices and official Part-A/Part-B E-Way slips with simulated QR codes and weighbridge details.",
-      "files": ["script.js", "style.css"],
-      "status": "pending"
-    },
-    {
-      "step": 12,
       "title": "Building akmetalindustries",
-      "description": "Final build verification, deterministic calculation audit, data integrity check, and complete system delivery.",
+      "description": "Final validation of black and copper styling, logo rendering, and comprehensive E-Way generation, download, and sharing.",
       "files": ["index.html", "style.css", "script.js", "app-meta.json", "api_schema.json"],
       "status": "pending"
     }
