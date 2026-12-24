@@ -1,0 +1,115 @@
+{
+  "backend": true,
+  "api_base_url": "https://trumpledroid-api.cloudbeta28624.workers.dev",
+  "roles": {
+    "user": ["own"]
+  },
+  "collections": {
+    "business_profile": {
+      "fields": {
+        "business_name": "string",
+        "gstin": "string",
+        "phone": "string",
+        "email": "string",
+        "address": "string",
+        "state": "string",
+        "state_code": "string",
+        "bank_name": "string",
+        "account_no": "string",
+        "ifsc": "string",
+        "upi_id": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "parties": {
+      "fields": {
+        "name": "string",
+        "phone": "string",
+        "type": "string",
+        "gstin": "string",
+        "address": "string",
+        "state": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "transactions": {
+      "fields": {
+        "party_id": "string",
+        "type": "string",
+        "amount": "number",
+        "note": "string",
+        "date": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "invoices": {
+      "fields": {
+        "invoice_no": "string",
+        "date": "string",
+        "due_date": "string",
+        "party_name": "string",
+        "party_gstin": "string",
+        "party_phone": "string",
+        "party_address": "string",
+        "party_state": "string",
+        "tax_type": "string",
+        "items_json": "string",
+        "subtotal": "number",
+        "cgst": "number",
+        "sgst": "number",
+        "igst": "number",
+        "total_tax": "number",
+        "grand_total": "number",
+        "notes": "string",
+        "status": "string"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    },
+    "eway_bills": {
+      "fields": {
+        "eway_no": "string",
+        "invoice_no": "string",
+        "invoice_id": "string",
+        "gen_date": "string",
+        "supply_type": "string",
+        "sub_type": "string",
+        "from_place": "string",
+        "from_pincode": "string",
+        "to_place": "string",
+        "to_pincode": "string",
+        "distance_km": "number",
+        "transporter_name": "string",
+        "transporter_id": "string",
+        "transport_mode": "string",
+        "vehicle_no": "string",
+        "vehicle_type": "string",
+        "valid_until": "string",
+        "item_description": "string",
+        "total_value": "number"
+      },
+      "operations": ["create", "read", "update", "delete"]
+    }
+  },
+  "logic": {
+    "invoice_item_total": {
+      "type": "calculation",
+      "inputs": ["quantity", "rate", "discount_percent"],
+      "formula": "(quantity * rate) - ((quantity * rate * discount_percent) / 100)"
+    },
+    "invoice_tax_calculation": {
+      "type": "calculation",
+      "inputs": ["taxable_value", "gst_rate"],
+      "formula": "(taxable_value * gst_rate) / 100"
+    },
+    "party_net_balance": {
+      "type": "calculation",
+      "inputs": ["total_gave", "total_received"],
+      "formula": "total_gave - total_received"
+    },
+    "eway_validity_days": {
+      "type": "calculation",
+      "inputs": ["distance_km"],
+      "formula": "Math.max(1, Math.ceil(distance_km / 200))"
+    }
+  }
+}
