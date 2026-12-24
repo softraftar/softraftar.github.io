@@ -123,7 +123,7 @@
           </div>
         </div>
 
-        <!-- Desktop Navigation Tabs (Dedicated GST Billing & E-Way Bill Pages) -->
+        <!-- Desktop Navigation Tabs -->
         <nav class="hidden lg:flex items-center gap-1 bg-[#242424] border border-stone-800 p-1 rounded-xl">
           <button data-target="tab-dashboard" class="nav-btn active-nav-btn px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all">
             Dashboard
@@ -202,7 +202,7 @@
           </div>
         </div>
 
-        <!-- Banner: Dedicated GST Billing & E-Way Portal -->
+        <!-- Banner -->
         <div class="bg-gradient-to-r from-[#242424] via-[#1c1c1c] to-[#2b1f17] rounded-2xl p-6 text-stone-100 shadow-xl border border-[#B87333]/50">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
@@ -227,7 +227,7 @@
           </div>
         </div>
 
-        <!-- Recent Invoices & Recent E-Way Bills Preview -->
+        <!-- Recent Invoices & E-Way Bills Preview -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-[#242424] rounded-2xl border border-[#B87333]/30 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
@@ -315,13 +315,11 @@
           </button>
         </div>
 
-        <!-- E-Way Regulatory Notice -->
         <div class="bg-[#171717] border border-[#B87333]/40 rounded-2xl p-4 text-xs space-y-1">
           <div class="font-bold text-[#D69A63] uppercase tracking-wide">Scrap Cargo Movement Regulations (Rule 138):</div>
           <p class="text-stone-300">Mandatory for consignments over ₹50,000. Validity is calculated dynamically: 1 day for every 200 KM or part thereof.</p>
         </div>
 
-        <!-- E-Way List Table -->
         <div class="bg-[#242424] rounded-2xl border border-[#B87333]/30 overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -351,7 +349,7 @@
 
       </section>
 
-      <!-- ================= 4. TAB: WIRE RECYCLING & YIELD CALCULATOR ================= -->
+      <!-- ================= 4. TAB: WIRE RECYCLING ================= -->
       <section id="tab-recycling" class="tab-pane hidden space-y-6">
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#242424] p-4 rounded-2xl border border-[#B87333]/30">
@@ -414,7 +412,7 @@
 
       </section>
 
-      <!-- ================= 5. TAB: KHATABOOK (SCRAP LEDGER) ================= -->
+      <!-- ================= 5. TAB: KHATABOOK ================= -->
       <section id="tab-khata" class="tab-pane hidden space-y-6">
         
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#242424] p-4 rounded-2xl border border-[#B87333]/30">
@@ -432,7 +430,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 min-h-[520px]">
-          <!-- Left: Party List -->
           <div class="md:col-span-5 lg:col-span-4 bg-[#242424] rounded-2xl border border-[#B87333]/30 p-3 flex flex-col h-[600px]">
             <div class="p-2 border-b border-stone-800 flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Metal Trading Accounts</span>
@@ -443,7 +440,6 @@
             </div>
           </div>
 
-          <!-- Right: Party Ledger Detail -->
           <div id="partyLedgerDetail" class="md:col-span-7 lg:col-span-8 bg-[#242424] rounded-2xl border border-[#B87333]/30 p-6 flex flex-col justify-between">
             <div id="ledgerEmptyState" class="h-full flex flex-col items-center justify-center text-center p-8">
               <div class="w-16 h-16 rounded-2xl bg-[#171717] text-[#D69A63] flex items-center justify-center text-3xl mb-3 border border-[#B87333]/30">
@@ -733,7 +729,8 @@
         <button onclick="closeModal('invoiceModal')" class="text-stone-400 hover:text-white text-2xl font-bold">&times;</button>
       </div>
 
-      <form id="invoiceForm" class="flex-1 overflow-y-auto space-y-4 pr-1 mt-4">
+      <!-- noValidate disables browser popup validation step mismatches -->
+      <form id="invoiceForm" novalidate class="flex-1 overflow-y-auto space-y-4 pr-1 mt-4">
         
         <!-- Top Meta Row -->
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#171717] p-3 rounded-xl border border-stone-800">
@@ -800,16 +797,16 @@
                 <tr>
                   <th class="p-2.5">Product / Scrap Description</th>
                   <th class="p-2.5 w-24">HSN</th>
-                  <th class="p-2.5 w-20 text-right">Qty (KG)</th>
+                  <th class="p-2.5 w-24 text-right">Qty (KG)</th>
                   <th class="p-2.5 w-24 text-right">Rate (₹)</th>
-                  <th class="p-2.5 w-16 text-right">Disc %</th>
+                  <th class="p-2.5 w-20 text-right">Disc %</th>
                   <th class="p-2.5 w-24">GST %</th>
                   <th class="p-2.5 w-24 text-right">Taxable (₹)</th>
                   <th class="p-2.5 w-10 text-center"></th>
                 </tr>
               </thead>
               <tbody id="invoiceItemsTbody" class="divide-y divide-stone-800">
-                <!-- Dynamically populated -->
+                <!-- Dynamically populated via script.js -->
               </tbody>
             </table>
           </div>
