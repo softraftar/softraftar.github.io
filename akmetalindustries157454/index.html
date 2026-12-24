@@ -10,30 +10,33 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
-<body class="bg-stone-900 text-stone-100 font-['Plus_Jakarta_Sans',sans-serif] antialiased min-h-screen selection:bg-amber-500 selection:text-stone-950">
+<body class="bg-[#0b0a09] text-stone-100 font-['Plus_Jakarta_Sans',sans-serif] antialiased min-h-screen selection:bg-[#b87333] selection:text-black">
 
   <!-- TOP TOAST NOTIFICATIONS -->
   <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- AUTHENTICATION SCREEN -->
-  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-stone-950 via-stone-900 to-amber-950/40">
-    <div class="w-full max-w-md bg-stone-900/95 backdrop-blur-md rounded-2xl shadow-2xl border border-amber-600/30 p-6 sm:p-8">
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-black via-[#14100c] to-[#25150b]">
+    <div class="w-full max-w-md bg-[#120f0d]/95 backdrop-blur-md rounded-2xl shadow-2xl border border-[#b87333]/40 p-6 sm:p-8 relative overflow-hidden">
       
-      <!-- Brand Industrial Header -->
-      <div class="text-center mb-6">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-stone-950 font-black text-2xl shadow-lg shadow-amber-500/20 mb-3 border border-amber-400">
-          AK
+      <!-- Copper Glow Accent -->
+      <div class="absolute -top-24 -right-24 w-48 h-48 bg-[#b87333]/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Brand Logo & Header -->
+      <div class="text-center mb-6 relative">
+        <div class="inline-flex items-center justify-center p-1.5 rounded-2xl bg-gradient-to-br from-[#c86432] via-[#b87333] to-[#804218] shadow-lg shadow-[#b87333]/25 mb-3 border border-[#e28b49]">
+          <img src="https://trumpledroidweb.github.io/userimages/logo.png" alt="A.K. Metal Industries Logo" class="w-16 h-16 object-contain rounded-xl bg-black/60 p-1">
         </div>
         <h1 class="text-2xl font-black text-white tracking-wide uppercase">A.K. Metal Industries</h1>
         <div class="mt-1 flex flex-col items-center">
-          <span class="text-xs font-bold text-amber-400 tracking-widest uppercase">Metal Trading</span>
+          <span class="text-xs font-bold text-[#e28b49] tracking-widest uppercase">Metal Trading & E-Way Portal</span>
           <span class="text-[11px] font-medium text-stone-400">Copper Scrap • PVC Wire Recycling Plant</span>
         </div>
       </div>
 
       <!-- Auth Form Tabs -->
-      <div class="flex p-1 bg-stone-950/70 border border-stone-800 rounded-xl mb-6">
-        <button id="tabLoginBtn" class="flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-amber-500 text-stone-950 shadow-sm transition-all">Sign In</button>
+      <div class="flex p-1 bg-black/80 border border-stone-800 rounded-xl mb-6">
+        <button id="tabLoginBtn" class="flex-1 py-2 text-xs font-bold uppercase rounded-lg bg-gradient-to-r from-[#c86432] to-[#b87333] text-black shadow-sm transition-all font-extrabold">Sign In</button>
         <button id="tabRegisterBtn" class="flex-1 py-2 text-xs font-bold uppercase rounded-lg text-stone-400 hover:text-stone-200 transition-all">Register Plant</button>
       </div>
 
@@ -41,16 +44,16 @@
       <form id="loginForm" class="space-y-4">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">Registered Business Email</label>
-          <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500" placeholder="akmetals@trade.com">
+          <input type="email" id="loginEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm focus:outline-none focus:border-[#c86432] focus:ring-1 focus:ring-[#c86432]" placeholder="akmetals@trade.com">
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-bold uppercase tracking-wider text-stone-400">Account Password</label>
-            <button type="button" id="openForgotBtn" class="text-xs font-bold text-amber-400 hover:text-amber-300">Forgot Password?</button>
+            <button type="button" id="openForgotBtn" class="text-xs font-bold text-[#e28b49] hover:text-[#f3a466]">Forgot Password?</button>
           </div>
-          <input type="password" id="loginPassword" required class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500" placeholder="••••••••">
+          <input type="password" id="loginPassword" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm focus:outline-none focus:border-[#c86432] focus:ring-1 focus:ring-[#c86432]" placeholder="••••••••">
         </div>
-        <button type="submit" id="loginSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all">
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#d97736] via-[#c86432] to-[#a35222] hover:from-[#e28b49] hover:to-[#b85b24] text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#b87333]/25 transition-all">
           Authorize & Access Plant Portal
         </button>
       </form>
@@ -59,40 +62,40 @@
       <form id="registerForm" class="space-y-4 hidden">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">Business / Plant Email</label>
-          <input type="email" id="regEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm focus:outline-none focus:border-amber-500" placeholder="akmetals@trade.com">
+          <input type="email" id="regEmail" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm focus:outline-none focus:border-[#c86432]" placeholder="akmetals@trade.com">
         </div>
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-1">Set Password</label>
-          <input type="password" id="regPassword" minlength="6" required class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm focus:outline-none focus:border-amber-500" placeholder="Minimum 6 characters">
+          <input type="password" id="regPassword" minlength="6" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm focus:outline-none focus:border-[#c86432]" placeholder="Minimum 6 characters">
         </div>
-        <p class="text-xs text-stone-400">Initializes cloud records for Copper Scrap batches, Wire Stripping ledger, and HSN 7404 GST billing.</p>
-        <button type="submit" id="regSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-stone-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-orange-500/20 transition-all">
+        <p class="text-xs text-stone-400">Initializes cloud records for Copper Scrap batches, Wire Stripping ledger, and integrated GST + E-Way billing.</p>
+        <button type="submit" id="regSubmitBtn" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#c86432] to-[#b87333] hover:from-[#d97736] hover:to-[#c86432] text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-[#b87333]/20 transition-all">
           Register & Continue
         </button>
       </form>
 
       <!-- Forgot Password Flow -->
       <div id="forgotPasswordView" class="hidden space-y-4 mt-2 pt-4 border-t border-stone-800">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400">Password Recovery (OTP via Email)</h3>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#e28b49]">Password Recovery (OTP via Email)</h3>
         
         <div id="otpStep1">
           <label class="block text-xs font-medium text-stone-400 mb-1">Registered Plant Email</label>
           <div class="flex gap-2">
-            <input type="email" id="otpEmail" class="flex-1 px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="user@metals.com">
-            <button type="button" id="sendOtpBtn" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold rounded-xl whitespace-nowrap">Send OTP</button>
+            <input type="email" id="otpEmail" class="flex-1 px-3 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="user@metals.com">
+            <button type="button" id="sendOtpBtn" class="px-3.5 py-2 bg-[#b87333] hover:bg-[#c86432] text-black text-xs font-black rounded-xl whitespace-nowrap">Send OTP</button>
           </div>
         </div>
 
         <div id="otpStep2" class="space-y-3 hidden">
           <div>
             <label class="block text-xs font-medium text-stone-400 mb-1">6-Digit OTP</label>
-            <input type="text" id="otpCode" maxlength="6" class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm font-mono tracking-widest text-center" placeholder="123456">
+            <input type="text" id="otpCode" maxlength="6" class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm font-mono tracking-widest text-center" placeholder="123456">
           </div>
           <div>
             <label class="block text-xs font-medium text-stone-400 mb-1">New Password</label>
-            <input type="password" id="otpNewPassword" class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="New secure password">
+            <input type="password" id="otpNewPassword" class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="New secure password">
           </div>
-          <button type="button" id="resetPasswordBtn" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold uppercase rounded-xl">
+          <button type="button" id="resetPasswordBtn" class="w-full py-2.5 bg-[#b87333] hover:bg-[#c86432] text-black text-xs font-black uppercase rounded-xl">
             Confirm Reset Password
           </button>
         </div>
@@ -104,41 +107,42 @@
   </div>
 
   <!-- MAIN APP APPLICATION -->
-  <div id="mainApp" class="hidden min-h-screen flex flex-col pb-16 md:pb-0">
+  <div id="mainApp" class="hidden min-h-screen flex flex-col pb-16 md:pb-0 bg-[#0c0a09]">
 
     <!-- Top Industrial Navigation Header -->
-    <header class="bg-stone-950 border-b border-stone-800 sticky top-0 z-30 shadow-md">
+    <header class="bg-black/95 border-b border-[#b87333]/30 sticky top-0 z-30 shadow-xl backdrop-blur-md">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-stone-950 flex items-center justify-center font-black text-base shadow-md shadow-amber-500/20 border border-amber-400">
-            AK
+          <!-- Official Logo in Dashboard Header -->
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#c86432] to-[#8c4618] p-0.5 shadow-md shadow-[#b87333]/20 border border-[#e28b49]/50 flex items-center justify-center">
+            <img src="https://trumpledroidweb.github.io/userimages/logo.png" alt="A.K. Metal Industries" class="w-full h-full object-contain rounded-lg bg-black/50 p-0.5">
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span id="navBusinessName" class="font-extrabold text-white text-sm sm:text-base tracking-wide uppercase leading-tight">A.K. Metal Industries</span>
-              <span id="navGstinBadge" class="hidden text-[10px] font-mono uppercase bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-bold border border-amber-500/30">GSTIN</span>
+              <span id="navBusinessName" class="font-black text-white text-sm sm:text-base tracking-wide uppercase leading-tight">A.K. Metal Industries</span>
+              <span id="navGstinBadge" class="hidden text-[10px] font-mono uppercase bg-[#b87333]/15 text-[#e28b49] px-2 py-0.5 rounded font-bold border border-[#b87333]/40">GSTIN</span>
             </div>
-            <p class="text-[11px] text-stone-400 leading-tight">Copper Scrap • PVC Wire Recycling • Scrap Khata</p>
+            <p class="text-[11px] text-stone-400 leading-tight">Copper Scrap • Wire Recycling • Integrated E-Way Billing</p>
           </div>
         </div>
 
         <!-- Center Nav Tabs for Desktop -->
-        <nav class="hidden lg:flex items-center gap-1 bg-stone-900 border border-stone-800 p-1 rounded-xl">
+        <nav class="hidden lg:flex items-center gap-1 bg-[#14110f] border border-stone-800 p-1 rounded-xl">
           <button data-target="tab-dashboard" class="nav-tab active-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all">
             Dashboard
           </button>
           <button data-target="tab-recycling" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all">
-            Wire Recycling & Yield
+            Wire Recycling
           </button>
           <button data-target="tab-khata" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all">
-            Scrap Khata (Ledger)
+            Scrap Khata
           </button>
           <button data-target="tab-invoices" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all">
-            Metal GST Bills
+            GST Bills & E-Way
           </button>
           <button data-target="tab-eway" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all">
-            Lorry E-Way Passes
+            E-Way Passports
           </button>
           <button data-target="tab-profile" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all">
             Plant Profile
@@ -147,8 +151,8 @@
 
         <!-- Right Side Actions -->
         <div class="flex items-center gap-2">
-          <button onclick="openBatchModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 text-xs font-black rounded-lg shadow-sm">
-            <span>+ New Wire Batch</span>
+          <button onclick="openInvoiceModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#d97736] to-[#b87333] hover:from-[#e28b49] hover:to-[#c86432] text-black text-xs font-black rounded-lg shadow-sm">
+            <span>+ GST & E-Way Bill</span>
           </button>
           <button id="logoutBtn" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-rose-400 bg-rose-950/30 hover:bg-rose-950/60 border border-rose-900/50 rounded-lg transition-all" title="Logout">
             Logout
@@ -158,16 +162,16 @@
       </div>
     </header>
 
-    <!-- LIVE COPPER & SCRAP TICKER BAR -->
-    <div class="bg-stone-950/90 border-b border-stone-800/80 px-4 py-2 text-xs">
+    <!-- LIVE COPPER & SCRAP TICKER BAR (COPPER THEMED) -->
+    <div class="bg-[#120f0d] border-b border-[#b87333]/25 px-4 py-2 text-xs">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-stone-400">
         <div class="flex items-center gap-4 text-[11px] font-mono">
-          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> <b class="text-stone-300">COPPER WIRE (99%):</b> <span id="tickerCopperPrice" class="text-amber-400 font-bold">₹ 785 / kg</span></span>
-          <span class="flex items-center gap-1"><b class="text-stone-300">COPPER HEAVY SCRAP:</b> <span class="text-amber-400 font-bold">₹ 740 / kg</span></span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#e28b49] animate-pulse"></span> <b class="text-stone-300">COPPER WIRE (99%):</b> <span id="tickerCopperPrice" class="text-[#e28b49] font-bold">₹ 785 / kg</span></span>
+          <span class="flex items-center gap-1"><b class="text-stone-300">COPPER HEAVY SCRAP:</b> <span class="text-[#f3a466] font-bold">₹ 740 / kg</span></span>
           <span class="flex items-center gap-1"><b class="text-stone-300">PVC REGRIND / SCRAP:</b> <span class="text-sky-400 font-bold">₹ 42 / kg</span></span>
         </div>
         <div class="text-[11px] text-stone-400 hidden sm:block">
-          Plant: <span id="tickerPlantLocation" class="text-stone-300 font-semibold">Industrial Area, Recycling Unit 1</span>
+          Plant: <span id="tickerPlantLocation" class="text-stone-300 font-semibold">Scale Yard 1, Recycling Complex</span>
         </div>
       </div>
     </div>
@@ -179,62 +183,65 @@
       <section id="tab-dashboard" class="tab-pane space-y-6">
         
         <!-- Profile Warning Banner -->
-        <div id="profileWarningBanner" class="hidden bg-amber-950/40 border border-amber-600/40 rounded-2xl p-4 flex items-center justify-between">
+        <div id="profileWarningBanner" class="hidden bg-[#24170d] border border-[#b87333]/50 rounded-2xl p-4 flex items-center justify-between">
           <div class="flex items-center gap-3">
             <span class="text-xl">⚠️</span>
             <p class="text-xs sm:text-sm text-amber-200 font-medium">Please finalize your A.K. Metal Industries GSTIN, Weighbridge location, and Bank details for GST invoices and official E-Way transport slips.</p>
           </div>
-          <button onclick="switchTab('tab-profile')" class="text-xs font-bold text-stone-950 bg-amber-400 px-3.5 py-1.5 rounded-xl">Setup Plant Profile</button>
+          <button onclick="switchTab('tab-profile')" class="text-xs font-black text-black bg-[#e28b49] hover:bg-[#f3a466] px-3.5 py-1.5 rounded-xl">Setup Plant Profile</button>
         </div>
 
         <!-- 4 Key Industrial Metrics Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <!-- Total Scrap Receivable -->
-          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 shadow-sm hover:border-amber-500/40 transition-all">
+          <div class="bg-[#14110f] border border-stone-800 rounded-2xl p-4 shadow-sm hover:border-[#b87333]/50 transition-all">
             <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Receivable (Lene Hain)</span>
             <div id="dashTotalGet" class="text-2xl font-black text-white mt-1 font-mono">₹ 0.00</div>
             <p class="text-[11px] text-stone-400 mt-1">Pending from foundries & buyers</p>
           </div>
 
           <!-- Total Scrap Payable -->
-          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 shadow-sm hover:border-amber-500/40 transition-all">
+          <div class="bg-[#14110f] border border-stone-800 rounded-2xl p-4 shadow-sm hover:border-[#b87333]/50 transition-all">
             <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Payable (Dene Hain)</span>
             <div id="dashTotalGive" class="text-2xl font-black text-white mt-1 font-mono">₹ 0.00</div>
             <p class="text-[11px] text-stone-400 mt-1">Due to scrap suppliers / kabadi</p>
           </div>
 
-          <!-- Total Metal Processed (KG) -->
-          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 shadow-sm hover:border-amber-500/40 transition-all">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Copper Recovered</span>
+          <!-- Total Copper Processed (KG) -->
+          <div class="bg-[#14110f] border border-stone-800 rounded-2xl p-4 shadow-sm hover:border-[#b87333]/50 transition-all">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#e28b49]">Copper Recovered</span>
             <div id="dashTotalCopperKg" class="text-2xl font-black text-white mt-1 font-mono">0.0 KG</div>
             <p id="dashBatchCount" class="text-[11px] text-stone-400 mt-1">From PVC Wire Recycling</p>
           </div>
 
           <!-- Total Metal Billing -->
-          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 shadow-sm hover:border-amber-500/40 transition-all">
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Total Metal Invoiced</span>
+          <div class="bg-[#14110f] border border-stone-800 rounded-2xl p-4 shadow-sm hover:border-[#b87333]/50 transition-all">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#d97736]">Total Metal Invoiced</span>
             <div id="dashTotalInvoiced" class="text-2xl font-black text-white mt-1 font-mono">₹ 0.00</div>
             <p id="dashInvoiceCount" class="text-[11px] text-stone-400 mt-1">HSN 7404 & 3915</p>
           </div>
         </div>
 
-        <!-- Wire Stripping Yield Quick Banner -->
-        <div class="bg-gradient-to-r from-amber-600 via-amber-700 to-orange-800 rounded-2xl p-6 text-stone-950 shadow-xl border border-amber-400/40">
-          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <!-- E-Way + GST Integration Highlight Banner (Copper Theme) -->
+        <div class="bg-gradient-to-r from-[#2a160c] via-[#3a1d0f] to-[#1a0e08] rounded-2xl p-6 text-stone-100 shadow-xl border border-[#b87333]/50 relative overflow-hidden">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
             <div>
-              <span class="bg-stone-950 text-amber-400 text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">Recycling Unit</span>
-              <h2 class="text-xl font-black text-stone-950 uppercase mt-1">A.K. Metal Industries Operations</h2>
-              <p class="text-stone-900 font-medium text-xs sm:text-sm mt-0.5">Calculate Copper vs PVC recovery yield, issue weighbridge slips, record scrap vendor ledger, and print tax invoices.</p>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="bg-[#e28b49] text-black text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">New Integrated Feature</span>
+                <span class="text-xs text-[#e28b49] font-bold font-mono">E-WAY BILL + GST BILL TOGETHER</span>
+              </div>
+              <h2 class="text-xl font-black text-white uppercase">Fast GST Invoicing with Auto E-Way Generation</h2>
+              <p class="text-stone-300 font-medium text-xs sm:text-sm mt-0.5">Har GST bill ke sath turant E-Way bill generate karein, slip download karein aur direct WhatsApp par buyer/transporter ko share karein.</p>
             </div>
             <div class="flex flex-wrap gap-2.5">
-              <button onclick="openBatchModal()" class="px-4 py-2 bg-stone-950 hover:bg-stone-900 text-amber-400 font-black text-xs uppercase rounded-xl shadow-md transition-all">
+              <button onclick="openInvoiceModal()" class="px-4 py-2.5 bg-gradient-to-r from-[#e28b49] to-[#c86432] hover:from-[#f3a466] hover:to-[#d97736] text-black font-black text-xs uppercase rounded-xl shadow-lg shadow-[#b87333]/20 transition-all">
+                + GST & E-Way Bill (Combined)
+              </button>
+              <button onclick="openBatchModal()" class="px-4 py-2 bg-black/80 hover:bg-black text-[#e28b49] border border-[#b87333]/50 font-black text-xs uppercase rounded-xl shadow-md transition-all">
                 + Process Wire Batch
               </button>
-              <button onclick="openPartyModal('supplier')" class="px-4 py-2 bg-white text-stone-950 font-black text-xs uppercase rounded-xl shadow-md transition-all hover:bg-stone-100">
+              <button onclick="openPartyModal('supplier')" class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 font-bold text-xs uppercase rounded-xl shadow-md transition-all">
                 + Scrap Supplier
-              </button>
-              <button onclick="openInvoiceModal()" class="px-4 py-2 bg-orange-950 text-amber-300 font-black text-xs uppercase rounded-xl shadow-md transition-all hover:bg-orange-900">
-                + Create GST Invoice
               </button>
             </div>
           </div>
@@ -244,12 +251,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
           <!-- Recent Wire Recycling Batches -->
-          <div class="bg-stone-900 rounded-2xl border border-stone-800 p-5 shadow-sm">
+          <div class="bg-[#14110f] rounded-2xl border border-stone-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-extrabold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Recent PVC Wire Recycling Batches
+                <span class="w-2.5 h-2.5 rounded-full bg-[#e28b49]"></span> Recent PVC Wire Recycling Batches
               </h3>
-              <button onclick="switchTab('tab-recycling')" class="text-xs font-bold text-amber-400 hover:underline">View All &rarr;</button>
+              <button onclick="switchTab('tab-recycling')" class="text-xs font-bold text-[#e28b49] hover:underline">View All &rarr;</button>
             </div>
             <div id="dashBatchesList" class="divide-y divide-stone-800">
               <p class="text-xs text-stone-500 py-6 text-center">No wire batches processed yet. Click "+ Process Wire Batch" to calculate recovery.</p>
@@ -257,12 +264,12 @@
           </div>
 
           <!-- Top Scrap Suppliers & Foundries -->
-          <div class="bg-stone-900 rounded-2xl border border-stone-800 p-5 shadow-sm">
+          <div class="bg-[#14110f] rounded-2xl border border-stone-800 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-extrabold text-white text-sm uppercase tracking-wider flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Scrap Vendors & Foundries Ledger
+                <span class="w-2.5 h-2.5 rounded-full bg-[#c86432]"></span> Scrap Vendors & Foundries Ledger
               </h3>
-              <button onclick="switchTab('tab-khata')" class="text-xs font-bold text-amber-400 hover:underline">Full Khata &rarr;</button>
+              <button onclick="switchTab('tab-khata')" class="text-xs font-bold text-[#e28b49] hover:underline">Full Khata &rarr;</button>
             </div>
             <div id="dashPartiesList" class="divide-y divide-stone-800">
               <p class="text-xs text-stone-500 py-6 text-center">No trading partners added yet.</p>
@@ -276,29 +283,29 @@
       <!-- ================= 2. TAB: PVC WIRE RECYCLING & YIELD CALCULATOR ================= -->
       <section id="tab-recycling" class="tab-pane hidden space-y-6">
         
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-stone-900 p-4 rounded-2xl border border-stone-800">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#14110f] p-4 rounded-2xl border border-stone-800">
           <div>
             <h2 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">PVC Wire Recycling & Copper Recovery</h2>
             <p class="text-xs text-stone-400">Stripping yield calculation, pure copper extraction vs PVC plastic regrind valuation.</p>
           </div>
-          <button onclick="openBatchModal()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-stone-950 font-black text-xs uppercase rounded-xl shadow-md">
+          <button onclick="openBatchModal()" class="px-4 py-2 bg-gradient-to-r from-[#d97736] to-[#b87333] text-black font-black text-xs uppercase rounded-xl shadow-md">
             + New Recycling Batch
           </button>
         </div>
 
-        <!-- Recycling Yield Interactive Explainer / Formula Cards -->
+        <!-- Recycling Yield Explainer Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
-            <span class="text-[10px] font-mono text-amber-400 uppercase font-bold">1. Pure Copper Scrap Extraction</span>
+          <div class="bg-[#14110f] border border-[#b87333]/30 rounded-2xl p-4">
+            <span class="text-[10px] font-mono text-[#e28b49] uppercase font-bold">1. Pure Copper Scrap Extraction</span>
             <div class="text-lg font-black text-white mt-1">55% - 68% Recovery</div>
             <p class="text-xs text-stone-400 mt-1">Stripped from house wiring, armature cables, and industrial flexible PVC wires.</p>
           </div>
-          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+          <div class="bg-[#14110f] border border-stone-800 rounded-2xl p-4">
             <span class="text-[10px] font-mono text-sky-400 uppercase font-bold">2. PVC Plastic Sheath Granules</span>
             <div class="text-lg font-black text-white mt-1">30% - 42% Yield</div>
             <p class="text-xs text-stone-400 mt-1">Recycled into PVC granules and regrind for plastic pipe and footwear industries.</p>
           </div>
-          <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4">
+          <div class="bg-[#14110f] border border-stone-800 rounded-2xl p-4">
             <span class="text-[10px] font-mono text-rose-400 uppercase font-bold">3. Burning & Dust Slag Loss</span>
             <div class="text-lg font-black text-white mt-1">1% - 3% Loss</div>
             <p class="text-xs text-stone-400 mt-1">Deducted locally to maintain 100% material balance precision.</p>
@@ -306,14 +313,14 @@
         </div>
 
         <!-- Wire Batches Log Table -->
-        <div class="bg-stone-900 rounded-2xl border border-stone-800 overflow-hidden shadow-sm">
+        <div class="bg-[#14110f] rounded-2xl border border-stone-800 overflow-hidden shadow-sm">
           <div class="p-4 border-b border-stone-800 flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-stone-300">Wire Recycling Batches History</h3>
-            <span id="batchCountBadge" class="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">0 Batches</span>
+            <span id="batchCountBadge" class="text-xs font-mono font-bold text-[#e28b49] bg-[#b87333]/10 px-2 py-0.5 rounded border border-[#b87333]/30">0 Batches</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-stone-950 text-stone-400 font-bold uppercase tracking-wider border-b border-stone-800">
+              <thead class="bg-black text-stone-400 font-bold uppercase tracking-wider border-b border-stone-800">
                 <tr>
                   <th class="p-3.5">Batch Code & Date</th>
                   <th class="p-3.5">Wire Type</th>
@@ -342,15 +349,15 @@
       <section id="tab-khata" class="tab-pane hidden space-y-6">
         
         <!-- Khata Header with Filters & Search -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-stone-900 p-4 rounded-2xl border border-stone-800">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#14110f] p-4 rounded-2xl border border-stone-800">
           <div class="flex items-center gap-2">
-            <button id="khataFilterAll" onclick="setKhataFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-stone-950 uppercase">All Parties</button>
+            <button id="khataFilterAll" onclick="setKhataFilter('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#b87333] text-black uppercase">All Parties</button>
             <button id="khataFilterSuppliers" onclick="setKhataFilter('supplier')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 uppercase">Scrap Vendors</button>
             <button id="khataFilterCustomers" onclick="setKhataFilter('customer')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-800 text-stone-300 hover:bg-stone-700 uppercase">Foundries / Buyers</button>
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" id="partySearchInput" placeholder="Search supplier or phone..." class="px-3 py-1.5 border border-stone-800 rounded-xl text-xs bg-stone-950 text-stone-100 flex-1 sm:w-60 focus:outline-none focus:border-amber-500">
-            <button onclick="openPartyModal()" class="px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 text-stone-950 font-bold text-xs rounded-xl uppercase whitespace-nowrap">
+            <input type="text" id="partySearchInput" placeholder="Search supplier or phone..." class="px-3 py-1.5 border border-stone-800 rounded-xl text-xs bg-black text-stone-100 flex-1 sm:w-60 focus:outline-none focus:border-[#c86432]">
+            <button onclick="openPartyModal()" class="px-3.5 py-1.5 bg-gradient-to-r from-[#d97736] to-[#b87333] text-black font-black text-xs rounded-xl uppercase whitespace-nowrap">
               + New Party
             </button>
           </div>
@@ -360,10 +367,10 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 min-h-[520px]">
           
           <!-- Left: Party List -->
-          <div class="md:col-span-5 lg:col-span-4 bg-stone-900 rounded-2xl border border-stone-800 p-3 flex flex-col h-[600px]">
+          <div class="md:col-span-5 lg:col-span-4 bg-[#14110f] rounded-2xl border border-stone-800 p-3 flex flex-col h-[600px]">
             <div class="p-2 border-b border-stone-800 flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Metal Trading Accounts</span>
-              <span id="partyListCountBadge" class="text-[11px] bg-stone-800 px-2 py-0.5 rounded-full font-bold text-amber-400">0</span>
+              <span id="partyListCountBadge" class="text-[11px] bg-stone-800 px-2 py-0.5 rounded-full font-bold text-[#e28b49]">0</span>
             </div>
             <div id="partiesContainer" class="flex-1 overflow-y-auto divide-y divide-stone-800 pr-1 mt-1">
               <!-- Dynamically populated -->
@@ -371,9 +378,9 @@
           </div>
 
           <!-- Right: Selected Party Ledger / Transactions -->
-          <div id="partyLedgerDetail" class="md:col-span-7 lg:col-span-8 bg-stone-900 rounded-2xl border border-stone-800 p-6 flex flex-col justify-between">
+          <div id="partyLedgerDetail" class="md:col-span-7 lg:col-span-8 bg-[#14110f] rounded-2xl border border-stone-800 p-6 flex flex-col justify-between">
             <div id="ledgerEmptyState" class="h-full flex flex-col items-center justify-center text-center p-8">
-              <div class="w-16 h-16 rounded-2xl bg-stone-800 text-amber-400 flex items-center justify-center text-3xl mb-3 border border-stone-700">
+              <div class="w-16 h-16 rounded-2xl bg-stone-900 text-[#e28b49] flex items-center justify-center text-3xl mb-3 border border-[#b87333]/30">
                 ⚖️
               </div>
               <h4 class="font-bold text-white text-base">Select a Scrap Supplier or Foundry</h4>
@@ -387,7 +394,7 @@
                 <div>
                   <div class="flex items-center gap-2">
                     <h3 id="activePartyName" class="text-lg font-black text-white uppercase">--</h3>
-                    <span id="activePartyTypeBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">Scrap Vendor</span>
+                    <span id="activePartyTypeBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#b87333]/15 text-[#e28b49] border border-[#b87333]/40">Scrap Vendor</span>
                   </div>
                   <p id="activePartyPhone" class="text-xs text-stone-400 mt-0.5 font-mono">Mobile: --</p>
                   <p id="activePartyGstin" class="text-xs text-stone-400 font-mono">GSTIN: --</p>
@@ -403,18 +410,18 @@
 
               <!-- Transaction Action Buttons -->
               <div class="grid grid-cols-2 gap-3">
-                <button onclick="openTxModal('gave')" class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs uppercase shadow-sm flex items-center justify-center gap-2">
+                <button onclick="openTxModal('gave')" class="py-3 px-4 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-black text-xs uppercase shadow-sm flex items-center justify-center gap-2">
                   <span>🔴 You Gave / Paid (Udhar)</span>
                 </button>
-                <button onclick="openTxModal('got')" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase shadow-sm flex items-center justify-center gap-2">
+                <button onclick="openTxModal('got')" class="py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs uppercase shadow-sm flex items-center justify-center gap-2">
                   <span>🟢 You Received Metal / Cash (Jama)</span>
                 </button>
               </div>
 
               <!-- Transaction Ledger Table -->
-              <div class="flex-1 overflow-y-auto border border-stone-800 rounded-xl bg-stone-950/50">
+              <div class="flex-1 overflow-y-auto border border-stone-800 rounded-xl bg-black/50">
                 <table class="w-full text-left text-xs">
-                  <thead class="bg-stone-950 text-stone-400 font-bold uppercase tracking-wider sticky top-0 border-b border-stone-800">
+                  <thead class="bg-black text-stone-400 font-bold uppercase tracking-wider sticky top-0 border-b border-stone-800">
                     <tr>
                       <th class="p-3">Date</th>
                       <th class="p-3">Weight (KG) / Rate</th>
@@ -438,37 +445,38 @@
 
       </section>
 
-      <!-- ================= 4. TAB: METAL GST INVOICES ================= -->
+      <!-- ================= 4. TAB: METAL GST INVOICES & COMBINED E-WAY ================= -->
       <section id="tab-invoices" class="tab-pane hidden space-y-6">
         
         <!-- Invoices Header -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-stone-900 p-4 rounded-2xl border border-stone-800">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#14110f] p-4 rounded-2xl border border-stone-800">
           <div>
             <h2 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">Metal Scrap GST Tax Invoices</h2>
-            <p class="text-xs text-stone-400">Generate, print, and track GST invoices for HSN 7404 (Copper Scrap) and HSN 3915 (PVC Plastic Scrap).</p>
+            <p class="text-xs text-stone-400">Generate GST bill + E-Way Bill together, print invoices, download slips, and share on WhatsApp.</p>
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" id="invoiceSearchInput" placeholder="Search bill no or buyer..." class="px-3 py-1.5 border border-stone-800 rounded-xl text-xs bg-stone-950 text-stone-100 sm:w-60 focus:outline-none focus:border-amber-500">
-            <button onclick="openInvoiceModal()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 text-stone-950 font-black text-xs uppercase rounded-xl shadow-xs whitespace-nowrap">
-              + Create Metal GST Bill
+            <input type="text" id="invoiceSearchInput" placeholder="Search bill no or buyer..." class="px-3 py-1.5 border border-stone-800 rounded-xl text-xs bg-black text-stone-100 sm:w-60 focus:outline-none focus:border-[#c86432]">
+            <button onclick="openInvoiceModal()" class="px-4 py-2 bg-gradient-to-r from-[#d97736] to-[#b87333] hover:from-[#e28b49] hover:to-[#c86432] text-black font-black text-xs uppercase rounded-xl shadow-md whitespace-nowrap">
+              + Create GST & E-Way Bill
             </button>
           </div>
         </div>
 
-        <!-- Invoices List Table -->
-        <div class="bg-stone-900 rounded-2xl border border-stone-800 overflow-hidden shadow-xs">
+        <!-- Invoices List Table with Download & Share Actions -->
+        <div class="bg-[#14110f] rounded-2xl border border-stone-800 overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-stone-950 text-stone-400 font-bold uppercase tracking-wider border-b border-stone-800">
+              <thead class="bg-black text-stone-400 font-bold uppercase tracking-wider border-b border-stone-800">
                 <tr>
                   <th class="p-3.5">Invoice #</th>
                   <th class="p-3.5">Date</th>
                   <th class="p-3.5">Buyer & GSTIN</th>
+                  <th class="p-3.5">Linked E-Way</th>
                   <th class="p-3.5 text-right">Taxable Amt</th>
-                  <th class="p-3.5 text-right">GST (18%)</th>
                   <th class="p-3.5 text-right">Grand Total</th>
-                  <th class="p-3.5 text-center">Status</th>
-                  <th class="p-3.5 text-center">Actions</th>
+                  <th class="p-3.5 text-center">Print / Download</th>
+                  <th class="p-3.5 text-center">Share</th>
+                  <th class="p-3.5 text-center">Delete</th>
                 </tr>
               </thead>
               <tbody id="invoicesTableBody" class="divide-y divide-stone-800 font-mono">
@@ -477,37 +485,37 @@
             </table>
           </div>
           <div id="invoicesEmptyState" class="p-8 text-center text-xs text-stone-500">
-            No metal GST invoices generated yet. Click "+ Create Metal GST Bill" to create your first invoice.
+            No metal GST invoices generated yet. Click "+ Create GST & E-Way Bill" to generate your first invoice.
           </div>
         </div>
 
       </section>
 
-      <!-- ================= 5. TAB: E-WAY BILLS ================= -->
+      <!-- ================= 5. TAB: E-WAY BILLS (GENERATE, DOWNLOAD, SHARE) ================= -->
       <section id="tab-eway" class="tab-pane hidden space-y-6">
         
         <!-- E-Way Header -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-stone-900 p-4 rounded-2xl border border-stone-800">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#14110f] p-4 rounded-2xl border border-stone-800">
           <div>
             <h2 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">E-Way Bills (Form GST EWB-01)</h2>
-            <p class="text-xs text-stone-400">Road transportation passes for copper scrap and PVC wire consignments above ₹50,000.</p>
+            <p class="text-xs text-stone-400">Road transportation passes. Generate, download official slips, and share via WhatsApp to truck drivers.</p>
           </div>
-          <button onclick="openEwayModal()" class="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-black text-xs uppercase rounded-xl shadow-xs">
-            + Generate E-Way Pass
+          <button onclick="openEwayModal()" class="px-4 py-2 bg-gradient-to-r from-[#d97736] to-[#b87333] hover:from-[#e28b49] hover:to-[#c86432] text-black font-black text-xs uppercase rounded-xl shadow-md">
+            + Generate Standalone E-Way
           </button>
         </div>
 
         <!-- E-Way Information Card -->
-        <div class="bg-stone-950 border border-stone-800 rounded-2xl p-4 text-xs space-y-1">
-          <div class="font-bold text-amber-400 uppercase tracking-wide">Scrap Cargo Movement Regulations:</div>
-          <p class="text-stone-300">Mandatory for all copper scrap and wire loads exceeding ₹50,000 in value. 1 Day validity per 200 KM distance.</p>
+        <div class="bg-black border border-[#b87333]/30 rounded-2xl p-4 text-xs space-y-1">
+          <div class="font-bold text-[#e28b49] uppercase tracking-wide">Scrap Cargo Movement Regulations (Rule 138):</div>
+          <p class="text-stone-300">Har scrap load jo ₹50,000 se zyada ka ho uske sath E-Way bill anivarya hai. 1 din ki validity har 200 KM par di jati hai.</p>
         </div>
 
         <!-- E-Way Bills List Table -->
-        <div class="bg-stone-900 rounded-2xl border border-stone-800 overflow-hidden shadow-xs">
+        <div class="bg-[#14110f] rounded-2xl border border-stone-800 overflow-hidden shadow-xs">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead class="bg-stone-950 text-stone-400 font-bold uppercase tracking-wider border-b border-stone-800">
+              <thead class="bg-black text-stone-400 font-bold uppercase tracking-wider border-b border-stone-800">
                 <tr>
                   <th class="p-3.5">E-Way Bill No.</th>
                   <th class="p-3.5">Doc Ref</th>
@@ -515,8 +523,10 @@
                   <th class="p-3.5">Lorry / Vehicle</th>
                   <th class="p-3.5 text-right">Distance</th>
                   <th class="p-3.5">Validity</th>
-                  <th class="p-3.5 text-right">Consignment Value</th>
-                  <th class="p-3.5 text-center">Print Official Slip</th>
+                  <th class="p-3.5 text-right">Value (₹)</th>
+                  <th class="p-3.5 text-center">Print / Download</th>
+                  <th class="p-3.5 text-center">Share</th>
+                  <th class="p-3.5 text-center">Delete</th>
                 </tr>
               </thead>
               <tbody id="ewayTableBody" class="divide-y divide-stone-800 font-mono">
@@ -525,7 +535,7 @@
             </table>
           </div>
           <div id="ewayEmptyState" class="p-8 text-center text-xs text-stone-500">
-            No E-Way bills generated yet. Create one directly or link from any existing GST bill.
+            No E-Way bills generated yet. Create a GST bill above to auto-generate E-Way bills.
           </div>
         </div>
 
@@ -534,80 +544,83 @@
       <!-- ================= 6. TAB: PLANT PROFILE & SETTINGS ================= -->
       <section id="tab-profile" class="tab-pane hidden space-y-6">
         
-        <div class="bg-stone-900 rounded-2xl border border-stone-800 p-6 max-w-3xl mx-auto shadow-sm">
-          <div class="border-b border-stone-800 pb-4 mb-6">
-            <h2 class="text-lg font-black text-white uppercase tracking-wider">A.K. Metal Industries - Business Profile</h2>
-            <p class="text-xs text-stone-400 mt-1">Official GSTIN, Plant address, and Bank details for tax invoices and e-way logistics.</p>
+        <div class="bg-[#14110f] rounded-2xl border border-[#b87333]/30 p-6 max-w-3xl mx-auto shadow-sm">
+          <div class="border-b border-stone-800 pb-4 mb-6 flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-black text-white uppercase tracking-wider">A.K. Metal Industries - Business Profile</h2>
+              <p class="text-xs text-stone-400 mt-1">Official GSTIN, Plant address, and Bank details for tax invoices and e-way logistics.</p>
+            </div>
+            <img src="https://trumpledroidweb.github.io/userimages/logo.png" alt="Logo" class="w-12 h-12 object-contain rounded-lg border border-[#b87333]/40 bg-black/60 p-1">
           </div>
 
           <form id="businessProfileForm" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Company / Trade Name *</label>
-                <input type="text" id="profBusinessName" required class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm focus:border-amber-500" value="A.K. METAL INDUSTRIES">
+                <input type="text" id="profBusinessName" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm focus:border-[#c86432]" value="A.K. METAL INDUSTRIES">
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase text-stone-400 mb-1">GSTIN Number *</label>
-                <input type="text" id="profGstin" required maxlength="15" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm font-mono uppercase focus:border-amber-500" placeholder="07AAAAA0000A1Z5">
+                <input type="text" id="profGstin" required maxlength="15" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm font-mono uppercase focus:border-[#c86432]" placeholder="07AAAAA0000A1Z5">
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Plant / Office Phone *</label>
-                <input type="tel" id="profPhone" required class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="9812345678">
+                <input type="tel" id="profPhone" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="9812345678">
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Business Email</label>
-                <input type="email" id="profEmail" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="contact@akmetals.in">
+                <input type="email" id="profEmail" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="contact@akmetals.in">
               </div>
             </div>
 
             <div>
               <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Factory & Plant Address *</label>
-              <textarea id="profAddress" required rows="2" class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="Plot No. 42, Metal & Scrap Recycling Industrial Area"></textarea>
+              <textarea id="profAddress" required rows="2" class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="Plot No. 42, Metal & Scrap Recycling Industrial Area"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label class="block text-xs font-bold uppercase text-stone-400 mb-1">State *</label>
-                <input type="text" id="profState" required class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="Delhi">
+                <input type="text" id="profState" required class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="Delhi">
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase text-stone-400 mb-1">State Code (GST)</label>
-                <input type="text" id="profStateCode" maxlength="2" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm font-mono" placeholder="07">
+                <input type="text" id="profStateCode" maxlength="2" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm font-mono" placeholder="07">
               </div>
               <div>
                 <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Weighbridge Yard</label>
-                <input type="text" id="profPlantLocation" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="Scale Yard 1">
+                <input type="text" id="profPlantLocation" class="w-full px-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="Scale Yard 1">
               </div>
             </div>
 
             <!-- Bank & Payment Details -->
             <div class="pt-4 border-t border-stone-800">
-              <h4 class="text-xs font-bold uppercase text-amber-400 tracking-wider mb-3">Bank Details for Metal Invoices</h4>
+              <h4 class="text-xs font-bold uppercase text-[#e28b49] tracking-wider mb-3">Bank Details for Metal Invoices</h4>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label class="block text-xs text-stone-400 mb-1">Bank Name</label>
-                  <input type="text" id="profBankName" class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs" placeholder="State Bank of India">
+                  <input type="text" id="profBankName" class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs" placeholder="State Bank of India">
                 </div>
                 <div>
                   <label class="block text-xs text-stone-400 mb-1">Account Number</label>
-                  <input type="text" id="profAccountNo" class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-mono" placeholder="38900000000">
+                  <input type="text" id="profAccountNo" class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-mono" placeholder="38900000000">
                 </div>
                 <div>
                   <label class="block text-xs text-stone-400 mb-1">IFSC Code</label>
-                  <input type="text" id="profIfsc" class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-mono uppercase" placeholder="SBIN0001234">
+                  <input type="text" id="profIfsc" class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-mono uppercase" placeholder="SBIN0001234">
                 </div>
               </div>
               <div class="mt-3">
                 <label class="block text-xs text-stone-400 mb-1">UPI ID for Quick Settlement</label>
-                <input type="text" id="profUpi" class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs" placeholder="akmetals@sbi">
+                <input type="text" id="profUpi" class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs" placeholder="akmetals@sbi">
               </div>
             </div>
 
             <div class="pt-4 flex justify-end">
-              <button type="submit" id="saveProfileBtn" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 text-stone-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-md">
+              <button type="submit" id="saveProfileBtn" class="px-6 py-2.5 bg-gradient-to-r from-[#d97736] to-[#b87333] text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-md">
                 Save Plant Profile
               </button>
             </div>
@@ -620,24 +633,24 @@
     </main>
 
     <!-- Mobile Bottom Navigation Bar -->
-    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-stone-950 border-t border-stone-800 flex justify-around p-2 z-30">
-      <button onclick="switchTab('tab-dashboard')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-amber-400">
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-black/95 border-t border-[#b87333]/30 flex justify-around p-2 z-30 backdrop-blur-md">
+      <button onclick="switchTab('tab-dashboard')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-[#e28b49]">
         <span class="text-base">📊</span>
         <span>Home</span>
       </button>
-      <button onclick="switchTab('tab-recycling')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-amber-400">
+      <button onclick="switchTab('tab-recycling')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-[#e28b49]">
         <span class="text-base">⚡</span>
         <span>Wire Yield</span>
       </button>
-      <button onclick="switchTab('tab-khata')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-amber-400">
+      <button onclick="switchTab('tab-khata')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-[#e28b49]">
         <span class="text-base">📖</span>
         <span>Khata</span>
       </button>
-      <button onclick="switchTab('tab-invoices')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-amber-400">
+      <button onclick="switchTab('tab-invoices')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-[#e28b49]">
         <span class="text-base">🧾</span>
-        <span>Bills</span>
+        <span>Bills & E-Way</span>
       </button>
-      <button onclick="switchTab('tab-profile')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-amber-400">
+      <button onclick="switchTab('tab-profile')" class="flex flex-col items-center text-[10px] font-bold text-stone-400 hover:text-[#e28b49]">
         <span class="text-base">⚙️</span>
         <span>Plant</span>
       </button>
@@ -648,13 +661,13 @@
   <!-- ================= MODALS ================= -->
 
   <!-- 1. PVC WIRE RECYCLING BATCH MODAL (DETERMINISTIC YIELD CALCULATION) -->
-  <div id="batchModal" class="fixed inset-0 bg-stone-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-xl p-5 sm:p-6 shadow-2xl my-auto">
+  <div id="batchModal" class="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-[#14110f] border border-[#b87333]/40 rounded-2xl w-full max-w-xl p-5 sm:p-6 shadow-2xl my-auto">
       
       <div class="flex items-center justify-between pb-3 border-b border-stone-800">
         <div>
           <h3 class="font-black text-white text-base uppercase tracking-wider">Process PVC Wire Recycling Batch</h3>
-          <p class="text-xs text-amber-400">A.K. Metal Industries Yield & Valuation Engine</p>
+          <p class="text-xs text-[#e28b49]">A.K. Metal Industries Yield & Valuation Engine</p>
         </div>
         <button onclick="closeModal('batchModal')" class="text-stone-400 hover:text-white text-2xl font-bold">&times;</button>
       </div>
@@ -664,17 +677,17 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Batch Code *</label>
-            <input type="text" id="batchCodeInput" required class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-mono font-bold text-amber-400" placeholder="BATCH-2025-01">
+            <input type="text" id="batchCodeInput" required class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-mono font-bold text-[#e28b49]" placeholder="BATCH-2025-01">
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Batch Date *</label>
-            <input type="date" id="batchDateInput" required class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-100">
+            <input type="date" id="batchDateInput" required class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs text-stone-100">
           </div>
         </div>
 
         <div>
           <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Wire Material Grade *</label>
-          <select id="batchMaterialSelect" class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-semibold text-stone-100">
+          <select id="batchMaterialSelect" class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-semibold text-stone-100">
             <option value="Single Core Industrial House Wire">Single Core Industrial House Wire (PVC Insulated)</option>
             <option value="Multi-Strand Flexible Copper Cable">Multi-Strand Flexible Copper Cable</option>
             <option value="Armoured Power Copper Cable">Armoured Power Copper Cable (Heavy Sheath)</option>
@@ -685,35 +698,35 @@
         <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Gross Wire (KG) *</label>
-            <input type="number" id="batchGrossWeight" min="1" step="0.5" required class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-mono font-bold text-white text-right" placeholder="1000">
+            <input type="number" id="batchGrossWeight" min="1" step="0.5" required class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-mono font-bold text-white text-right" placeholder="1000">
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Copper Yield % *</label>
-            <input type="number" id="batchCopperYieldPct" min="10" max="95" step="0.5" required class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-mono font-bold text-amber-400 text-right" value="62">
+            <input type="number" id="batchCopperYieldPct" min="10" max="95" step="0.5" required class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-mono font-bold text-[#e28b49] text-right" value="62">
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">PVC Yield % *</label>
-            <input type="number" id="batchPvcYieldPct" min="5" max="85" step="0.5" required class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-mono font-bold text-sky-400 text-right" value="36">
+            <input type="number" id="batchPvcYieldPct" min="5" max="85" step="0.5" required class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-mono font-bold text-sky-400 text-right" value="36">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Copper Spot Rate (₹/KG)</label>
-            <input type="number" id="batchCopperRate" min="100" step="1" required class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-mono font-bold text-amber-400 text-right" value="785">
+            <input type="number" id="batchCopperRate" min="100" step="1" required class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-mono font-bold text-[#e28b49] text-right" value="785">
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">PVC Regrind Rate (₹/KG)</label>
-            <input type="number" id="batchPvcRate" min="5" step="0.5" required class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs font-mono font-bold text-sky-400 text-right" value="42">
+            <input type="number" id="batchPvcRate" min="5" step="0.5" required class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs font-mono font-bold text-sky-400 text-right" value="42">
           </div>
         </div>
 
         <!-- Calculated Live Result Box -->
-        <div class="bg-stone-950 border border-stone-800 rounded-xl p-3.5 space-y-2 text-xs">
+        <div class="bg-black border border-stone-800 rounded-xl p-3.5 space-y-2 text-xs">
           <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Calculated Yield & Valuation Output:</div>
           <div class="flex justify-between items-center text-stone-300">
             <span>Net Pure Copper Scrap:</span>
-            <span id="batchCalcCopperKg" class="font-mono font-bold text-amber-400 text-sm">0.00 KG</span>
+            <span id="batchCalcCopperKg" class="font-mono font-bold text-[#e28b49] text-sm">0.00 KG</span>
           </div>
           <div class="flex justify-between items-center text-stone-300">
             <span>Net PVC Regrind Granules:</span>
@@ -731,12 +744,12 @@
 
         <div>
           <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Weighbridge / Lot Notes</label>
-          <input type="text" id="batchNotesInput" class="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-100" placeholder="e.g., Lorry DL-01-AB-1234 lot from scrap depot">
+          <input type="text" id="batchNotesInput" class="w-full px-3 py-2 rounded-xl bg-black border border-stone-800 text-xs text-stone-100" placeholder="e.g., Lorry DL-01-AB-1234 lot from scrap depot">
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-stone-800">
-          <button type="button" onclick="closeModal('batchModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-800 rounded-xl">Cancel</button>
-          <button type="submit" id="saveBatchBtn" class="px-5 py-2 text-xs font-black uppercase text-stone-950 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl shadow-md">
+          <button type="button" onclick="closeModal('batchModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-900 rounded-xl">Cancel</button>
+          <button type="submit" id="saveBatchBtn" class="px-5 py-2 text-xs font-black uppercase text-black bg-gradient-to-r from-[#d97736] to-[#b87333] rounded-xl shadow-md">
             Save Recycling Batch
           </button>
         </div>
@@ -746,8 +759,8 @@
   </div>
 
   <!-- 2. ADD / EDIT TRADING PARTY MODAL -->
-  <div id="partyModal" class="fixed inset-0 bg-stone-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-md p-6 shadow-2xl">
+  <div id="partyModal" class="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#14110f] border border-[#b87333]/40 rounded-2xl w-full max-w-md p-6 shadow-2xl">
       <div class="flex items-center justify-between pb-3 border-b border-stone-800">
         <h3 id="partyModalTitle" class="font-black text-white text-base uppercase">Add Scrap Trading Partner</h3>
         <button onclick="closeModal('partyModal')" class="text-stone-400 hover:text-white text-xl font-bold">&times;</button>
@@ -756,27 +769,27 @@
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Partner Type</label>
           <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 p-2.5 border border-stone-800 rounded-xl cursor-pointer has-checked:border-amber-500 has-checked:bg-amber-500/10">
-              <input type="radio" name="partyType" value="supplier" checked class="text-amber-500">
+            <label class="flex items-center gap-2 p-2.5 border border-stone-800 rounded-xl cursor-pointer has-checked:border-[#c86432] has-checked:bg-[#b87333]/15">
+              <input type="radio" name="partyType" value="supplier" checked class="text-[#c86432]">
               <span class="text-xs font-bold text-white">Scrap Vendor (Vyapari)</span>
             </label>
-            <label class="flex items-center gap-2 p-2.5 border border-stone-800 rounded-xl cursor-pointer has-checked:border-amber-500 has-checked:bg-amber-500/10">
-              <input type="radio" name="partyType" value="customer" class="text-amber-500">
+            <label class="flex items-center gap-2 p-2.5 border border-stone-800 rounded-xl cursor-pointer has-checked:border-[#c86432] has-checked:bg-[#b87333]/15">
+              <input type="radio" name="partyType" value="customer" class="text-[#c86432]">
               <span class="text-xs font-bold text-white">Foundry / Buyer</span>
             </label>
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Company / Scrap Yard Name *</label>
-          <input type="text" id="partyNameInput" required class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="e.g., Mahadev Metal Scrap Works">
+          <input type="text" id="partyNameInput" required class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="e.g., Mahadev Metal Scrap Works">
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Mobile Phone (For WhatsApp Reminders) *</label>
-          <input type="tel" id="partyPhoneInput" required class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm font-mono" placeholder="9812345678">
+          <input type="tel" id="partyPhoneInput" required class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm font-mono" placeholder="9812345678">
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Primary Material Handled</label>
-          <select id="partyMaterialInput" class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-xs">
+          <select id="partyMaterialInput" class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-xs">
             <option value="PVC Insulated Copper Wire Scrap">PVC Insulated Copper Wire Scrap</option>
             <option value="Heavy Copper Scrap (Berry / Birch)">Heavy Copper Scrap (Berry / Birch)</option>
             <option value="Copper Armature & Motor Scrap">Copper Armature & Motor Scrap</option>
@@ -785,23 +798,23 @@
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">GSTIN Number (Optional)</label>
-          <input type="text" id="partyGstinInput" maxlength="15" class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm font-mono uppercase" placeholder="07BBBBB1111B1Z2">
+          <input type="text" id="partyGstinInput" maxlength="15" class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm font-mono uppercase" placeholder="07BBBBB1111B1Z2">
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">State / Scrap Yard Location</label>
-          <input type="text" id="partyStateInput" class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-stone-100 text-sm" placeholder="Delhi / Haryana / Rajasthan">
+          <input type="text" id="partyStateInput" class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-stone-100 text-sm" placeholder="Delhi / Haryana / Rajasthan">
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('partyModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-800 rounded-xl">Cancel</button>
-          <button type="submit" id="savePartyBtn" class="px-5 py-2 text-xs font-black uppercase text-stone-950 bg-amber-500 hover:bg-amber-400 rounded-xl shadow-xs">Save Account</button>
+          <button type="button" onclick="closeModal('partyModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-900 rounded-xl">Cancel</button>
+          <button type="submit" id="savePartyBtn" class="px-5 py-2 text-xs font-black uppercase text-black bg-[#b87333] hover:bg-[#c86432] rounded-xl shadow-xs">Save Account</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- 3. RECORD KHATA TRANSACTION MODAL WITH PRIVATE IMAGE WEIGHBRIDGE SLIP -->
-  <div id="txModal" class="fixed inset-0 bg-stone-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-md p-6 shadow-2xl my-auto">
+  <div id="txModal" class="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#14110f] border border-[#b87333]/40 rounded-2xl w-full max-w-md p-6 shadow-2xl my-auto">
       <div class="flex items-center justify-between pb-3 border-b border-stone-800">
         <h3 id="txModalTitle" class="font-black text-white text-base uppercase">Record Metal Transaction</h3>
         <button onclick="closeModal('txModal')" class="text-stone-400 hover:text-white text-xl font-bold">&times;</button>
@@ -812,56 +825,56 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Weight (KG)</label>
-            <input type="number" id="txWeightInput" step="0.1" class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-sm font-mono text-right" placeholder="e.g. 450">
+            <input type="number" id="txWeightInput" step="0.1" class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-sm font-mono text-right" placeholder="e.g. 450">
           </div>
           <div>
             <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Rate / KG (₹)</label>
-            <input type="number" id="txRateInput" step="0.5" class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-sm font-mono text-right" placeholder="e.g. 785">
+            <input type="number" id="txRateInput" step="0.5" class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-sm font-mono text-right" placeholder="e.g. 785">
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Total Transaction Amount (₹) *</label>
           <div class="relative">
-            <span class="absolute left-3.5 top-2.5 text-lg font-bold text-amber-500">₹</span>
-            <input type="number" id="txAmountInput" step="0.01" min="1" required class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-lg font-mono font-bold text-white focus:border-amber-500" placeholder="0.00">
+            <span class="absolute left-3.5 top-2.5 text-lg font-bold text-[#e28b49]">₹</span>
+            <input type="number" id="txAmountInput" step="0.01" min="1" required class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-black border border-stone-800 text-lg font-mono font-bold text-white focus:border-[#c86432]" placeholder="0.00">
           </div>
         </div>
 
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Transaction Date</label>
-          <input type="date" id="txDateInput" required class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-100">
+          <input type="date" id="txDateInput" required class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-xs text-stone-100">
         </div>
 
         <div>
           <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Material / Weighbridge Slip Note</label>
-          <input type="text" id="txNoteInput" class="w-full px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-800 text-xs text-stone-100" placeholder="e.g. 450 KG PVC wire scrap / Bank transfer">
+          <input type="text" id="txNoteInput" class="w-full px-3.5 py-2 rounded-xl bg-black border border-stone-800 text-xs text-stone-100" placeholder="e.g. 450 KG PVC wire scrap / Bank transfer">
         </div>
 
         <!-- Private Image Slip Upload (Weighbridge Slip / Truck Photo) -->
-        <div class="bg-stone-950 border border-stone-800 p-3 rounded-xl space-y-2">
-          <label class="block text-[11px] font-bold uppercase text-amber-400">Upload Weighbridge Slip / Quality Inspection Photo</label>
+        <div class="bg-black border border-stone-800 p-3 rounded-xl space-y-2">
+          <label class="block text-[11px] font-bold uppercase text-[#e28b49]">Upload Weighbridge Slip / Quality Inspection Photo</label>
           <input type="file" id="txSlipFileInput" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-stone-400 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-stone-800 file:text-stone-200 hover:file:bg-stone-700">
           <input type="hidden" id="txSlipImageId" value="">
           <div id="txUploadStatus" class="text-[11px] text-stone-500">Attach photo under 200 KB for plant archives.</div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('txModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-800 rounded-xl">Cancel</button>
-          <button type="submit" id="saveTxBtn" class="px-5 py-2 text-xs font-black uppercase text-stone-950 bg-amber-500 rounded-xl shadow-xs">Save Ledger Entry</button>
+          <button type="button" onclick="closeModal('txModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-900 rounded-xl">Cancel</button>
+          <button type="submit" id="saveTxBtn" class="px-5 py-2 text-xs font-black uppercase text-black bg-[#b87333] rounded-xl shadow-xs">Save Ledger Entry</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 4. CREATE METAL GST INVOICE MODAL -->
-  <div id="invoiceModal" class="fixed inset-0 bg-stone-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-4xl p-5 sm:p-6 shadow-2xl my-auto max-h-[94vh] flex flex-col">
+  <!-- 4. CREATE METAL GST INVOICE + INTEGRATED AUTO E-WAY BILL MODAL -->
+  <div id="invoiceModal" class="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-[#14110f] border border-[#b87333]/40 rounded-2xl w-full max-w-4xl p-5 sm:p-6 shadow-2xl my-auto max-h-[94vh] flex flex-col">
       
       <div class="flex items-center justify-between pb-3 border-b border-stone-800">
         <div>
-          <h3 class="font-black text-white text-lg uppercase tracking-wide">Generate Metal GST Tax Invoice</h3>
-          <p class="text-xs text-amber-400">Compliant for Copper Scrap (HSN 7404) & PVC Plastic Scrap (HSN 3915)</p>
+          <h3 class="font-black text-white text-lg uppercase tracking-wide">Generate Metal GST Tax Invoice & E-Way Bill</h3>
+          <p class="text-xs text-[#e28b49]">Compliant for Copper Scrap (HSN 7404) & PVC Scrap (HSN 3915) with automatic E-Way Pass</p>
         </div>
         <button onclick="closeModal('invoiceModal')" class="text-stone-400 hover:text-white text-2xl font-bold">&times;</button>
       </div>
@@ -869,51 +882,51 @@
       <form id="invoiceForm" class="flex-1 overflow-y-auto space-y-4 pr-1 mt-4">
         
         <!-- Top Row: Invoice Meta -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-stone-950 p-3 rounded-xl border border-stone-800">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-black p-3 rounded-xl border border-stone-800">
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Invoice Number *</label>
-            <input type="text" id="invNumberInput" required class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs font-mono font-bold text-amber-400">
+            <input type="text" id="invNumberInput" required class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs font-mono font-bold text-[#e28b49]">
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Invoice Date *</label>
-            <input type="date" id="invDateInput" required class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs text-stone-100">
+            <input type="date" id="invDateInput" required class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs text-stone-100">
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Tax Scheme *</label>
-            <select id="invTaxTypeInput" class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs font-bold text-stone-100">
+            <select id="invTaxTypeInput" class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs font-bold text-stone-100">
               <option value="intra">Intra-State (CGST 9% + SGST 9%)</option>
               <option value="inter">Inter-State (IGST 18%)</option>
             </select>
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase text-stone-400 mb-1">Weighbridge Slip Ref</label>
-            <input type="text" id="invWeighbridgeSlip" class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs font-mono" placeholder="WB-9821">
+            <input type="text" id="invWeighbridgeSlip" class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs font-mono" placeholder="WB-9821">
           </div>
         </div>
 
         <!-- Buyer Information -->
-        <div class="bg-stone-950 p-3.5 rounded-xl border border-stone-800">
+        <div class="bg-black p-3.5 rounded-xl border border-stone-800">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase text-stone-300">Billed To (Customer / Foundry Details)</span>
-            <select id="invPartySelect" class="text-xs border border-amber-500/40 bg-stone-900 rounded-lg px-2 py-1 text-amber-400 font-semibold">
+            <select id="invPartySelect" class="text-xs border border-[#b87333]/50 bg-[#14110f] rounded-lg px-2 py-1 text-[#e28b49] font-semibold">
               <option value="">-- Choose Existing Party --</option>
             </select>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <input type="text" id="invPartyName" required placeholder="Foundry / Buyer Name *" class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs text-stone-100">
+              <input type="text" id="invPartyName" required placeholder="Foundry / Buyer Name *" class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs text-stone-100">
             </div>
             <div>
-              <input type="text" id="invPartyPhone" placeholder="Mobile Number" class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs text-stone-100">
+              <input type="text" id="invPartyPhone" placeholder="Mobile Number (For WhatsApp)" class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs text-stone-100">
             </div>
             <div>
-              <input type="text" id="invPartyGstin" maxlength="15" placeholder="Buyer GSTIN (15 Digits)" class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs font-mono uppercase text-amber-400">
+              <input type="text" id="invPartyGstin" maxlength="15" placeholder="Buyer GSTIN (15 Digits)" class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs font-mono uppercase text-[#e28b49]">
             </div>
             <div class="sm:col-span-2">
-              <input type="text" id="invPartyAddress" placeholder="Buyer Smelting Yard / Factory Address" class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs text-stone-100">
+              <input type="text" id="invPartyAddress" placeholder="Buyer Smelting Yard / Factory Address" class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs text-stone-100">
             </div>
             <div>
-              <input type="text" id="invPartyState" placeholder="Place of Supply / State" class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs text-stone-100">
+              <input type="text" id="invPartyState" placeholder="Place of Supply / State" class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs text-stone-100">
             </div>
           </div>
         </div>
@@ -922,14 +935,14 @@
         <div>
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold uppercase text-stone-300">Scrap & Metal Line Items</span>
-            <button type="button" onclick="addInvoiceItemRow()" class="text-xs font-bold text-stone-950 bg-amber-500 hover:bg-amber-400 px-3 py-1 rounded-lg uppercase">
+            <button type="button" onclick="addInvoiceItemRow()" class="text-xs font-bold text-black bg-[#e28b49] hover:bg-[#f3a466] px-3 py-1 rounded-lg uppercase">
               + Add Scrap Item
             </button>
           </div>
 
           <div class="overflow-x-auto border border-stone-800 rounded-xl">
             <table class="w-full text-left text-xs" id="invoiceItemsTable">
-              <thead class="bg-stone-950 text-stone-400 font-bold uppercase">
+              <thead class="bg-black text-stone-400 font-bold uppercase">
                 <tr>
                   <th class="p-2.5">Scrap Grade Description</th>
                   <th class="p-2.5 w-24">HSN</th>
@@ -948,32 +961,64 @@
           </div>
         </div>
 
+        <!-- SPECIAL INTEGRATED E-WAY BILL SECTION (MANDATORY REQUIREMENT) -->
+        <div class="bg-gradient-to-r from-black via-[#1b120c] to-black p-4 rounded-xl border border-[#b87333]/50 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" id="autoGenEwayCheck" checked class="w-4 h-4 accent-[#b87333] cursor-pointer">
+              <label for="autoGenEwayCheck" class="text-xs font-black uppercase text-[#e28b49] cursor-pointer">
+                🚚 Auto-Generate E-Way Bill (EWB-01) with this GST Bill
+              </label>
+            </div>
+            <span class="text-[10px] bg-[#b87333]/20 text-[#e28b49] px-2 py-0.5 rounded font-mono font-bold">Rule 138 Compliant</span>
+          </div>
+
+          <div id="autoEwayFields" class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-stone-800">
+            <div>
+              <label class="block text-[11px] font-bold text-stone-300 mb-1">Vehicle / Lorry No. *</label>
+              <input type="text" id="invVehicleNo" class="w-full px-3 py-1.5 rounded-lg bg-black border border-stone-800 text-xs font-mono font-bold text-[#e28b49] uppercase" placeholder="DL01AB1234" value="DL01EA4580">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-stone-300 mb-1">Est. Distance (KM) *</label>
+              <input type="number" id="invDistanceKm" min="1" class="w-full px-3 py-1.5 rounded-lg bg-black border border-stone-800 text-xs font-mono text-white" value="180">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-stone-300 mb-1">Transporter Name</label>
+              <input type="text" id="invTransporterName" class="w-full px-3 py-1.5 rounded-lg bg-black border border-stone-800 text-xs text-white" placeholder="Private Lorry / Self" value="Shree Ram Freight Carriers">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-stone-300 mb-1">Dispatch PIN / Yard</label>
+              <input type="text" id="invDispatchPin" class="w-full px-3 py-1.5 rounded-lg bg-black border border-stone-800 text-xs font-mono text-white" placeholder="110001" value="110042">
+            </div>
+          </div>
+        </div>
+
         <!-- Live Calculation Summary Breakdown -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div>
-            <label class="block text-xs font-medium text-stone-400 mb-1">Terms & Vehicle Transport Details</label>
-            <textarea id="invNotesInput" rows="3" class="w-full px-3 py-1.5 bg-stone-950 border border-stone-800 rounded-lg text-xs text-stone-200" placeholder="1. Goods once sold will not be returned.&#10;2. Weighbridge weight final at our scale yard.&#10;3. Subject to local jurisdiction."></textarea>
+            <label class="block text-xs font-medium text-stone-400 mb-1">Terms & Conditions</label>
+            <textarea id="invNotesInput" rows="3" class="w-full px-3 py-1.5 bg-black border border-stone-800 rounded-lg text-xs text-stone-200" placeholder="1. Goods once sold will not be returned.&#10;2. Weighbridge weight final at our scale yard.&#10;3. Scrap sold under HSN 7404 / 3915."></textarea>
           </div>
-          <div class="bg-stone-950 p-4 rounded-xl border border-stone-800 space-y-2 text-xs">
+          <div class="bg-black p-4 rounded-xl border border-stone-800 space-y-2 text-xs">
             <div class="flex justify-between text-stone-400">
               <span>Taxable Scrap Value:</span>
               <span id="invCalcTaxable" class="font-mono font-bold text-white">₹ 0.00</span>
             </div>
             <div id="invCalcCgstRow" class="flex justify-between text-stone-400">
               <span>CGST (9%):</span>
-              <span id="invCalcCgst" class="font-mono font-semibold text-amber-400">₹ 0.00</span>
+              <span id="invCalcCgst" class="font-mono font-semibold text-[#e28b49]">₹ 0.00</span>
             </div>
             <div id="invCalcSgstRow" class="flex justify-between text-stone-400">
               <span>SGST (9%):</span>
-              <span id="invCalcSgst" class="font-mono font-semibold text-amber-400">₹ 0.00</span>
+              <span id="invCalcSgst" class="font-mono font-semibold text-[#e28b49]">₹ 0.00</span>
             </div>
             <div id="invCalcIgstRow" class="flex justify-between text-stone-400 hidden">
               <span>IGST (18%):</span>
-              <span id="invCalcIgst" class="font-mono font-semibold text-amber-400">₹ 0.00</span>
+              <span id="invCalcIgst" class="font-mono font-semibold text-[#e28b49]">₹ 0.00</span>
             </div>
             <div class="flex justify-between text-stone-400 border-t border-stone-800 pt-1.5">
               <span>Total GST Tax:</span>
-              <span id="invCalcTotalTax" class="font-mono font-bold text-amber-400">₹ 0.00</span>
+              <span id="invCalcTotalTax" class="font-mono font-bold text-[#e28b49]">₹ 0.00</span>
             </div>
             <div class="flex justify-between text-sm font-extrabold text-white border-t border-stone-700 pt-2">
               <span>Invoice Grand Total (₹):</span>
@@ -983,9 +1028,9 @@
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-stone-800">
-          <button type="button" onclick="closeModal('invoiceModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-800 rounded-xl">Cancel</button>
-          <button type="submit" id="saveInvoiceBtn" class="px-6 py-2.5 text-xs font-black uppercase text-stone-950 bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl shadow-md">
-            Save & Generate Tax Invoice
+          <button type="button" onclick="closeModal('invoiceModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-900 rounded-xl">Cancel</button>
+          <button type="submit" id="saveInvoiceBtn" class="px-6 py-2.5 text-xs font-black uppercase text-black bg-gradient-to-r from-[#d97736] via-[#c86432] to-[#b87333] hover:from-[#e28b49] hover:to-[#c86432] rounded-xl shadow-lg shadow-[#b87333]/25">
+            Save GST Bill & Generate E-Way
           </button>
         </div>
 
@@ -993,57 +1038,57 @@
     </div>
   </div>
 
-  <!-- 5. E-WAY BILL GENERATION MODAL -->
-  <div id="ewayModal" class="fixed inset-0 bg-stone-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-    <div class="bg-stone-900 border border-stone-800 rounded-2xl w-full max-w-3xl p-5 sm:p-6 shadow-2xl my-auto max-h-[94vh] flex flex-col">
+  <!-- 5. STANDALONE E-WAY BILL GENERATION MODAL -->
+  <div id="ewayModal" class="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-[#14110f] border border-[#b87333]/40 rounded-2xl w-full max-w-3xl p-5 sm:p-6 shadow-2xl my-auto max-h-[94vh] flex flex-col">
       
       <div class="flex items-center justify-between pb-3 border-b border-stone-800">
         <div>
-          <h3 class="font-black text-white text-lg uppercase tracking-wide">Generate E-Way Bill (EWB-01)</h3>
-          <p class="text-xs text-amber-400">Official Metal Scrap Consignment Transport Slip</p>
+          <h3 class="font-black text-white text-lg uppercase tracking-wide">Generate Standalone E-Way Bill (EWB-01)</h3>
+          <p class="text-xs text-[#e28b49]">Official Metal Scrap Consignment Transport Slip</p>
         </div>
         <button onclick="closeModal('ewayModal')" class="text-stone-400 hover:text-white text-2xl font-bold">&times;</button>
       </div>
 
       <form id="ewayForm" class="flex-1 overflow-y-auto space-y-4 pr-1 mt-4">
         
-        <div class="bg-stone-950 p-3 rounded-xl border border-stone-800">
-          <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Link with Generated Invoice (Optional)</label>
-          <select id="ewayInvoiceLink" class="w-full px-3 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-xs font-semibold text-amber-400">
+        <div class="bg-black p-3 rounded-xl border border-stone-800">
+          <label class="block text-xs font-bold uppercase text-stone-400 mb-1">Link with Existing Invoice (Optional)</label>
+          <select id="ewayInvoiceLink" class="w-full px-3 py-1.5 rounded-lg bg-[#14110f] border border-stone-800 text-xs font-semibold text-[#e28b49]">
             <option value="">-- Standalone Consignment (Without Saved Bill) --</option>
           </select>
         </div>
 
         <!-- PART A: Details of Consignment -->
-        <div class="border border-stone-800 rounded-xl p-3.5 space-y-3 bg-stone-950">
+        <div class="border border-stone-800 rounded-xl p-3.5 space-y-3 bg-black">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 bg-amber-500 text-stone-950 rounded text-[10px] font-black uppercase">PART - A</span>
+            <span class="px-2 py-0.5 bg-[#b87333] text-black rounded text-[10px] font-black uppercase">PART - A</span>
             <h4 class="font-bold text-xs text-white">Consignment & Cargo Valuation</h4>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Doc / Invoice Ref *</label>
-              <input type="text" id="ewayDocNo" required class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs font-mono font-bold text-amber-400">
+              <input type="text" id="ewayDocNo" required class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs font-mono font-bold text-[#e28b49]">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Doc Date *</label>
-              <input type="date" id="ewayDocDate" required class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs text-stone-100">
+              <input type="date" id="ewayDocDate" required class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs text-stone-100">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Consignment Value (₹) *</label>
-              <input type="number" id="ewayTotalValue" step="0.01" required class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs font-mono font-bold text-white" placeholder="75000">
+              <input type="number" id="ewayTotalValue" step="0.01" required class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs font-mono font-bold text-white" placeholder="75000">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Scrap Commodity *</label>
-              <input type="text" id="ewayItemDesc" class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs text-stone-100" value="Copper Wire Scrap (HSN 7404)">
+              <input type="text" id="ewayItemDesc" class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs text-stone-100" value="Copper Wire Scrap (HSN 7404)">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Supply Type</label>
-              <select id="ewaySupplyType" class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs text-stone-100">
+              <select id="ewaySupplyType" class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs text-stone-100">
                 <option value="Outward - Supply">Outward Supply (Sale to Smelter)</option>
                 <option value="Inward - Purchase">Inward Supply (Scrap Purchase)</option>
                 <option value="Job Work">Job Work / Wire Stripping</option>
@@ -1054,67 +1099,67 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-stone-800">
             <div>
               <label class="block text-[11px] text-stone-400">From Yard</label>
-              <input type="text" id="ewayFromPlace" required class="w-full px-2.5 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs" placeholder="Delhi">
+              <input type="text" id="ewayFromPlace" required class="w-full px-2.5 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs" placeholder="Delhi">
             </div>
             <div>
               <label class="block text-[11px] text-stone-400">Dispatch PIN</label>
-              <input type="text" id="ewayFromPin" required maxlength="6" class="w-full px-2.5 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs font-mono" placeholder="110001">
+              <input type="text" id="ewayFromPin" required maxlength="6" class="w-full px-2.5 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs font-mono" placeholder="110001">
             </div>
             <div>
               <label class="block text-[11px] text-stone-400">To Destination</label>
-              <input type="text" id="ewayToPlace" required class="w-full px-2.5 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs" placeholder="Jaipur">
+              <input type="text" id="ewayToPlace" required class="w-full px-2.5 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs" placeholder="Jaipur">
             </div>
             <div>
               <label class="block text-[11px] text-stone-400">Delivery PIN</label>
-              <input type="text" id="ewayToPin" required maxlength="6" class="w-full px-2.5 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs font-mono" placeholder="302001">
+              <input type="text" id="ewayToPin" required maxlength="6" class="w-full px-2.5 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs font-mono" placeholder="302001">
             </div>
           </div>
         </div>
 
         <!-- PART B: Vehicle & Transporter Details -->
-        <div class="border border-stone-800 rounded-xl p-3.5 space-y-3 bg-stone-950">
+        <div class="border border-stone-800 rounded-xl p-3.5 space-y-3 bg-black">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 bg-emerald-500 text-stone-950 rounded text-[10px] font-black uppercase">PART - B</span>
+            <span class="px-2 py-0.5 bg-emerald-600 text-white rounded text-[10px] font-black uppercase">PART - B</span>
             <h4 class="font-bold text-xs text-white">Truck / Transport Vehicle Logistics</h4>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Mode</label>
-              <select id="ewayTransportMode" class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs text-stone-100">
+              <select id="ewayTransportMode" class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs text-stone-100">
                 <option value="Road">1 - Road Cargo</option>
                 <option value="Rail">2 - Rail Cargo</option>
               </select>
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Distance (KM) *</label>
-              <input type="number" id="ewayDistance" min="1" required class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs font-mono text-white" placeholder="240">
+              <input type="number" id="ewayDistance" min="1" required class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs font-mono text-white" placeholder="240">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Calculated Validity</label>
-              <input type="text" id="ewayCalcValidity" readonly class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs font-bold text-amber-400" value="2 Day(s)">
+              <input type="text" id="ewayCalcValidity" readonly class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs font-bold text-[#e28b49]" value="2 Day(s)">
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Transporter Name</label>
-              <input type="text" id="ewayTransName" class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs" placeholder="Self / Private Cargo">
+              <input type="text" id="ewayTransName" class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs" placeholder="Self / Private Cargo">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Transporter ID (TRANSIN)</label>
-              <input type="text" id="ewayTransId" maxlength="15" class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs font-mono uppercase" placeholder="07AAAAA9999A1Z1">
+              <input type="text" id="ewayTransId" maxlength="15" class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs font-mono uppercase" placeholder="07AAAAA9999A1Z1">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-400 mb-1">Vehicle Lorry No. *</label>
-              <input type="text" id="ewayVehicleNo" required class="w-full px-3 py-1.5 bg-stone-900 border border-stone-800 rounded-lg text-xs font-mono font-bold uppercase text-amber-400" placeholder="DL01AB1234">
+              <input type="text" id="ewayVehicleNo" required class="w-full px-3 py-1.5 bg-[#14110f] border border-stone-800 rounded-lg text-xs font-mono font-bold uppercase text-[#e28b49]" placeholder="DL01AB1234">
             </div>
           </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-stone-800">
-          <button type="button" onclick="closeModal('ewayModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-800 rounded-xl">Cancel</button>
-          <button type="submit" id="saveEwayBtn" class="px-6 py-2.5 text-xs font-black uppercase text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-md">
+          <button type="button" onclick="closeModal('ewayModal')" class="px-4 py-2 text-xs font-bold text-stone-400 bg-stone-900 rounded-xl">Cancel</button>
+          <button type="submit" id="saveEwayBtn" class="px-6 py-2.5 text-xs font-black uppercase text-black bg-gradient-to-r from-[#d97736] to-[#b87333] hover:from-[#e28b49] hover:to-[#c86432] rounded-xl shadow-md">
             Generate E-Way Consignment Pass
           </button>
         </div>
@@ -1123,14 +1168,20 @@
     </div>
   </div>
 
-  <!-- 6. PRINT INVOICE PREVIEW MODAL -->
-  <div id="printInvoiceModal" class="fixed inset-0 bg-stone-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+  <!-- 6. PRINT INVOICE PREVIEW MODAL WITH DOWNLOAD & SHARE -->
+  <div id="printInvoiceModal" class="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
     <div class="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-2xl my-auto max-h-[96vh] flex flex-col text-slate-900">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200 no-print">
-        <h4 class="font-extrabold text-sm uppercase">A.K. Metal Industries - Official Tax Invoice</h4>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 no-print flex-wrap gap-2">
+        <h4 class="font-extrabold text-sm uppercase">A.K. Metal Industries - Official GST Tax Invoice</h4>
         <div class="flex items-center gap-2">
-          <button onclick="window.print()" class="px-4 py-1.5 bg-amber-500 text-stone-950 rounded-lg text-xs font-bold shadow-xs">
-            🖨️ Print / Save PDF
+          <button id="downloadInvoicePdfBtn" class="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold shadow-xs hover:bg-slate-800">
+            ⬇️ Download Slip
+          </button>
+          <button id="shareInvoiceWhatsappBtn" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold shadow-xs hover:bg-emerald-500">
+            💬 Share WhatsApp
+          </button>
+          <button onclick="window.print()" class="px-3 py-1.5 bg-[#b87333] text-black font-bold rounded-lg text-xs shadow-xs hover:bg-[#c86432]">
+            🖨️ Print
           </button>
           <button onclick="closeModal('printInvoiceModal')" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
         </div>
@@ -1141,14 +1192,20 @@
     </div>
   </div>
 
-  <!-- 7. PRINT E-WAY BILL PREVIEW MODAL -->
-  <div id="printEwayModal" class="fixed inset-0 bg-stone-950/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
+  <!-- 7. PRINT E-WAY BILL PREVIEW MODAL WITH DOWNLOAD & SHARE -->
+  <div id="printEwayModal" class="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
     <div class="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-2xl my-auto max-h-[96vh] flex flex-col text-slate-900">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200 no-print">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 no-print flex-wrap gap-2">
         <h4 class="font-extrabold text-sm uppercase">E-Way Bill (EWB-01) Official Road Slip</h4>
         <div class="flex items-center gap-2">
-          <button onclick="window.print()" class="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold shadow-xs">
-            🖨️ Print Consignment Slip
+          <button id="downloadEwaySlipBtn" class="px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold shadow-xs hover:bg-slate-800">
+            ⬇️ Download E-Way Slip
+          </button>
+          <button id="shareEwayWhatsappBtn" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold shadow-xs hover:bg-emerald-500">
+            💬 Share Transporter
+          </button>
+          <button onclick="window.print()" class="px-3 py-1.5 bg-[#b87333] text-black font-bold rounded-lg text-xs shadow-xs hover:bg-[#c86432]">
+            🖨️ Print Slip
           </button>
           <button onclick="closeModal('printEwayModal')" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
         </div>
@@ -1160,13 +1217,13 @@
   </div>
 
   <!-- 8. IMAGE PREVIEW MODAL (PRIVATE WEIGHBRIDGE SLIPS) -->
-  <div id="imagePreviewModal" class="fixed inset-0 bg-stone-950/90 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-stone-900 border border-stone-800 rounded-2xl p-4 max-w-lg w-full">
+  <div id="imagePreviewModal" class="fixed inset-0 bg-black/90 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#14110f] border border-[#b87333]/40 rounded-2xl p-4 max-w-lg w-full">
       <div class="flex justify-between items-center pb-2 border-b border-stone-800 mb-3">
-        <h4 class="text-xs font-bold uppercase text-amber-400">Weighbridge Ticket / Load Image</h4>
+        <h4 class="text-xs font-bold uppercase text-[#e28b49]">Weighbridge Ticket / Load Image</h4>
         <button onclick="closeModal('imagePreviewModal')" class="text-stone-400 text-xl font-bold">&times;</button>
       </div>
-      <div class="flex justify-center items-center bg-stone-950 rounded-xl p-2 min-h-[220px]">
+      <div class="flex justify-center items-center bg-black rounded-xl p-2 min-h-[220px]">
         <img id="previewSlipImg" src="" alt="Slip" class="max-h-[60vh] object-contain rounded">
       </div>
     </div>
