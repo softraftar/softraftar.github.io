@@ -2,79 +2,72 @@
   "steps": [
     {
       "step": 1,
-      "title": "Configure Application Metadata and Copper Theme Specifications",
-      "description": "Align app-meta.json and schema for integrated Copper-Black industrial branding and seamless GST-E-Way linkage.",
-      "files": ["app-meta.json", "api_schema.json"],
+      "title": "Review Auth Screen Branding and Visual Balance",
+      "description": "Analyze existing auth container dimensions, copper accents, and contrast ratios to accommodate a prominent logo display.",
+      "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 2,
-      "title": "Update Schema for Integrated E-Way Billing & Quick Sharing",
-      "description": "Refine collections to cross-reference invoices with E-Way numbers, QR transport verification, and shareable payloads.",
-      "files": ["api_schema.json"],
+      "title": "Expand Auth Brand Logo Container and Dimensions",
+      "description": "Increase login and signup portal logo size from 64px (w-16 h-16) to a prominent 112px-144px (w-28 h-28 sm:w-36 sm:h-36) format.",
+      "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 3,
-      "title": "Integrate Official Logo on Auth Screen and Dashboard",
-      "description": "Embed https://trumpledroidweb.github.io/userimages/logo.png on login/signup portal and dashboard navigation.",
+      "title": "Refine Copper Glow and Metallic Frame around Logo",
+      "description": "Upgrade surrounding border, shadow depth, and copper gradient padding around the logo emblem for industrial impact.",
       "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 4,
-      "title": "Refactor UI Styling to Deep Black and Rich Copper Metallic Theme",
-      "description": "Implement copper hues (#b87333, #c86432, #d97736) paired with deep charcoal-black backdrops and metallic accents.",
-      "files": ["style.css", "index.html"],
+      "title": "Preserve High Resolution Image Rendering",
+      "description": "Configure object-contain, padding, and dark backdrop backing to prevent image clipping or distortion on all screen sizes.",
+      "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 5,
-      "title": "Implement Auto E-Way Generation on Every GST Bill Creation",
-      "description": "Provide a default toggle on GST Bill creation to automatically produce compliant Part-A and Part-B E-Way bills.",
-      "files": ["script.js", "index.html"],
+      "title": "Adjust Typography Spacing below the Enriched Logo",
+      "description": "Rebalance headings, company badges, and subtitle margins to seamlessly fit the enlarged brand emblem.",
+      "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 6,
-      "title": "Develop 1-Click E-Way Bill Download Feature",
-      "description": "Enable instant slip download (HTML/Print-ready format & formatted text file receipt) for truck drivers and weighbridges.",
-      "files": ["script.js"],
+      "title": "Verify Login Form Responsiveness on Mobile Displays",
+      "description": "Ensure the larger logo scales cleanly on mobile devices without pushing auth inputs below standard viewports.",
+      "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 7,
-      "title": "Build Multi-Platform WhatsApp & Web Share for E-Way Bills & Invoices",
-      "description": "Integrate native Web Share API and formatted WhatsApp dispatch links to instantly send bills to transporters and buyers.",
-      "files": ["script.js", "index.html"],
+      "title": "Ensure Register and OTP Panels Alignment",
+      "description": "Confirm that tab transitions between Sign In, Plant Registration, and OTP recovery maintain consistent logo presentation.",
+      "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 8,
-      "title": "Enhance Wire Stripping & Copper Recovery Valuation Engine",
-      "description": "Maintain local deterministic calculations for scrap wire yields, regrind valuations, and ledger balances.",
-      "files": ["script.js"],
+      "title": "Validate Dashboard Header Consistency",
+      "description": "Verify dashboard compact logo and plant profile logo remain proportional and sharp.",
+      "files": ["index.html"],
       "status": "pending"
     },
     {
       "step": 9,
-      "title": "Implement Weighbridge Ticket Upload via Private Image Worker",
-      "description": "Ensure lorry weighbridge receipts and inspection slips are compressed under 200 KB and safely archived.",
-      "files": ["script.js"],
+      "title": "Confirm All Form Submissions and API Bindings",
+      "description": "Ensure login, registration, and OTP trigger functions remain completely bound and operational.",
+      "files": ["script.js", "index.html"],
       "status": "pending"
     },
     {
       "step": 10,
-      "title": "Develop Printable Official GST EWB-01 & Tax Invoice Layouts",
-      "description": "Build standardized printable tax invoices and Part-A/Part-B transit pass documents with QR codes.",
-      "files": ["index.html", "style.css", "script.js"],
-      "status": "pending"
-    },
-    {
-      "step": 11,
       "title": "Building akmetalindustries",
-      "description": "Final validation of black and copper styling, logo rendering, and comprehensive E-Way generation, download, and sharing.",
-      "files": ["index.html", "style.css", "script.js", "app-meta.json", "api_schema.json"],
+      "description": "Final validation of enlarged logo presentation on auth portal and full verification of all metal trading workflows.",
+      "files": ["index.html", "build-steps.json"],
       "status": "pending"
     }
   ]
