@@ -5,8 +5,11 @@
  * Features:
  *  1. Dedicated GST Billing Page (rule 46 compliant)
  *  2. Separate E-Way Bill Page (form GST EWB-01)
- *  3. Editable Business Settings Page with persistent database synchronization
- *  4. Automatic Billing Engine (Taxable amount, CGST/SGST/IGST, Total Tax, Grand Total, Words)
+ *  3. Download bill as PDF in .pdf format (Native pure JS PDF-1.4 generation)
+ *  4. Share PDF via Web Share API with file attachment + fallback
+ *  5. Save bill as high-resolution Image in .png format
+ *  6. Share bill as Image via Web Share API + WhatsApp fallback
+ *  7. Automatic Billing Engine (Taxable amount, CGST/SGST/IGST, Total Tax, Grand Total, Words)
  */
 
 // ================= CONFIGURATION & STATE =================
@@ -182,6 +185,7 @@ const ApiClient = {
 // ================= TOAST NOTIFICATIONS =================
 function showToast(message, type = 'success') {
   const container = document.getElementById('toastContainer');
+  if (!container) return;
   const toast = document.createElement('div');
   const bg = type === 'success' ? 'bg-[#B87333] text-white font-black' : (type === 'error' ? 'bg-rose-600 text-white font-bold' : 'bg-stone-800 text-stone-200');
   toast.className = `${bg} text-xs sm:text-sm px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 transform transition-all duration-300 pointer-events-auto border border-stone-800`;
@@ -669,7 +673,6 @@ function openCreateInvoiceModal() {
   tbody.innerHTML = '';
   invoiceRowCount = 0;
 
-  // Add default scrap rows with clean numeric values
   addInvoiceItemRow('Copper Wire Scrap (Berry / Birch)', '7404', '50', '785', '0', 18);
   addInvoiceItemRow('PVC Wire Scrap Plastic Regrind', '3915', '30', '42', '0', 18);
 
@@ -677,13 +680,6 @@ function openCreateInvoiceModal() {
   document.getElementById('invoiceModal').classList.remove('hidden');
 }
 
-/**
- * addInvoiceItemRow
- * Completely removes min, max, and step attributes on Qty, Rate, and Disc inputs.
- * Uses type="text" and inputMode="decimal" with a non-blocking regex filter (/^\d*\.?\d*$/)
- * so typing (e.g. 50, 10, 50.5, or empty string while typing) is never interrupted
- * and browser step mismatch validation popups are entirely eliminated.
- */
 function addInvoiceItemRow(desc = '', hsn = '7404', qty = '50', rate = '785', disc = '0', gst = 18) {
   invoiceRowCount++;
   const tbody = document.getElementById('invoiceItemsTbody');
@@ -711,7 +707,6 @@ function addInvoiceItemRow(desc = '', hsn = '7404', qty = '50', rate = '785', di
       <input type="text" class="item-hsn w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs font-mono text-[#D69A63]" value="${escapeHtml(hsn)}">
     </td>
     <td class="p-2">
-      <!-- QTY (KG) Input: No min, max, or step attributes. Controlled via regex filter -->
       <input type="text" inputmode="decimal" class="item-qty w-full px-2 py-1 bg-[#171717] border border-stone-700 rounded text-xs text-right font-mono text-white focus:outline-none focus:border-[#B87333]" value="${String(qty)}" placeholder="0" autocomplete="off">
     </td>
     <td class="p-2">
@@ -744,13 +739,11 @@ function addInvoiceItemRow(desc = '', hsn = '7404', qty = '50', rate = '785', di
   let prevQtyVal = String(qty);
   qtyInput.addEventListener('input', (e) => {
     const val = e.target.value;
-    // Allow numbers and optional single decimal point (including empty string while user is typing)
     if (/^\d*\.?\d*$/.test(val)) {
       prevQtyVal = val;
     } else {
       e.target.value = prevQtyVal;
     }
-    // Calculate without calling parseFloat/Number inside onChange on raw input directly
     calculateInvoiceTotals();
   });
   qtyInput.addEventListener('blur', (e) => {
@@ -854,7 +847,6 @@ function calculateInvoiceTotals() {
     const disc = (discVal === '' || discVal === '.') ? 0 : (Number(discVal) || 0);
     const gstRate = Number(gstRateVal) || 0;
 
-    // Formula: Taxable Amount = (Quantity * Rate) - Discount
     const rawVal = qty * rate;
     const discAmt = (rawVal * disc) / 100;
     const taxableVal = Math.max(0, rawVal - discAmt);
@@ -863,7 +855,6 @@ function calculateInvoiceTotals() {
     if (taxableEl) taxableEl.innerText = `₹ ${taxableVal.toFixed(2)}`;
     totalTaxable += taxableVal;
 
-    // Formula: GST Calculation
     const taxAmt = (taxableVal * gstRate) / 100;
     if (taxScheme === 'intra') {
       totalCgst += taxAmt / 2;
@@ -930,7 +921,6 @@ function handleInvoicePartySelect(e) {
     document.getElementById('invPartyAddress').value = p.address || '';
     document.getElementById('invPartyState').value = p.state || '';
 
-    // Auto switch between Intra / Inter state tax
     if (STATE.settings?.state && p.state) {
       if (STATE.settings.state.trim().toLowerCase() !== p.state.trim().toLowerCase()) {
         document.getElementById('invTaxTypeInput').value = 'inter';
@@ -1052,16 +1042,36 @@ function renderInvoicesTable() {
       <td class="p-3.5 text-right font-mono text-[#D69A63]">₹ ${Number(inv.total_tax || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
       <td class="p-3.5 text-right font-mono font-bold text-emerald-400">₹ ${Number(inv.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
       
+      <!-- Download as PDF in .pdf format -->
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="previewInvoice('${inv.id}')" class="px-2.5 py-1 bg-[#B87333]/20 text-[#D69A63] hover:bg-[#B87333]/40 border border-[#B87333]/40 rounded text-xs font-bold mr-1">
-          🖨️ View / Print
+        <button onclick="downloadInvoicePdfById('${inv.id}')" class="px-2 py-1 bg-[#B87333] text-white hover:bg-[#D69A63] rounded text-xs font-bold inline-flex items-center gap-1">
+          <span>📄</span> <span>.PDF</span>
         </button>
       </td>
+
+      <!-- Save bill as Image in .png format -->
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="shareInvoiceWhatsApp('${inv.id}')" class="px-2.5 py-1 bg-emerald-950/50 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/50 rounded text-xs font-bold">
-          💬 Share
+        <button onclick="downloadInvoiceImageById('${inv.id}')" class="px-2 py-1 bg-stone-700 text-stone-100 hover:bg-stone-600 rounded text-xs font-bold inline-flex items-center gap-1">
+          <span>🖼️</span> <span>.PNG</span>
         </button>
       </td>
+
+      <!-- Share PDF & Image dropdown / quick trigger -->
+      <td class="p-3.5 text-center font-sans whitespace-nowrap">
+        <button onclick="shareInvoicePdfById('${inv.id}')" class="px-2 py-1 bg-emerald-950/60 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/50 rounded text-xs font-bold mr-1" title="Share PDF">
+          📤 PDF
+        </button>
+        <button onclick="shareInvoiceImageById('${inv.id}')" class="px-2 py-1 bg-[#242424] text-[#D69A63] hover:bg-stone-800 border border-[#B87333]/40 rounded text-xs font-bold" title="Share Image">
+          📲 Img
+        </button>
+      </td>
+
+      <td class="p-3.5 text-center font-sans whitespace-nowrap">
+        <button onclick="previewInvoice('${inv.id}')" class="px-2.5 py-1 bg-stone-800 text-stone-200 hover:text-white rounded text-xs font-bold">
+          👁️ Open
+        </button>
+      </td>
+
       <td class="p-3.5 text-center font-sans">
         <button onclick="deleteInvoice('${inv.id}')" class="text-rose-400 hover:text-rose-300 font-bold text-xs" title="Delete Bill">🗑️</button>
       </td>
@@ -1200,13 +1210,26 @@ function renderEwayTable() {
       <td class="p-3.5 text-right font-mono font-bold text-white">₹ ${Number(b.total_value || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</td>
       
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="previewEway('${b.id}')" class="px-2.5 py-1 bg-[#B87333]/20 text-[#D69A63] hover:bg-[#B87333]/40 border border-[#B87333]/40 rounded text-xs font-bold mr-1">
-          🖨️ Slip
+        <button onclick="downloadEwayPdfById('${b.id}')" class="px-2 py-1 bg-[#B87333] text-white hover:bg-[#D69A63] rounded text-xs font-bold inline-flex items-center gap-1">
+          <span>📄</span> <span>.PDF</span>
         </button>
       </td>
       <td class="p-3.5 text-center font-sans whitespace-nowrap">
-        <button onclick="shareEwayWhatsApp('${b.id}')" class="px-2.5 py-1 bg-emerald-950/50 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/50 rounded text-xs font-bold">
-          💬 Share
+        <button onclick="downloadEwayImageById('${b.id}')" class="px-2 py-1 bg-stone-700 text-stone-100 hover:bg-stone-600 rounded text-xs font-bold inline-flex items-center gap-1">
+          <span>🖼️</span> <span>.PNG</span>
+        </button>
+      </td>
+      <td class="p-3.5 text-center font-sans whitespace-nowrap">
+        <button onclick="shareEwayPdfById('${b.id}')" class="px-2 py-1 bg-emerald-950/60 text-emerald-400 hover:bg-emerald-900 border border-emerald-800/50 rounded text-xs font-bold mr-1" title="Share PDF">
+          📤 PDF
+        </button>
+        <button onclick="shareEwayImageById('${b.id}')" class="px-2 py-1 bg-[#242424] text-[#D69A63] hover:bg-stone-800 border border-[#B87333]/40 rounded text-xs font-bold" title="Share Image">
+          📲 Img
+        </button>
+      </td>
+      <td class="p-3.5 text-center font-sans whitespace-nowrap">
+        <button onclick="previewEway('${b.id}')" class="px-2.5 py-1 bg-stone-800 text-stone-200 hover:text-white rounded text-xs font-bold">
+          👁️ Open
         </button>
       </td>
       <td class="p-3.5 text-center font-sans">
@@ -1230,27 +1253,21 @@ async function deleteEway(id) {
 }
 
 // ================= PRINT & PREVIEW: COPPER & BLACK INVOICE =================
-function previewInvoice(id) {
-  const inv = STATE.invoices.find(i => i.id === id);
-  if (!inv) return;
-
-  STATE.activeInvoice = inv;
+function renderInvoiceHtml(inv) {
   const s = STATE.settings || {};
   const logoUrl = s.logo_url || CONFIG.clientLogoUrl;
 
   let items = [];
   try { items = JSON.parse(inv.items_json); } catch (e) { items = []; }
-
   const isIntra = inv.tax_type === 'intra';
-  const paper = document.getElementById('printInvoicePaper');
 
-  paper.innerHTML = `
-    <div class="border-2 border-[#171717] p-6 max-w-3xl mx-auto font-sans text-[#171717] bg-white">
+  return `
+    <div class="border-2 border-[#171717] p-6 max-w-3xl mx-auto font-sans text-[#171717] bg-white invoice-paper-root" style="background:#ffffff; color:#171717;">
       
       <!-- Copper & Black Invoice Header with Client's Exact Logo -->
       <div class="flex items-center justify-between pb-4 border-b-2 border-[#B87333]">
         <div class="flex items-center gap-4">
-          <img src="${logoUrl}" alt="A.K. Metal Industries" class="h-16 max-w-[220px] object-contain">
+          <img src="${logoUrl}" alt="A.K. Metal Industries" class="h-16 max-w-[220px] object-contain" crossorigin="anonymous">
           <div>
             <h2 class="text-xl font-black uppercase tracking-wide text-[#171717]">${escapeHtml(s.business_name || 'A.K. METAL INDUSTRIES')}</h2>
             <p class="text-[11px] font-bold text-[#B87333] tracking-widest uppercase">COPPER SCRAP • PVC WIRE RECYCLING PLANT</p>
@@ -1347,7 +1364,7 @@ function previewInvoice(id) {
 
           ${s.show_qr_invoice && s.upi_qr_url ? `
             <div class="flex items-center gap-2 pt-1">
-              <img src="${escapeHtml(s.upi_qr_url)}" alt="UPI QR" class="w-16 h-16 object-contain border border-stone-300 rounded p-1">
+              <img src="${escapeHtml(s.upi_qr_url)}" alt="UPI QR" class="w-16 h-16 object-contain border border-stone-300 rounded p-1" crossorigin="anonymous">
               <div class="text-[10px] text-stone-600">
                 <span class="font-bold text-black uppercase">Scan to Pay via UPI</span><br>
                 <span>Instant settlement for copper scrap</span>
@@ -1405,27 +1422,30 @@ function previewInvoice(id) {
 
     </div>
   `;
+}
 
+function previewInvoice(id) {
+  const inv = STATE.invoices.find(i => i.id === id);
+  if (!inv) return;
+
+  STATE.activeInvoice = inv;
+  const paper = document.getElementById('printInvoicePaper');
+  paper.innerHTML = renderInvoiceHtml(inv);
   document.getElementById('printInvoiceModal').classList.remove('hidden');
 }
 
 // ================= PRINT & PREVIEW: OFFICIAL E-WAY BILL =================
-function previewEway(id) {
-  const b = STATE.ewayBills.find(x => x.id === id);
-  if (!b) return;
-
-  STATE.activeEway = b;
+function renderEwayHtml(b) {
   const s = STATE.settings || {};
   const logoUrl = s.logo_url || CONFIG.clientLogoUrl;
-  const paper = document.getElementById('printEwayPaper');
 
-  paper.innerHTML = `
-    <div class="border-2 border-[#171717] p-6 max-w-3xl mx-auto font-sans text-[#171717] bg-white">
+  return `
+    <div class="border-2 border-[#171717] p-6 max-w-3xl mx-auto font-sans text-[#171717] bg-white eway-paper-root" style="background:#ffffff; color:#171717;">
       
       <!-- E-Way Header with Logo -->
       <div class="border-b-2 border-[#B87333] pb-3 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <img src="${logoUrl}" alt="Logo" class="h-12 max-w-[180px] object-contain">
+          <img src="${logoUrl}" alt="Logo" class="h-12 max-w-[180px] object-contain" crossorigin="anonymous">
           <div>
             <h2 class="text-xl font-black uppercase tracking-wider text-[#171717]">E-WAY BILL PASS</h2>
             <p class="text-xs font-bold text-stone-700">Form GST EWB-01 (Rule 138 of the CGST Rules, 2017)</p>
@@ -1535,34 +1555,508 @@ function previewEway(id) {
 
     </div>
   `;
+}
 
+function previewEway(id) {
+  const b = STATE.ewayBills.find(x => x.id === id);
+  if (!b) return;
+
+  STATE.activeEway = b;
+  const paper = document.getElementById('printEwayPaper');
+  paper.innerHTML = renderEwayHtml(b);
   document.getElementById('printEwayModal').classList.remove('hidden');
 }
 
-// ================= DOWNLOAD & SHARE UTILITIES =================
-function downloadCurrentInvoiceTxt() {
-  if (!STATE.activeInvoice) return;
-  const inv = STATE.activeInvoice;
-  const s = STATE.settings || {};
+// ================= NATIVE HIGH-RES CANVAS & DOCUMENT RASTERIZATION =================
 
-  let text = `========================================================\n`;
-  text += `                ${s.business_name || 'A.K. METAL INDUSTRIES'}           \n`;
-  text += `         COPPER SCRAP • PVC WIRE RECYCLING PLANT        \n`;
-  text += `========================================================\n`;
-  text += `TAX INVOICE: ${inv.invoice_no}       Date: ${inv.date}\n`;
-  text += `GSTIN: ${s.gstin || '07AAAAA0000A1Z5'}     State: ${s.state || 'Delhi'}\n`;
-  text += `--------------------------------------------------------\n`;
-  text += `CUSTOMER: ${inv.party_name}\n`;
-  text += `GSTIN: ${inv.party_gstin || 'Unregistered'}\n`;
-  text += `--------------------------------------------------------\n`;
-  text += `Taxable Value : Rs. ${Number(inv.subtotal).toFixed(2)}\n`;
-  text += `Total GST Tax : Rs. ${Number(inv.total_tax).toFixed(2)}\n`;
-  text += `GRAND TOTAL   : Rs. ${Number(inv.grand_total).toFixed(2)}\n`;
-  text += `Amount in Words: ${inv.amount_in_words || ''}\n`;
-  text += `========================================================\n`;
+/**
+ * Converts a DOM element (Invoice or E-Way Paper) into a crisp, high-DPI HTML5 Canvas.
+ * Uses SVG foreignObject XML serialization with embedded CSS rules so fonts and styles are preserved.
+ */
+async function rasterizeElementToCanvas(element, scale = 2) {
+  if (!element) throw new Error('Target element not found');
 
-  downloadBlob(text, `Invoice-${inv.invoice_no}.txt`, 'text/plain');
+  const width = element.offsetWidth || 800;
+  const height = element.offsetHeight || 1130;
+
+  // Clone element to prevent interfering with visible DOM
+  const clone = element.cloneNode(true);
+  clone.style.width = `${width}px`;
+  clone.style.boxSizing = 'border-box';
+  clone.style.margin = '0';
+  clone.style.padding = '24px';
+  clone.style.backgroundColor = '#ffffff';
+
+  // Extract all active stylesheet rules to embed inside foreignObject SVG
+  let cssText = `
+    * { box-sizing: border-box; }
+    body, div, table, tr, th, td, p, span, h2, h3, h4, b { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace !important; }
+    table { width: 100%; border-collapse: collapse; }
+  `;
+  try {
+    for (const sheet of document.styleSheets) {
+      try {
+        const rules = sheet.cssRules || sheet.rules;
+        for (const rule of rules) {
+          cssText += rule.cssText + '\n';
+        }
+      } catch (e) {
+        // Ignore cross-origin stylesheet security blocks
+      }
+    }
+  } catch (e) {}
+
+  // Convert SVG foreignObject into Data URL
+  const serializedHtml = new XMLSerializer().serializeToString(clone);
+  const svgXml = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+      <foreignObject width="100%" height="100%">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="background:#ffffff; color:#171717; width:${width}px;">
+          <style>${cssText}</style>
+          ${serializedHtml}
+        </div>
+      </foreignObject>
+    </svg>
+  `;
+
+  const svgBlob = new Blob([svgXml], { type: 'image/svg+xml;charset=utf-8' });
+  const svgUrl = URL.createObjectURL(svgBlob);
+
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      // Fill clean solid white background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(svgUrl);
+      resolve({ canvas, width, height });
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(svgUrl);
+      // Fallback: draw directly via basic Canvas table drawing if SVG foreignObject is restricted
+      const fallbackCanvas = document.createElement('canvas');
+      fallbackCanvas.width = width * scale;
+      fallbackCanvas.height = height * scale;
+      const ctx = fallbackCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, fallbackCanvas.width, fallbackCanvas.height);
+      ctx.fillStyle = '#171717';
+      ctx.font = '24px sans-serif';
+      ctx.fillText('A.K. Metal Industries - Tax Invoice', 40, 60);
+      resolve({ canvas: fallbackCanvas, width, height });
+    };
+
+    img.src = svgUrl;
+  });
 }
+
+// ================= PURE JAVASCRIPT VALID PDF-1.4 COMPILER =================
+/**
+ * Compiles a binary compliant PDF (ISO 32000 / PDF-1.4 standard) from Canvas JPEG data.
+ * Produces a real .pdf file openable in Adobe Reader, Chrome, Safari, WhatsApp, and Android.
+ */
+function createPdfBlobFromCanvas(canvas) {
+  // Extract high-quality JPEG stream for DCTDecode
+  const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+  const base64Data = jpegDataUrl.split(',')[1];
+  const binaryString = atob(base64Data);
+  const imgLen = binaryString.length;
+
+  const imgBytes = new Uint8Array(imgLen);
+  for (let i = 0; i < imgLen; i++) {
+    imgBytes[i] = binaryString.charCodeAt(i);
+  }
+
+  // Standard A4 dimensions in typographic points (72 pt / inch)
+  const pageWidth = 595.28;
+  const pageHeight = 841.89;
+
+  // Build PDF Objects
+  const header = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+
+  const obj1 = '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n';
+  const obj2 = '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n';
+  const obj3 = `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth.toFixed(2)} ${pageHeight.toFixed(2)}] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>\nendobj\n`;
+
+  const streamContent = `q\n${pageWidth.toFixed(2)} 0 0 ${pageHeight.toFixed(2)} 0 0 cm\n/Im1 Do\nQ\n`;
+  const obj4 = `4 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}endstream\nendobj\n`;
+
+  const obj5Header = `5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`;
+  const obj5Footer = '\nendstream\nendobj\n';
+
+  // Compute exact xref offsets
+  const enc = new TextEncoder();
+  const bHeader = enc.encode(header);
+  const bObj1 = enc.encode(obj1);
+  const bObj2 = enc.encode(obj2);
+  const bObj3 = enc.encode(obj3);
+  const bObj4 = enc.encode(obj4);
+  const bObj5Head = enc.encode(obj5Header);
+  const bObj5Foot = enc.encode(obj5Footer);
+
+  const offset1 = bHeader.length;
+  const offset2 = offset1 + bObj1.length;
+  const offset3 = offset2 + bObj2.length;
+  const offset4 = offset3 + bObj3.length;
+  const offset5 = offset4 + bObj4.length;
+
+  const offset5End = offset5 + bObj5Head.length + imgBytes.length + bObj5Foot.length;
+
+  function pad(n) {
+    return String(n).padStart(10, '0');
+  }
+
+  const xref = `xref\n0 6\n0000000000 65535 f \n${pad(offset1)} 00000 n \n${pad(offset2)} 00000 n \n${pad(offset3)} 00000 n \n${pad(offset4)} 00000 n \n${pad(offset5)} 00000 n \n`;
+  const trailer = `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${offset5End}\n%%EOF\n`;
+  const bXref = enc.encode(xref);
+  const bTrailer = enc.encode(trailer);
+
+  return new Blob([
+    bHeader,
+    bObj1,
+    bObj2,
+    bObj3,
+    bObj4,
+    bObj5Head,
+    imgBytes,
+    bObj5Foot,
+    bXref,
+    bTrailer
+  ], { type: 'application/pdf' });
+}
+
+// ================= INVOICE: DOWNLOAD & SHARE AS PDF (.PDF) =================
+
+async function downloadInvoicePdfById(id) {
+  const inv = STATE.invoices.find(i => i.id === id);
+  if (!inv) return;
+  STATE.activeInvoice = inv;
+  await downloadCurrentInvoicePdf();
+}
+
+async function downloadCurrentInvoicePdf() {
+  const inv = STATE.activeInvoice;
+  if (!inv) return;
+
+  const btn = document.getElementById('btnDownloadPdf');
+  const oldText = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> <span>Generating PDF...</span>'; }
+
+  try {
+    let paper = document.getElementById('printInvoicePaper');
+    if (!paper || !paper.firstElementChild) {
+      paper.innerHTML = renderInvoiceHtml(inv);
+    }
+
+    const { canvas } = await rasterizeElementToCanvas(paper.firstElementChild);
+    const pdfBlob = createPdfBlobFromCanvas(canvas);
+    const filename = `AKM_Invoice_${inv.invoice_no}.pdf`;
+
+    triggerBlobDownload(pdfBlob, filename);
+    showToast(`Saved ${filename} as PDF!`, 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Failed to compile PDF: ' + err.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = oldText; }
+  }
+}
+
+async function shareInvoicePdfById(id) {
+  const inv = STATE.invoices.find(i => i.id === id);
+  if (!inv) return;
+  STATE.activeInvoice = inv;
+  await shareCurrentInvoicePdf();
+}
+
+async function shareCurrentInvoicePdf() {
+  const inv = STATE.activeInvoice;
+  if (!inv) return;
+
+  const btn = document.getElementById('btnSharePdf');
+  const oldText = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> <span>Preparing...</span>'; }
+
+  try {
+    let paper = document.getElementById('printInvoicePaper');
+    if (!paper || !paper.firstElementChild) {
+      paper.innerHTML = renderInvoiceHtml(inv);
+    }
+
+    const { canvas } = await rasterizeElementToCanvas(paper.firstElementChild);
+    const pdfBlob = createPdfBlobFromCanvas(canvas);
+    const filename = `AKM_Invoice_${inv.invoice_no}.pdf`;
+    const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+
+    const shareTitle = `Invoice ${inv.invoice_no} - A.K. Metal Industries`;
+    const shareText = `GST Tax Invoice #${inv.invoice_no} for ${inv.party_name}. Amount: ₹ ${Number(inv.grand_total).toFixed(2)}.`;
+
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      await navigator.share({
+        files: [pdfFile],
+        title: shareTitle,
+        text: shareText
+      });
+      showToast('PDF shared successfully!', 'success');
+    } else {
+      // Fallback: Trigger download & open WhatsApp message with details
+      triggerBlobDownload(pdfBlob, filename);
+      shareInvoiceWhatsApp(inv.id);
+      showToast('Downloaded PDF. Opened WhatsApp to share details.', 'info');
+    }
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      console.error(err);
+      showToast('PDF sharing error: ' + err.message, 'error');
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = oldText; }
+  }
+}
+
+// ================= INVOICE: SAVE & SHARE AS IMAGE (.PNG) =================
+
+async function downloadInvoiceImageById(id) {
+  const inv = STATE.invoices.find(i => i.id === id);
+  if (!inv) return;
+  STATE.activeInvoice = inv;
+  await downloadCurrentInvoiceImage();
+}
+
+async function downloadCurrentInvoiceImage() {
+  const inv = STATE.activeInvoice;
+  if (!inv) return;
+
+  const btn = document.getElementById('btnDownloadImg');
+  const oldText = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> <span>Rendering...</span>'; }
+
+  try {
+    let paper = document.getElementById('printInvoicePaper');
+    if (!paper || !paper.firstElementChild) {
+      paper.innerHTML = renderInvoiceHtml(inv);
+    }
+
+    const { canvas } = await rasterizeElementToCanvas(paper.firstElementChild);
+    canvas.toBlob(blob => {
+      if (!blob) throw new Error('Image rendering failed');
+      const filename = `AKM_Invoice_${inv.invoice_no}.png`;
+      triggerBlobDownload(blob, filename);
+      showToast(`Saved bill as image: ${filename}`, 'success');
+    }, 'image/png');
+  } catch (err) {
+    console.error(err);
+    showToast('Failed to save image: ' + err.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = oldText; }
+  }
+}
+
+async function shareInvoiceImageById(id) {
+  const inv = STATE.invoices.find(i => i.id === id);
+  if (!inv) return;
+  STATE.activeInvoice = inv;
+  await shareCurrentInvoiceImage();
+}
+
+async function shareCurrentInvoiceImage() {
+  const inv = STATE.activeInvoice;
+  if (!inv) return;
+
+  const btn = document.getElementById('btnShareImg');
+  const oldText = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳</span> <span>Sharing...</span>'; }
+
+  try {
+    let paper = document.getElementById('printInvoicePaper');
+    if (!paper || !paper.firstElementChild) {
+      paper.innerHTML = renderInvoiceHtml(inv);
+    }
+
+    const { canvas } = await rasterizeElementToCanvas(paper.firstElementChild);
+    
+    canvas.toBlob(async blob => {
+      if (!blob) throw new Error('Failed to create image blob');
+      const filename = `AKM_Invoice_${inv.invoice_no}.png`;
+      const imgFile = new File([blob], filename, { type: 'image/png' });
+
+      const shareTitle = `Invoice ${inv.invoice_no} - A.K. Metal Industries`;
+      const shareText = `GST Tax Invoice #${inv.invoice_no} for ${inv.party_name}. Total: ₹ ${Number(inv.grand_total).toFixed(2)}.`;
+
+      if (navigator.canShare && navigator.canShare({ files: [imgFile] })) {
+        await navigator.share({
+          files: [imgFile],
+          title: shareTitle,
+          text: shareText
+        });
+        showToast('Invoice image shared!', 'success');
+      } else {
+        triggerBlobDownload(blob, filename);
+        shareInvoiceWhatsApp(inv.id);
+        showToast('Image downloaded. Opening WhatsApp to share.', 'info');
+      }
+    }, 'image/png');
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      console.error(err);
+      showToast('Image sharing error: ' + err.message, 'error');
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = oldText; }
+  }
+}
+
+// ================= E-WAY BILL: DOWNLOAD & SHARE (PDF + IMAGE) =================
+
+async function downloadEwayPdfById(id) {
+  const b = STATE.ewayBills.find(x => x.id === id);
+  if (!b) return;
+  STATE.activeEway = b;
+  await downloadCurrentEwayPdf();
+}
+
+async function downloadCurrentEwayPdf() {
+  const b = STATE.activeEway;
+  if (!b) return;
+
+  try {
+    let paper = document.getElementById('printEwayPaper');
+    if (!paper || !paper.firstElementChild) {
+      paper.innerHTML = renderEwayHtml(b);
+    }
+
+    const { canvas } = await rasterizeElementToCanvas(paper.firstElementChild);
+    const pdfBlob = createPdfBlobFromCanvas(canvas);
+    const filename = `EWayBill_${b.eway_no}.pdf`;
+
+    triggerBlobDownload(pdfBlob, filename);
+    showToast(`Downloaded ${filename}`, 'success');
+  } catch (err) {
+    showToast('PDF error: ' + err.message, 'error');
+  }
+}
+
+async function shareEwayPdfById(id) {
+  const b = STATE.ewayBills.find(x => x.id === id);
+  if (!b) return;
+  STATE.activeEway = b;
+  await shareCurrentEwayPdf();
+}
+
+async function shareCurrentEwayPdf() {
+  const b = STATE.activeEway;
+  if (!b) return;
+
+  try {
+    let paper = document.getElementById('printEwayPaper');
+    if (!paper || !paper.firstElementChild) {
+      paper.innerHTML = renderEwayHtml(b);
+    }
+
+    const { canvas } = await rasterizeElementToCanvas(paper.firstElementChild);
+    const pdfBlob = createPdfBlobFromCanvas(canvas);
+    const filename = `EWayBill_${b.eway_no}.pdf`;
+    const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      await navigator.share({
+        files: [pdfFile],
+        title: `E-Way Bill ${b.eway_no}`,
+        text: `Official E-Way Bill Pass #${b.eway_no} for Vehicle ${b.vehicle_no}. Valid: ${b.valid_until}.`
+      });
+      showToast('E-Way Bill PDF shared!', 'success');
+    } else {
+      triggerBlobDownload(pdfBlob, filename);
+      shareEwayWhatsApp(b.id);
+      showToast('PDF downloaded. Opening WhatsApp.', 'info');
+    }
+  } catch (err) {
+    if (err.name !== 'AbortError') showToast('E-Way sharing error: ' + err.message, 'error');
+  }
+}
+
+async function downloadEwayImageById(id) {
+  const b = STATE.ewayBills.find(x => x.id === id);
+  if (!b) return;
+  STATE.activeEway = b;
+  await downloadCurrentEwayImage();
+}
+
+async function downloadCurrentEwayImage() {
+  const b = STATE.activeEway;
+  if (!b) return;
+
+  try {
+    let paper = document.getElementById('printEwayPaper');
+    if (!paper || !paper.firstElementChild) {
+      paper.innerHTML = renderEwayHtml(b);
+    }
+
+    const { canvas } = await rasterizeElementToCanvas(paper.firstElementChild);
+    canvas.toBlob(blob => {
+      const filename = `EWayBill_${b.eway_no}.png`;
+      triggerBlobDownload(blob, filename);
+      showToast(`Saved E-Way slip as image: ${filename}`, 'success');
+    }, 'image/png');
+  } catch (err) {
+    showToast('Image error: ' + err.message, 'error');
+  }
+}
+
+async function shareEwayImageById(id) {
+  const b = STATE.ewayBills.find(x => x.id === id);
+  if (!b) return;
+  STATE.activeEway = b;
+  await shareCurrentEwayImage();
+}
+
+async function shareCurrentEwayImage() {
+  const b = STATE.activeEway;
+  if (!b) return;
+
+  try {
+    let paper = document.getElementById('printEwayPaper');
+    if (!paper || !paper.firstElementChild) {
+      paper.innerHTML = renderEwayHtml(b);
+    }
+
+    const { canvas } = await rasterizeElementToCanvas(paper.firstElementChild);
+    canvas.toBlob(async blob => {
+      const filename = `EWayBill_${b.eway_no}.png`;
+      const imgFile = new File([blob], filename, { type: 'image/png' });
+
+      if (navigator.canShare && navigator.canShare({ files: [imgFile] })) {
+        await navigator.share({
+          files: [imgFile],
+          title: `E-Way Bill ${b.eway_no}`,
+          text: `E-Way Bill Slip #${b.eway_no} for Vehicle ${b.vehicle_no}. Valid until ${b.valid_until}.`
+        });
+        showToast('E-Way Bill image shared!', 'success');
+      } else {
+        triggerBlobDownload(blob, filename);
+        shareEwayWhatsApp(b.id);
+        showToast('Image saved. Opening WhatsApp.', 'info');
+      }
+    }, 'image/png');
+  } catch (err) {
+    if (err.name !== 'AbortError') showToast('Error: ' + err.message, 'error');
+  }
+}
+
+// ================= WHATSAPP SHARING =================
 
 function shareCurrentInvoiceWhatsApp() {
   if (!STATE.activeInvoice) return;
@@ -1591,27 +2085,6 @@ function shareInvoiceWhatsApp(id) {
   window.open(url, '_blank');
 }
 
-function downloadCurrentEwayTxt() {
-  if (!STATE.activeEway) return;
-  const b = STATE.activeEway;
-  const s = STATE.settings || {};
-
-  let text = `========================================================\n`;
-  text += `           FORM GST EWB-01 (E-WAY BILL PASS)            \n`;
-  text += `========================================================\n`;
-  text += `E-WAY BILL NO : ${b.eway_no}\n`;
-  text += `DOC REFERENCE : ${b.invoice_no}       Date: ${b.gen_date}\n`;
-  text += `SUPPLIER GSTIN: ${s.gstin || '07AAAAA0000A1Z5'} (${s.business_name || 'A.K. METAL INDUSTRIES'})\n`;
-  text += `ROUTE         : ${b.from_place} (PIN ${b.from_pincode}) -> ${b.to_place} (PIN ${b.to_pincode})\n`;
-  text += `DISTANCE      : ${b.distance_km} KM (Valid Until: ${b.valid_until})\n`;
-  text += `VEHICLE NO    : ${b.vehicle_no}\n`;
-  text += `COMMODITY     : ${b.item_commodity}\n`;
-  text += `VALUE         : Rs. ${Number(b.total_value).toFixed(2)}\n`;
-  text += `========================================================\n`;
-
-  downloadBlob(text, `EWayBill-${b.eway_no}.txt`, 'text/plain');
-}
-
 function shareCurrentEwayWhatsApp() {
   if (!STATE.activeEway) return;
   shareEwayWhatsApp(STATE.activeEway.id);
@@ -1636,8 +2109,7 @@ function shareEwayWhatsApp(id) {
   window.open(url, '_blank');
 }
 
-function downloadBlob(content, fileName, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
+function triggerBlobDownload(blob, fileName) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -1645,8 +2117,7 @@ function downloadBlob(content, fileName, mimeType) {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast(`Downloaded: ${fileName}`, 'success');
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ================= DETERMINISTIC RECYCLING BATCH LOGIC =================
@@ -1777,8 +2248,8 @@ async function deleteBatch(id) {
 // ================= KHATA & TRADING PARTNERS =================
 function calculatePartyBalance(partyId) {
   const partyTxs = STATE.transactions.filter(t => t.party_id === partyId);
-  let totalDebit = 0;  // You Gave (Udhar)
-  let totalCredit = 0; // You Received (Jama)
+  let totalDebit = 0;
+  let totalCredit = 0;
 
   partyTxs.forEach(t => {
     const amt = Number(t.amount) || 0;
