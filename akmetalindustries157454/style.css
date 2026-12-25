@@ -59,12 +59,25 @@
   background: #B87333;
 }
 
+/* Offscreen Sandbox Container for Pixel-Perfect Canvas Capture */
+#offscreenSandbox {
+  position: fixed;
+  left: -99999px;
+  top: 0;
+  width: 820px;
+  background: #ffffff;
+  visibility: visible;
+  pointer-events: none;
+  z-index: -100;
+  box-sizing: border-box;
+}
+
 /* Printable Clean Invoice & E-Way Slips */
 @media print {
   body * {
     visibility: hidden;
   }
-  .no-print, header, nav, #toastContainer, .modal-backdrop, button {
+  .no-print, header, nav, #toastContainer, .modal-backdrop, button, #offscreenSandbox {
     display: none !important;
   }
   .printable-content, .printable-content * {
