@@ -9,9 +9,9 @@
     },
     {
       "step": 2,
-      "title": "Integrate Client's Official High-Resolution Logo",
-      "description": "Embed the exact client logo URL in header, auth screens, settings, and printable invoices.",
-      "files": ["index.html", "script.js"],
+      "title": "Pre-Cache Client Logo as Base64 Data URI",
+      "description": "Convert official high-resolution logo to an inline Base64 data URI to prevent cross-origin image blocking during canvas rasterization.",
+      "files": ["script.js"],
       "status": "pending"
     },
     {
@@ -30,37 +30,37 @@
     },
     {
       "step": 5,
-      "title": "Implement HTML5 Canvas Document Rasterization Engine",
-      "description": "Develop a high-resolution 2x/3x rasterization engine in native JavaScript using SVG foreignObject and Canvas to render invoices and E-Way bills into pixel-perfect images.",
+      "title": "Diagnose Root Cause of Incomplete Canvas Capture",
+      "description": "Identify that foreignObject blocked external logo subresources and triggered a dummy single-line heading fallback, and resolve container geometry when modals are closed.",
       "files": ["script.js"],
       "status": "pending"
     },
     {
       "step": 6,
+      "title": "Implement Offscreen Document Render Sandbox",
+      "description": "Construct an offscreen sandbox mount with full layout metrics so elements render with exact client dimensions regardless of modal visibility.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Implement High-Fidelity Dual Rasterization Engine",
+      "description": "Build an inline SVG foreignObject rasterizer coupled with a comprehensive native Canvas 2D layout engine that draws all sections, tables, totals, bank details, and signatures.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
       "title": "Build Universal Pure JavaScript PDF-1.4 Generator",
       "description": "Implement a client-side binary PDF-1.4 compiler in JavaScript that packages the rendered document into standard compliant .pdf documents without external server dependencies.",
       "files": ["script.js"],
       "status": "pending"
     },
     {
-      "step": 7,
-      "title": "Implement PDF Download (.pdf) and Native Web Share",
-      "description": "Add one-click .pdf file generation and download, plus navigator.share integration to share PDF files directly to WhatsApp, email, or device storage.",
-      "files": ["script.js", "index.html"],
-      "status": "pending"
-    },
-    {
-      "step": 8,
-      "title": "Implement High-Resolution Image Export (.png) and Image Sharing",
-      "description": "Provide instant Save as Image (.png) and native image file sharing functionality with automatic WhatsApp fallback for mobile and desktop browsers.",
-      "files": ["script.js", "index.html"],
-      "status": "pending"
-    },
-    {
       "step": 9,
-      "title": "Integrate Multi-Format Export Controls into Invoice and E-Way Views",
-      "description": "Enhance invoice table action menus and modal toolbars with intuitive buttons for PDF download, PDF sharing, Image saving, and Image sharing.",
-      "files": ["index.html", "style.css"],
+      "title": "Implement PDF and Image One-Click Export & Native Share",
+      "description": "Wire .pdf and .png download and navigator.share integrations for direct WhatsApp, email, and device sharing with full table content.",
+      "files": ["script.js", "index.html"],
       "status": "pending"
     },
     {
