@@ -207,11 +207,11 @@
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="flex items-center gap-2 mb-1.5">
-                <span class="bg-[#B87333] text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">Copper & Black Theme</span>
-                <span class="text-xs text-[#D69A63] font-bold font-mono">SEPARATE BILLING & E-WAY MODULES</span>
+                <span class="bg-[#B87333] text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">PDF & Image Export Ready</span>
+                <span class="text-xs text-[#D69A63] font-bold font-mono">DIRECT DOWNLOAD & NATIVE SHARE</span>
               </div>
-              <h2 class="text-xl font-black text-white uppercase">Industrial Metal Scrap Billing & E-Way Pass Management</h2>
-              <p class="text-stone-300 font-medium text-xs sm:text-sm mt-0.5">Professional invoices with client logo, automatic CGST/SGST/IGST tax calculation, and standalone E-Way bill generation.</p>
+              <h2 class="text-xl font-black text-white uppercase">Industrial Metal Scrap Billing & E-Way Pass Portal</h2>
+              <p class="text-stone-300 font-medium text-xs sm:text-sm mt-0.5">Download official bills as genuine PDF (.pdf) or image (.png), share via WhatsApp & system share sheet, with automated CGST/SGST/IGST tax calculation.</p>
             </div>
             <div class="flex flex-wrap gap-2.5">
               <button onclick="switchTab('tab-gst-billing')" class="px-4 py-2.5 bg-gradient-to-r from-[#D69A63] to-[#B87333] hover:brightness-110 text-[#171717] font-black text-xs uppercase rounded-xl shadow-lg transition-all">
@@ -262,7 +262,7 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#242424] p-4 rounded-2xl border border-[#B87333]/30">
           <div>
             <h2 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">GST Tax Invoices (Form Rule 46)</h2>
-            <p class="text-xs text-stone-400">Copper & Black themed tax invoices with client logo, automatic CGST/SGST/IGST and amount in words.</p>
+            <p class="text-xs text-stone-400">Copper & Black themed tax invoices. Download as PDF or Image, share to WhatsApp or system sheet.</p>
           </div>
           <div class="flex items-center gap-2">
             <input type="text" id="invoiceSearchInput" placeholder="Search bill no or customer..." class="px-3 py-1.5 border border-stone-700 rounded-xl text-xs bg-[#171717] text-stone-100 sm:w-60 focus:outline-none focus:border-[#B87333]">
@@ -285,8 +285,10 @@
                   <th class="p-3.5 text-right">Taxable Amt</th>
                   <th class="p-3.5 text-right">GST Tax</th>
                   <th class="p-3.5 text-right">Grand Total</th>
-                  <th class="p-3.5 text-center">Print / Download</th>
+                  <th class="p-3.5 text-center">PDF (.pdf)</th>
+                  <th class="p-3.5 text-center">Image (.png)</th>
                   <th class="p-3.5 text-center">Share</th>
+                  <th class="p-3.5 text-center">View</th>
                   <th class="p-3.5 text-center">Delete</th>
                 </tr>
               </thead>
@@ -308,7 +310,7 @@
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#242424] p-4 rounded-2xl border border-[#B87333]/30">
           <div>
             <h2 class="text-base sm:text-lg font-black text-white uppercase tracking-wide">E-Way Bills (Form GST EWB-01)</h2>
-            <p class="text-xs text-stone-400">Completely separate logistics module for cargo road movement, validity tracking and transport passes.</p>
+            <p class="text-xs text-stone-400">Logistics module for road transit. Export passes as official PDF or image slips.</p>
           </div>
           <button onclick="openCreateEwayModal()" class="px-4 py-2 bg-gradient-to-r from-[#D69A63] to-[#B87333] hover:brightness-110 text-[#171717] font-black text-xs uppercase rounded-xl shadow-md">
             + Generate E-Way Bill
@@ -332,8 +334,10 @@
                   <th class="p-3.5 text-right">Distance</th>
                   <th class="p-3.5">Valid Until</th>
                   <th class="p-3.5 text-right">Consignment Val</th>
-                  <th class="p-3.5 text-center">Print / Slip</th>
+                  <th class="p-3.5 text-center">PDF</th>
+                  <th class="p-3.5 text-center">Image</th>
                   <th class="p-3.5 text-center">Share</th>
+                  <th class="p-3.5 text-center">View</th>
                   <th class="p-3.5 text-center">Delete</th>
                 </tr>
               </thead>
@@ -990,23 +994,42 @@
     </div>
   </div>
 
-  <!-- 3. COPPER & BLACK OFFICIAL GST INVOICE PREVIEW / PRINT MODAL -->
+  <!-- 3. COPPER & BLACK OFFICIAL GST INVOICE PREVIEW / PRINT / EXPORT MODAL -->
   <div id="printInvoiceModal" class="fixed inset-0 bg-black/90 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
-    <div class="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-2xl my-auto max-h-[96vh] flex flex-col text-slate-900">
+    <div class="bg-white rounded-2xl w-full max-w-4xl p-5 sm:p-6 shadow-2xl my-auto max-h-[96vh] flex flex-col text-slate-900">
       
+      <!-- Top Action Toolbar with PDF and Image Controls -->
       <div class="flex items-center justify-between pb-3 border-b border-slate-200 no-print flex-wrap gap-2">
-        <h4 class="font-extrabold text-sm uppercase text-[#171717]">A.K. Metal Industries - Official GST Tax Invoice</h4>
         <div class="flex items-center gap-2">
-          <button onclick="downloadCurrentInvoiceTxt()" class="px-3 py-1.5 bg-[#242424] text-white rounded-lg text-xs font-bold hover:bg-[#171717]">
-            ⬇️ Download Slip
+          <span class="w-2.5 h-2.5 rounded-full bg-[#B87333]"></span>
+          <h4 class="font-extrabold text-sm uppercase text-[#171717]">Tax Invoice Export & Document Center</h4>
+        </div>
+        
+        <div class="flex items-center flex-wrap gap-1.5">
+          <!-- Direct PDF Download & Share -->
+          <button onclick="downloadCurrentInvoicePdf()" id="btnDownloadPdf" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#B87333] hover:bg-[#D69A63] text-white rounded-lg text-xs font-black shadow-xs transition-all">
+            <span>📄</span> <span>Download PDF (.pdf)</span>
           </button>
-          <button onclick="shareCurrentInvoiceWhatsApp()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-500">
-            💬 Share WhatsApp
+          <button onclick="shareCurrentInvoicePdf()" id="btnSharePdf" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-stone-900 hover:bg-black text-[#D69A63] border border-[#B87333]/50 rounded-lg text-xs font-bold transition-all">
+            <span>📤</span> <span>Share PDF</span>
           </button>
-          <button onclick="window.print()" class="px-3 py-1.5 bg-[#B87333] text-white font-bold rounded-lg text-xs hover:bg-[#D69A63]">
-            🖨️ Print
+
+          <!-- Direct Image Save & Share -->
+          <button onclick="downloadCurrentInvoiceImage()" id="btnDownloadImg" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 rounded-lg text-xs font-bold transition-all">
+            <span>🖼️</span> <span>Save Image (.png)</span>
           </button>
-          <button onclick="closeModal('printInvoiceModal')" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+          <button onclick="shareCurrentInvoiceImage()" id="btnShareImg" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold transition-all">
+            <span>📲</span> <span>Share Image</span>
+          </button>
+
+          <!-- WhatsApp & Print -->
+          <button onclick="shareCurrentInvoiceWhatsApp()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all">
+            <span>💬</span> <span>WhatsApp</span>
+          </button>
+          <button onclick="window.print()" class="px-2.5 py-1.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-lg text-xs transition-all">
+            <span>🖨️</span>
+          </button>
+          <button onclick="closeModal('printInvoiceModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold ml-1">&times;</button>
         </div>
       </div>
 
@@ -1016,23 +1039,36 @@
     </div>
   </div>
 
-  <!-- 4. OFFICIAL E-WAY BILL SLIP PREVIEW / PRINT MODAL -->
+  <!-- 4. OFFICIAL E-WAY BILL SLIP PREVIEW / PRINT / EXPORT MODAL -->
   <div id="printEwayModal" class="fixed inset-0 bg-black/90 backdrop-blur-xs z-50 hidden flex items-center justify-center p-2 sm:p-6 overflow-y-auto">
-    <div class="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-2xl my-auto max-h-[96vh] flex flex-col text-slate-900">
+    <div class="bg-white rounded-2xl w-full max-w-4xl p-5 sm:p-6 shadow-2xl my-auto max-h-[96vh] flex flex-col text-slate-900">
       
       <div class="flex items-center justify-between pb-3 border-b border-slate-200 no-print flex-wrap gap-2">
-        <h4 class="font-extrabold text-sm uppercase text-[#171717]">E-Way Bill (Form GST EWB-01) Road Slip</h4>
         <div class="flex items-center gap-2">
-          <button onclick="downloadCurrentEwayTxt()" class="px-3 py-1.5 bg-[#242424] text-white rounded-lg text-xs font-bold hover:bg-[#171717]">
-            ⬇️ Download Slip
+          <span class="w-2.5 h-2.5 rounded-full bg-[#B87333]"></span>
+          <h4 class="font-extrabold text-sm uppercase text-[#171717]">E-Way Bill (Form GST EWB-01) Road Slip</h4>
+        </div>
+
+        <div class="flex items-center flex-wrap gap-1.5">
+          <button onclick="downloadCurrentEwayPdf()" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#B87333] hover:bg-[#D69A63] text-white rounded-lg text-xs font-black shadow-xs">
+            <span>📄</span> <span>Download PDF (.pdf)</span>
           </button>
-          <button onclick="shareCurrentEwayWhatsApp()" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-500">
-            💬 Share Transporter
+          <button onclick="shareCurrentEwayPdf()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-stone-900 hover:bg-black text-[#D69A63] border border-[#B87333]/50 rounded-lg text-xs font-bold">
+            <span>📤</span> <span>Share PDF</span>
           </button>
-          <button onclick="window.print()" class="px-3 py-1.5 bg-[#B87333] text-white font-bold rounded-lg text-xs hover:bg-[#D69A63]">
-            🖨️ Print
+          <button onclick="downloadCurrentEwayImage()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 rounded-lg text-xs font-bold">
+            <span>🖼️</span> <span>Save Image</span>
           </button>
-          <button onclick="closeModal('printEwayModal')" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+          <button onclick="shareCurrentEwayImage()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold">
+            <span>📲</span> <span>Share Image</span>
+          </button>
+          <button onclick="shareCurrentEwayWhatsApp()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
+            <span>💬</span> <span>Transporter</span>
+          </button>
+          <button onclick="window.print()" class="px-2.5 py-1.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-lg text-xs">
+            <span>🖨️</span>
+          </button>
+          <button onclick="closeModal('printEwayModal')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold ml-1">&times;</button>
         </div>
       </div>
 
