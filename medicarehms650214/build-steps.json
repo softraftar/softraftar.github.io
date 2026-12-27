@@ -1,0 +1,95 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Define App Metadata and Configuration",
+      "description": "Establish metadata, system configuration, and offline data schemas for the Hospital Management System.",
+      "files": ["app-meta.json", "api_schema.json"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Create Base Responsive Layout & Shell",
+      "description": "Build high-accessibility sidebar navigation, top header with hospital emergency hotline, time clock, and notification badges.",
+      "files": ["index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Design Executive Dashboard UI",
+      "description": "Construct operational KPI metrics including bed occupancy, active OPD queue, inpatients admitted, and pharmacy revenue.",
+      "files": ["index.html", "style.css"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Build Patients Directory and Admission Module",
+      "description": "Implement OPD/IPD patient registration, triage classification, vitals tracker, and medical history log.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Implement Interactive Bed & Ward Management",
+      "description": "Develop visual floor matrix for General Ward, Semi-Private, Deluxe, and ICU beds with status assignment.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Create OPD Appointments & Queue System",
+      "description": "Build appointment scheduling with auto-generated token numbers, doctor departmental filtering, and consultation progression.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Build Doctors & Medical Staff Directory",
+      "description": "Implement specialist staff rosters, departmental allocations, consulting fee schedule, and duty availability toggling.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Design Pharmacy & Medication Inventory",
+      "description": "Implement medicine catalog, batch tracking, stock depletion warnings, and point-of-care drug dispensing.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Implement Laboratory & Diagnostic Reports",
+      "description": "Construct diagnostic test order tracker, specimen collection status, and clinical report editor.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Create Comprehensive Billing & Invoicing Engine",
+      "description": "Build dynamic local calculation logic for room stay charges, lab fees, medication totals, tax, discount, and printable invoices.",
+      "files": ["index.html", "script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Implement Offline Data Persistence & Backup Engine",
+      "description": "Develop robust LocalStorage caching, seed data initialization, JSON data backup download, and JSON restore.",
+      "files": ["script.js"],
+      "status": "pending"
+    },
+    {
+      "step": 12,
+      "title": "Refine Styles, Animations, and Modal Systems",
+      "description": "Fine-tune clinical typography, toast notifications, responsive drawer menus, and print-ready CSS.",
+      "files": ["style.css", "index.html"],
+      "status": "pending"
+    },
+    {
+      "step": 13,
+      "title": "Building medicarehms",
+      "description": "Perform end-to-end integration verification, deterministic formula checks, and finalize the web app package.",
+      "files": ["index.html", "style.css", "script.js"],
+      "status": "pending"
+    }
+  ]
+}
