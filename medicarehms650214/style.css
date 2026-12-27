@@ -1,0 +1,77 @@
+/* Clean Clinical Theme Custom Enhancements */
+@layer base {
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Custom scrollbar for clinical dashboards */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Active tab styling */
+.nav-tab.active-tab {
+  background-color: rgba(13, 148, 136, 0.15);
+  color: #2dd4bf;
+  border-left: 3px solid #14b8a6;
+}
+
+/* Bed card transitions */
+.bed-card {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.bed-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+}
+
+/* Printable Invoice Styles */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printableInvoiceCard, #printableInvoiceCard * {
+    visibility: visible;
+  }
+  #printableInvoiceCard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Animation for Toast Alerts */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-enter {
+  animation: slideInUp 0.25s ease-out forwards;
+}
