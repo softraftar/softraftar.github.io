@@ -1,0 +1,27 @@
+{
+  "backend": false,
+  "roles": {},
+  "collections": {},
+  "logic": {
+    "bed_stay_charge": {
+      "type": "calculation",
+      "inputs": ["daily_rate", "days_admitted"],
+      "formula": "daily_rate * days_admitted"
+    },
+    "bed_occupancy_rate": {
+      "type": "calculation",
+      "inputs": ["occupied_beds", "total_beds"],
+      "formula": "(occupied_beds / total_beds) * 100"
+    },
+    "invoice_subtotal": {
+      "type": "calculation",
+      "inputs": ["consultation_fee", "bed_charge", "pharmacy_total", "lab_total"],
+      "formula": "consultation_fee + bed_charge + pharmacy_total + lab_total"
+    },
+    "invoice_net_total": {
+      "type": "calculation",
+      "inputs": ["subtotal", "tax_percent", "discount_amount"],
+      "formula": "subtotal + (subtotal * (tax_percent / 100)) - discount_amount"
+    }
+  }
+}
