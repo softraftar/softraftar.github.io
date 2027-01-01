@@ -1,0 +1,108 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Define Project Architecture and Configuration",
+      "description": "Initialize app metadata, structure, and responsive layout foundations for camera and gallery QR scanning.",
+      "files": [
+        "app-meta.json",
+        "api_schema.json"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Draft Responsive UI Skeleton in HTML5",
+      "description": "Create the main document structure with top navigation, scanner viewport, gallery upload zone, result drawer, and history views.",
+      "files": [
+        "index.html"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Configure Tailwind CSS and Custom Visuals",
+      "description": "Build high-tech scanner HUD styles, animated scan laser, pulsing reticle corners, and glassmorphic card effects.",
+      "files": [
+        "style.css"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Initialize Web Audio Sound Effects",
+      "description": "Synthesize scan success beep and error feedback using native Web Audio API oscillators without external sound files.",
+      "files": [
+        "script.js"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Build Real-Time Camera Scanner Pipeline",
+      "description": "Implement navigator.mediaDevices.getUserMedia stream lifecycle with torch control, camera flipping, and frame rendering canvas.",
+      "files": [
+        "script.js"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Develop Native and Fallback QR Detection Engine",
+      "description": "Integrate BarcodeDetector API with high-frequency frame capture and pure JS algorithmic decoding fallback.",
+      "files": [
+        "script.js"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Create Gallery Image Upload and Drag-and-Drop Scanner",
+      "description": "Add image drag-and-drop, file picker decoding, and system clipboard paste handlers to extract QR codes from still images.",
+      "files": [
+        "script.js",
+        "index.html"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Implement QR Content Classification Parser",
+      "description": "Parse URLs, WiFi network strings, vCards, emails, phone numbers, and geographical coordinates with contextual action buttons.",
+      "files": [
+        "script.js"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Build Offline Scan History Management",
+      "description": "Store scanned items locally, enable search filtering, deduplication, item removal, and export to CSV or JSON format.",
+      "files": [
+        "script.js"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Add Integrated QR Code Generator Tool",
+      "description": "Implement a client-side QR generation engine with customizable text, instant canvas preview, and PNG download options.",
+      "files": [
+        "script.js",
+        "index.html"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Building qrscanner",
+      "description": "Assemble all layout components, audio notifications, and barcode decoding mechanics into a unified production build.",
+      "files": [
+        "index.html",
+        "style.css",
+        "script.js"
+      ],
+      "status": "pending"
+    }
+  ]
+}
