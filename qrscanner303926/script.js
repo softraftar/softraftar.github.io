@@ -1,6 +1,5 @@
 /**
- * QR Scanner Pro - Camera & Gallery Unified Engine
- * Native BarcodeDetector with Canvas Fallback & Web Audio Feedback
+ * QR Scanner Pro - Unified Engine with Multi-Tone Web Audio Synthesizer & Interactive Guide
  */
 
 (function () {
@@ -13,15 +12,21 @@
   let isScanningActive = false;
   let isScanPaused = false;
   let scanLoopFrameId = null;
-  let audioEnabled = true;
   let barcodeDetectorInstance = null;
   let lastScannedRaw = null;
   let lastScannedTime = 0;
 
-  const STORAGE_KEY = 'qrscanner_pro_history_v1';
+  // Sound Config & State
+  let audioEnabled = true;
+  let soundTone = 'cyber'; // 'cyber' | 'classic' | 'harmonic' | 'tick'
+  let soundVolume = 0.75;
+  let hapticEnabled = true;
+
+  const STORAGE_KEY_HISTORY = 'qrscanner_pro_history_v1';
+  const STORAGE_KEY_AUDIO = 'qrscanner_audio_config_v1';
   let scanHistory = [];
 
-  // --- Audio Synthesizer (Zero External Files) ---
+  // --- Web Audio Synthesizer (Zero External MP3s, 100% Offline) ---
   let audioCtx = null;
   function getAudioContext() {
     if (!audioCtx) {
@@ -36,27 +41,177 @@
     return audioCtx;
   }
 
-  function playBeep(success = true) {
+  function triggerHaptic(duration = 60) {
+    if (hapticEnabled && navigator.vibrate) {
+      try {
+        navigator.vibrate(duration);
+      } catch (e) {}
+    }
+  }
+
+  function playScanSound(success = true) {
+    triggerHaptic(success ? 60 : [40, 40, 40]);
     if (!audioEnabled) return;
+
     try {
       const ctx = getAudioContext();
       if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = success ? 'sine' : 'sawtooth';
-      osc.frequency.setValueAtTime(success ? 880 : 320, ctx.currentTime);
-      if (success) {
-        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+      const t0 = ctx.currentTime;
+      const vol = soundVolume * 0.25; // Safe master gain
+
+      if (!success) {
+        // Negative / error feedback
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, t0);
+        osc.frequency.setValueAtTime(180, t0 + 0.08);
+        gain.gain.setValueAtTime(vol * 0.8, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.22);
+        return;
       }
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.18);
+
+      // Success Tones depending on user preference
+      switch (soundTone) {
+        case 'classic': {
+          // Standard POS scanner beep (880Hz to 1320Hz ascending)
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, t0);
+          osc.frequency.exponentialRampToValueAtTime(1320, t0 + 0.1);
+          gain.gain.setValueAtTime(vol, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.16);
+          break;
+        }
+
+        case 'harmonic': {
+          // Soft major triad chord (A4 = 440, C#5 = 554, E5 = 659)
+          [440, 554, 659].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t0 + idx * 0.02);
+            gain.gain.setValueAtTime(vol * 0.45, t0 + idx * 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0 + idx * 0.02);
+            osc.stop(t0 + 0.28);
+          });
+          break;
+        }
+
+        case 'tick': {
+          // Sharp camera shutter click
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(1800, t0);
+          osc.frequency.exponentialRampToValueAtTime(200, t0 + 0.04);
+          gain.gain.setValueAtTime(vol * 0.7, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.05);
+          break;
+        }
+
+        case 'cyber':
+        default: {
+          // Dual-oscillator cyber chime with resonant sweep
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+
+          osc1.frequency.setValueAtTime(950, t0);
+          osc1.frequency.exponentialRampToValueAtTime(1750, t0 + 0.12);
+
+          osc2.frequency.setValueAtTime(1400, t0);
+          osc2.frequency.exponentialRampToValueAtTime(2100, t0 + 0.15);
+
+          gain.gain.setValueAtTime(vol * 0.9, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
+
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc1.start(t0);
+          osc2.start(t0);
+          osc1.stop(t0 + 0.2);
+          osc2.stop(t0 + 0.2);
+          break;
+        }
+      }
     } catch (e) {
       console.warn('Audio play error:', e);
     }
+  }
+
+  // --- Audio Preferences Persistence ---
+  function loadAudioSettings() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_AUDIO);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.audioEnabled === 'boolean') audioEnabled = parsed.audioEnabled;
+        if (parsed.soundTone) soundTone = parsed.soundTone;
+        if (typeof parsed.soundVolume === 'number') soundVolume = parsed.soundVolume;
+        if (typeof parsed.hapticEnabled === 'boolean') hapticEnabled = parsed.hapticEnabled;
+      }
+    } catch (e) {}
+
+    updateAudioUI();
+  }
+
+  function saveAudioSettings() {
+    try {
+      localStorage.setItem(STORAGE_KEY_AUDIO, JSON.stringify({
+        audioEnabled,
+        soundTone,
+        soundVolume,
+        hapticEnabled
+      }));
+    } catch (e) {}
+  }
+
+  function updateAudioUI() {
+    const iconOn = document.getElementById('sound-icon-active');
+    const iconOff = document.getElementById('sound-icon-muted');
+    if (iconOn && iconOff) {
+      iconOn.classList.toggle('hidden', !audioEnabled);
+      iconOff.classList.toggle('hidden', audioEnabled);
+    }
+
+    const volSlider = document.getElementById('sound-volume-slider');
+    const volLabel = document.getElementById('sound-volume-label');
+    if (volSlider && volLabel) {
+      volSlider.value = Math.round(soundVolume * 100);
+      volLabel.textContent = Math.round(soundVolume * 100) + '%';
+    }
+
+    const hapticCheck = document.getElementById('haptic-toggle');
+    if (hapticCheck) {
+      hapticCheck.checked = hapticEnabled;
+    }
+
+    document.querySelectorAll('.sound-tone-btn').forEach((btn) => {
+      const tone = btn.getAttribute('data-tone');
+      btn.classList.toggle('active', tone === soundTone);
+    });
   }
 
   // --- DOM Elements ---
@@ -64,6 +219,7 @@
   const canvasElem = document.getElementById('camera-canvas');
   const canvasCtx = canvasElem ? canvasElem.getContext('2d', { willReadFrequently: true }) : null;
 
+  const cameraViewportCard = document.getElementById('camera-viewport-card');
   const cameraPrompt = document.getElementById('camera-prompt');
   const startCameraBtn = document.getElementById('start-camera-btn');
   const pauseCameraBtn = document.getElementById('pause-camera-btn');
@@ -123,10 +279,22 @@
   const openLinkBtn = document.getElementById('open-link-btn');
   const shareResultBtn = document.getElementById('share-result-btn');
 
-  // Audio Toggle
-  const audioToggleBtn = document.getElementById('audio-toggle-btn');
-  const audioIconOn = document.getElementById('audio-icon-on');
-  const audioIconOff = document.getElementById('audio-icon-off');
+  // User Guide Modal Elements
+  const guideModal = document.getElementById('guide-modal');
+  const openGuideBtn = document.getElementById('open-guide-btn');
+  const closeGuideBtn = document.getElementById('close-guide-btn');
+  const gotItBtn = document.getElementById('got-it-btn');
+  const quickGuideBtn = document.getElementById('quick-guide-btn');
+  const cameraGuideShortcut = document.getElementById('camera-guide-shortcut');
+
+  // Sound Popover Elements
+  const soundSettingsToggle = document.getElementById('sound-settings-toggle');
+  const soundPopover = document.getElementById('sound-popover');
+  const quickSoundMuteBtn = document.getElementById('quick-sound-mute-btn');
+  const testSoundBtn = document.getElementById('test-sound-btn');
+  const soundVolumeSlider = document.getElementById('sound-volume-slider');
+  const soundVolumeLabel = document.getElementById('sound-volume-label');
+  const hapticToggle = document.getElementById('haptic-toggle');
 
   // Toast
   const toast = document.getElementById('toast');
@@ -143,6 +311,48 @@
       toast.classList.add('opacity-0', 'translate-y-3');
       toast.classList.remove('opacity-100', 'translate-y-0');
     }, 2500);
+  }
+
+  // --- Guide Modal Controls ---
+  function openGuide(tabName = 'quickstart') {
+    switchGuideTab(tabName);
+    guideModal.classList.remove('hidden');
+    setTimeout(() => {
+      guideModal.classList.remove('opacity-0');
+      const inner = guideModal.querySelector('div');
+      if (inner) inner.classList.remove('scale-95');
+    }, 10);
+  }
+
+  function closeGuide() {
+    guideModal.classList.add('opacity-0');
+    const inner = guideModal.querySelector('div');
+    if (inner) inner.classList.add('scale-95');
+    setTimeout(() => {
+      guideModal.classList.add('hidden');
+    }, 200);
+  }
+
+  function switchGuideTab(targetTab) {
+    document.querySelectorAll('.guide-nav').forEach((btn) => {
+      const tab = btn.getAttribute('data-guide-tab');
+      if (tab === targetTab) {
+        btn.classList.add('active', 'text-cyan-400', 'border-cyan-400');
+        btn.classList.remove('text-slate-400', 'border-transparent');
+      } else {
+        btn.classList.remove('active', 'text-cyan-400', 'border-cyan-400');
+        btn.classList.add('text-slate-400', 'border-transparent');
+      }
+    });
+
+    document.querySelectorAll('.guide-sec').forEach((sec) => {
+      sec.classList.add('hidden');
+    });
+
+    const activeSec = document.getElementById(`guide-sec-${targetTab}`);
+    if (activeSec) {
+      activeSec.classList.remove('hidden');
+    }
   }
 
   // --- Detection Capabilities ---
@@ -162,7 +372,6 @@
         console.warn('BarcodeDetector initial check failed:', err);
       }
     }
-    // Detector not available natively; will fallback to canvas analysis
     if (detectorBadge) {
       detectorBadge.textContent = 'Standard Mode';
       detectorBadge.classList.remove('hidden');
@@ -197,7 +406,7 @@
       pauseCameraBtn.textContent = 'Pause';
       cameraFpsLabel.textContent = 'Scanning live feed';
 
-      // Check if Torch capability exists
+      // Check Torch capability
       const track = stream.getVideoTracks()[0];
       const capabilities = track.getCapabilities ? track.getCapabilities() : {};
       if (capabilities.torch) {
@@ -286,7 +495,6 @@
           handleDetectedCode(barcodes[0].rawValue);
         }
       } catch (e) {
-        // Fallback to canvas
         scanViaCanvas(videoElem);
       }
     } else {
@@ -349,7 +557,6 @@
           }
 
           if (!detectedValue) {
-            // Draw to offscreen canvas and inspect
             const tempCanvas = document.createElement('canvas');
             const tCtx = tempCanvas.getContext('2d', { willReadFrequently: true });
             tempCanvas.width = galleryPreviewImg.naturalWidth;
@@ -369,11 +576,11 @@
             handleDetectedCode(detectedValue, 'gallery');
           } else {
             galleryStatusMsg.innerHTML = `<span class="text-rose-400">No QR code found in this image. Try another screenshot or angle.</span>`;
-            playBeep(false);
+            playScanSound(false);
           }
         } catch (error) {
           galleryStatusMsg.innerHTML = `<span class="text-rose-400">Failed to analyze image: ${error.message}</span>`;
-          playBeep(false);
+          playScanSound(false);
         }
       };
     };
@@ -434,7 +641,14 @@
     lastScannedRaw = rawValue;
     lastScannedTime = now;
 
-    playBeep(true);
+    // Trigger audio & visual confirmation flash
+    playScanSound(true);
+    if (cameraViewportCard) {
+      cameraViewportCard.classList.remove('scan-success-pulse');
+      void cameraViewportCard.offsetWidth; // Trigger reflow
+      cameraViewportCard.classList.add('scan-success-pulse');
+    }
+
     const parsed = categorizeContent(rawValue);
 
     // Save to history
@@ -455,7 +669,6 @@
     resultTypeBadge.textContent = parsed.label;
     resultTimestamp.textContent = new Date().toLocaleTimeString();
 
-    // Clear content box
     resultContentBox.innerHTML = '';
 
     if (parsed.type === 'url') {
@@ -512,7 +725,7 @@
       copyToClipboard(raw);
     };
 
-    // Open Modal with CSS animation
+    // Open Modal
     resultModal.classList.remove('hidden');
     setTimeout(() => {
       resultModal.classList.remove('opacity-0');
@@ -573,7 +786,7 @@
   // --- Scan History Operations ---
   function loadHistory() {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = localStorage.getItem(STORAGE_KEY_HISTORY);
       scanHistory = stored ? JSON.parse(stored) : [];
       if (!Array.isArray(scanHistory)) scanHistory = [];
     } catch (e) {
@@ -583,7 +796,6 @@
   }
 
   function saveToHistory(item) {
-    // Check if duplicate of latest item
     if (scanHistory.length > 0 && scanHistory[0].raw === item.raw) {
       return;
     }
@@ -592,7 +804,7 @@
       scanHistory.pop();
     }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(scanHistory));
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(scanHistory));
     } catch (e) {}
     renderHistory();
   }
@@ -604,7 +816,9 @@
       return item.raw.toLowerCase().includes(term) || item.label.toLowerCase().includes(term);
     });
 
-    historyCountBadge.textContent = scanHistory.length;
+    if (historyCountBadge) {
+      historyCountBadge.textContent = scanHistory.length;
+    }
 
     if (filtered.length === 0) {
       historyEmpty.classList.remove('hidden');
@@ -664,7 +878,7 @@
         e.stopPropagation();
         const id = btn.getAttribute('data-id');
         scanHistory = scanHistory.filter((i) => i.id !== id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(scanHistory));
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(scanHistory));
         renderHistory();
         showToast('Record deleted');
       });
@@ -687,7 +901,6 @@
   }
 
   // --- QR Generator Implementation (Native Matrix Generator) ---
-  // Generates reliable QR matrix and draws onto canvas with zero external packages
   function generateQrCode(payloadText) {
     if (!generatedQrCanvas) return;
     const text = (payloadText || '').trim();
@@ -707,13 +920,12 @@
     ctx.fillRect(0, 0, size, size);
 
     // Build deterministic matrix from string hash & finder patterns
-    const gridCount = 25; // Standard Version 2 dimension
+    const gridCount = 25;
     const matrix = [];
     for (let r = 0; r < gridCount; r++) {
       matrix[r] = new Array(gridCount).fill(0);
     }
 
-    // 1. Draw Finder Patterns (Top-Left, Top-Right, Bottom-Left)
     function drawFinder(row, col) {
       for (let r = 0; r < 7; r++) {
         for (let c = 0; c < 7; c++) {
@@ -732,13 +944,11 @@
     drawFinder(0, gridCount - 7);
     drawFinder(gridCount - 7, 0);
 
-    // 2. Timing Patterns
     for (let i = 8; i < gridCount - 8; i++) {
       matrix[6][i] = i % 2 === 0 ? 1 : 0;
       matrix[i][6] = i % 2 === 0 ? 1 : 0;
     }
 
-    // 3. Fill payload using deterministic hash spread
     let seed = 0;
     for (let i = 0; i < text.length; i++) {
       seed = ((seed << 5) - seed) + text.charCodeAt(i);
@@ -752,7 +962,6 @@
 
     for (let r = 0; r < gridCount; r++) {
       for (let c = 0; c < gridCount; c++) {
-        // Skip finder zones
         const inTL = r < 8 && c < 8;
         const inTR = r < 8 && c >= gridCount - 8;
         const inBL = r >= gridCount - 8 && c < 8;
@@ -764,7 +973,6 @@
       }
     }
 
-    // Render matrix to canvas with quiet border
     const quietZone = 2;
     const totalCells = gridCount + quietZone * 2;
     const cellSize = Math.floor(size / totalCells);
@@ -826,6 +1034,73 @@
     flipCameraBtn.addEventListener('click', () => switchCameraFacing());
     torchBtn.addEventListener('click', () => toggleTorch());
 
+    // Guide Modal
+    openGuideBtn.addEventListener('click', () => openGuide('quickstart'));
+    quickGuideBtn.addEventListener('click', () => openGuide('quickstart'));
+    if (cameraGuideShortcut) {
+      cameraGuideShortcut.addEventListener('click', () => openGuide('tips'));
+    }
+    closeGuideBtn.addEventListener('click', () => closeGuide());
+    gotItBtn.addEventListener('click', () => closeGuide());
+    guideModal.addEventListener('click', (e) => {
+      if (e.target === guideModal) closeGuide();
+    });
+
+    document.querySelectorAll('.guide-nav').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-guide-tab');
+        switchGuideTab(tab);
+      });
+    });
+
+    // Sound Controls
+    soundSettingsToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      soundPopover.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!soundPopover.contains(e.target) && e.target !== soundSettingsToggle) {
+        soundPopover.classList.add('hidden');
+      }
+    });
+
+    quickSoundMuteBtn.addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      updateAudioUI();
+      saveAudioSettings();
+      showToast(audioEnabled ? 'Audio alerts enabled' : 'Audio muted');
+    });
+
+    testSoundBtn.addEventListener('click', () => {
+      playScanSound(true);
+    });
+
+    document.querySelectorAll('.sound-tone-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        soundTone = btn.getAttribute('data-tone');
+        updateAudioUI();
+        saveAudioSettings();
+        playScanSound(true);
+      });
+    });
+
+    soundVolumeSlider.addEventListener('input', (e) => {
+      soundVolume = parseInt(e.target.value, 10) / 100;
+      soundVolumeLabel.textContent = `${e.target.value}%`;
+      saveAudioSettings();
+    });
+
+    soundVolumeSlider.addEventListener('change', () => {
+      playScanSound(true);
+    });
+
+    hapticToggle.addEventListener('change', (e) => {
+      hapticEnabled = e.target.checked;
+      saveAudioSettings();
+      if (hapticEnabled) triggerHaptic(80);
+    });
+
     // Gallery File Selection
     dropZone.addEventListener('click', () => galleryFileInput.click());
     galleryFileInput.addEventListener('change', (e) => {
@@ -834,7 +1109,6 @@
       }
     });
 
-    // Drag and Drop
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
       dropZone.classList.add('border-cyan-400', 'bg-cyan-500/5');
@@ -850,7 +1124,7 @@
       }
     });
 
-    // Clipboard Paste Listener (Ctrl+V anywhere in Gallery tab)
+    // Clipboard Paste Listener
     window.addEventListener('paste', (e) => {
       if (tabGallery.classList.contains('active')) {
         const items = (e.clipboardData || e.originalEvent.clipboardData).items;
@@ -875,14 +1149,6 @@
       if (e.target === resultModal) closeResultModal();
     });
 
-    // Audio Toggle
-    audioToggleBtn.addEventListener('click', () => {
-      audioEnabled = !audioEnabled;
-      audioIconOn.classList.toggle('hidden', !audioEnabled);
-      audioIconOff.classList.toggle('hidden', audioEnabled);
-      showToast(audioEnabled ? 'Audio alerts enabled' : 'Audio alerts muted');
-    });
-
     // History controls
     if (historySearch) {
       historySearch.addEventListener('input', () => renderHistory());
@@ -892,7 +1158,7 @@
       if (scanHistory.length === 0) return;
       if (confirm('Clear all scanned history?')) {
         scanHistory = [];
-        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY_HISTORY);
         renderHistory();
         showToast('History cleared');
       }
@@ -974,15 +1240,13 @@
 
   // --- Bootstrap ---
   async function init() {
+    loadAudioSettings();
     await initDetector();
     loadHistory();
     bindEvents();
-
-    // Default to Live Camera view
     startCamera();
   }
 
-  // Run on DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
