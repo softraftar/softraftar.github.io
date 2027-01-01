@@ -1,0 +1,87 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "title": "Analyze Compiler Diagnostic",
+      "description": "Identified javac error in MatchHistoryActivity.java where Intent was supplied Class<MatchHistoryActivity> instead of Context.",
+      "files": ["app/src/main/java/com/cricketscoretracker/app/MatchHistoryActivity.java"],
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "title": "Fix Intent Context Reference",
+      "description": "Updated Intent constructor call in onItemClick to reference MatchHistoryActivity.this context.",
+      "files": ["app/src/main/java/com/cricketscoretracker/app/MatchHistoryActivity.java"],
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "title": "Verify App Metadata Setup",
+      "description": "Validated runtime app_id and package specifications.",
+      "files": ["app-meta.json"],
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "title": "Validate Player and Bowler Models",
+      "description": "Verified batsman strike rate and bowler economy calculation methods.",
+      "files": [
+        "app/src/main/java/com/cricketscoretracker/app/PlayerModel.java",
+        "app/src/main/java/com/cricketscoretracker/app/BowlerModel.java"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "title": "Verify Match Scorer Engine",
+      "description": "Confirmed delivery progression, extras evaluation, and target tracking.",
+      "files": ["app/src/main/java/com/cricketscoretracker/app/MatchModel.java"],
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "title": "Verify SharedPreferences & API Sync",
+      "description": "Confirmed local match persistence and cloud match records synchronization.",
+      "files": [
+        "app/src/main/java/com/cricketscoretracker/app/MatchStorageHelper.java",
+        "app/src/main/java/com/cricketscoretracker/app/BackendApi.java"
+      ],
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "title": "Validate Live Scorer UI",
+      "description": "Ensured strike swapping and over timeline controls are correctly mapped.",
+      "files": ["app/src/main/java/com/cricketscoretracker/app/LiveScorerActivity.java"],
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "title": "Validate Scorecard Presentation",
+      "description": "Ensured innings details and player breakdown render seamlessly.",
+      "files": ["app/src/main/java/com/cricketscoretracker/app/ScorecardActivity.java"],
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "title": "Validate NRR Math Utility",
+      "description": "Ensured decimal ball conversion and net run rate arithmetic work deterministically.",
+      "files": ["app/src/main/java/com/cricketscoretracker/app/NrrCalculatorActivity.java"],
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "title": "Clean Manifest Package Attribute",
+      "description": "Maintained clean manifest namespace compatibility with AGP 8.3.2.",
+      "files": ["app/src/main/AndroidManifest.xml"],
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "title": "Building Cricket Score Tracker",
+      "description": "Compiling final release Android APK package.",
+      "files": [],
+      "status": "pending"
+    }
+  ]
+}
