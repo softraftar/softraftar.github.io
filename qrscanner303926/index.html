@@ -11,60 +11,122 @@
 <body class="h-full flex flex-col font-sans antialiased select-none overflow-x-hidden">
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-2.5 flex items-center justify-between">
     <div class="flex items-center space-x-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
         <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
         </svg>
       </div>
       <div>
-        <h1 class="font-bold tracking-tight text-white text-base leading-none">QR Scanner Pro</h1>
-        <span class="text-[11px] text-cyan-400 font-mono">Live Camera & Gallery</span>
+        <h1 class="font-bold tracking-tight text-white text-base leading-none flex items-center gap-1.5">
+          <span>QR Scanner Pro</span>
+          <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono font-medium">v2.1</span>
+        </h1>
+        <span class="text-[11px] text-cyan-400/90 font-mono">Live Camera, Sound & Gallery</span>
       </div>
     </div>
 
-    <!-- Quick Mode Badges / Audio Toggle -->
-    <div class="flex items-center space-x-2">
-      <button id="audio-toggle-btn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" title="Toggle Beep Sound">
-        <svg id="audio-icon-on" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+    <!-- Quick Controls: Audio Menu, Guide Button, HW Badge -->
+    <div class="flex items-center space-x-1.5 sm:space-x-2">
+      <!-- User Guide Button -->
+      <button id="open-guide-btn" class="flex items-center space-x-1 px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-xs font-medium transition cursor-pointer shadow-sm" title="Open Scanner Guide & Tips">
+        <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <svg id="audio-icon-off" class="w-4 h-4 text-slate-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-        </svg>
+        <span class="hidden xs:inline">Guide</span>
       </button>
 
+      <!-- Sound Settings Trigger / Toggle Button -->
+      <div class="relative">
+        <button id="sound-settings-toggle" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition-colors flex items-center justify-center cursor-pointer" title="Scan Sound Settings">
+          <svg id="sound-icon-active" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="sound-icon-muted" class="w-4 h-4 text-slate-500 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- Sound Dropdown Popover -->
+        <div id="sound-popover" class="hidden absolute right-0 mt-2 w-72 bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl p-4 z-50 backdrop-blur-xl">
+          <div class="flex items-center justify-between pb-2 mb-3 border-b border-slate-800">
+            <div class="flex items-center space-x-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="text-xs font-bold text-white uppercase tracking-wider">Audio Feedback</span>
+            </div>
+            <button id="quick-sound-mute-btn" class="text-[11px] text-cyan-400 hover:underline">Toggle Mute</button>
+          </div>
+
+          <!-- Sound Tone Selection -->
+          <label class="block text-[11px] font-medium text-slate-400 mb-1.5">Success Tone Style</label>
+          <div class="grid grid-cols-2 gap-1.5 mb-3">
+            <button type="button" data-tone="cyber" class="sound-tone-btn active px-2.5 py-1.5 rounded-lg border border-cyan-500 bg-cyan-500/10 text-cyan-300 text-xs font-medium transition text-left">
+              ⚡ Cyber Chime
+            </button>
+            <button type="button" data-tone="classic" class="sound-tone-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 text-xs font-medium transition text-left">
+              🔔 Classic Beep
+            </button>
+            <button type="button" data-tone="harmonic" class="sound-tone-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 text-xs font-medium transition text-left">
+              ✨ Harmonic
+            </button>
+            <button type="button" data-tone="tick" class="sound-tone-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 text-xs font-medium transition text-left">
+              🎯 Shutter Click
+            </button>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="mb-3">
+            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span>Volume</span>
+              <span id="sound-volume-label" class="font-mono text-cyan-400">75%</span>
+            </div>
+            <input type="range" id="sound-volume-slider" min="10" max="100" value="75" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400" />
+          </div>
+
+          <!-- Vibration Option & Test Tone -->
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+            <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" id="haptic-toggle" checked class="rounded border-slate-700 bg-slate-800 text-cyan-500 focus:ring-0" />
+              <span>Haptic Vibrate</span>
+            </label>
+            <button id="test-sound-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center space-x-1 transition">
+              <span>Play Sample</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <span id="detector-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-        Hardware Accelerated
+        Hardware Accel
       </span>
     </div>
   </header>
 
   <!-- Navigation Tab Bar -->
-  <nav class="bg-slate-900 border-b border-slate-800 px-4 flex justify-around">
-    <button id="tab-camera" class="nav-tab active flex items-center space-x-2 py-3 px-4 border-b-2 font-medium text-xs sm:text-sm tracking-wide transition-all">
+  <nav class="bg-slate-900 border-b border-slate-800 px-3 sm:px-4 flex justify-around">
+    <button id="tab-camera" class="nav-tab active flex items-center space-x-2 py-3 px-3 sm:px-4 border-b-2 font-medium text-xs sm:text-sm tracking-wide transition-all">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
       <span>Live Camera</span>
     </button>
-    <button id="tab-gallery" class="nav-tab flex items-center space-x-2 py-3 px-4 border-b-2 font-medium text-xs sm:text-sm tracking-wide transition-all">
+    <button id="tab-gallery" class="nav-tab flex items-center space-x-2 py-3 px-3 sm:px-4 border-b-2 font-medium text-xs sm:text-sm tracking-wide transition-all">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
       </svg>
       <span>Gallery Scan</span>
     </button>
-    <button id="tab-history" class="nav-tab flex items-center space-x-2 py-3 px-4 border-b-2 font-medium text-xs sm:text-sm tracking-wide transition-all">
+    <button id="tab-history" class="nav-tab flex items-center space-x-2 py-3 px-3 sm:px-4 border-b-2 font-medium text-xs sm:text-sm tracking-wide transition-all">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
       <span>History</span>
       <span id="history-count-badge" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-800 text-slate-300">0</span>
     </button>
-    <button id="tab-generator" class="nav-tab flex items-center space-x-2 py-3 px-4 border-b-2 font-medium text-xs sm:text-sm tracking-wide transition-all">
+    <button id="tab-generator" class="nav-tab flex items-center space-x-2 py-3 px-3 sm:px-4 border-b-2 font-medium text-xs sm:text-sm tracking-wide transition-all">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
       </svg>
@@ -78,7 +140,7 @@
     <!-- VIEW 1: Camera Scanner -->
     <section id="view-camera" class="view-panel flex-1 flex flex-col">
       <!-- Camera Container -->
-      <div class="relative w-full aspect-[3/4] sm:aspect-video max-h-[65vh] bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center">
+      <div id="camera-viewport-card" class="relative w-full aspect-[3/4] sm:aspect-video max-h-[64vh] bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center transition-all">
         <!-- Live Video Element -->
         <video id="camera-video" playsinline muted autoplay class="w-full h-full object-cover"></video>
         <!-- Canvas for Frame Grabbing -->
@@ -86,7 +148,7 @@
 
         <!-- Scanner Reticle & Laser Overlay -->
         <div id="reticle-box" class="absolute inset-0 flex items-center justify-center pointer-events-none p-6">
-          <div class="relative w-64 h-64 sm:w-72 sm:h-72 max-w-[85vw] max-h-[85vw]">
+          <div class="relative w-64 h-64 sm:w-72 sm:h-72 max-w-[85vw] max-h-[85vw] reticle-frame">
             <!-- Corner Brackets -->
             <div class="scanner-corner corner-tl"></div>
             <div class="scanner-corner corner-tr"></div>
@@ -96,36 +158,47 @@
             <!-- Animated Laser Scan Line -->
             <div class="scanner-laser"></div>
             <div class="scanner-ambient"></div>
+
+            <!-- Target Center Crosshair -->
+            <div class="absolute inset-0 flex items-center justify-center opacity-40">
+              <div class="w-4 h-0.5 bg-cyan-400"></div>
+              <div class="w-0.5 h-4 bg-cyan-400 -ml-2"></div>
+            </div>
           </div>
         </div>
 
         <!-- Camera Status / Permission Overlay -->
-        <div id="camera-prompt" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
-          <div class="w-16 h-16 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center mb-4 text-cyan-400">
+        <div id="camera-prompt" class="absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+          <div class="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-4 text-cyan-400 shadow-lg shadow-cyan-500/10">
             <svg class="w-8 h-8 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
           </div>
           <h3 id="camera-prompt-title" class="text-base font-semibold text-white">Camera Access Required</h3>
-          <p id="camera-prompt-desc" class="text-xs text-slate-400 max-w-xs mt-1 mb-5">
-            Allow camera permissions to scan QR codes instantly in real time.
+          <p id="camera-prompt-desc" class="text-xs text-slate-400 max-w-xs mt-1.5 mb-5 leading-relaxed">
+            Allow camera permissions to scan QR codes instantly in real time with audio confirmation.
           </p>
-          <button id="start-camera-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium text-xs tracking-wider uppercase shadow-lg shadow-cyan-500/25 transition-all">
-            Start Live Camera
-          </button>
+          <div class="flex items-center space-x-2">
+            <button id="start-camera-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium text-xs tracking-wider uppercase shadow-lg shadow-cyan-500/25 transition-all cursor-pointer">
+              Start Live Camera
+            </button>
+            <button id="quick-guide-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition cursor-pointer">
+              View Guide
+            </button>
+          </div>
         </div>
 
         <!-- Floating Controls over Video -->
         <div class="absolute top-4 right-4 z-30 flex flex-col space-y-2">
           <!-- Torch / Flashlight Button -->
-          <button id="torch-btn" class="w-10 h-10 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-white flex items-center justify-center shadow-lg hover:bg-slate-800 transition hidden" title="Flashlight">
+          <button id="torch-btn" class="w-10 h-10 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-white flex items-center justify-center shadow-lg hover:bg-slate-800 transition hidden cursor-pointer" title="Flashlight">
             <svg id="torch-icon" class="w-5 h-5 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </button>
 
           <!-- Flip Camera Button (Front/Back) -->
-          <button id="flip-camera-btn" class="w-10 h-10 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-white flex items-center justify-center shadow-lg hover:bg-slate-800 transition" title="Switch Camera">
+          <button id="flip-camera-btn" class="w-10 h-10 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-white flex items-center justify-center shadow-lg hover:bg-slate-800 transition cursor-pointer" title="Switch Camera">
             <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -134,20 +207,25 @@
 
         <!-- Bottom Status Ribbon -->
         <div class="absolute bottom-3 inset-x-4 z-20 flex items-center justify-between pointer-events-none">
-          <div class="px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-800 text-[11px] text-slate-300 font-mono flex items-center space-x-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div class="px-3 py-1.5 rounded-full bg-slate-900/85 backdrop-blur-md border border-slate-800 text-[11px] text-slate-300 font-mono flex items-center space-x-2">
+            <span id="scan-beacon" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span id="camera-fps-label">Align QR code inside box</span>
           </div>
-          <button id="pause-camera-btn" class="pointer-events-auto px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700 text-[11px] text-slate-300 hover:text-white transition">
-            Pause
-          </button>
+          <div class="flex items-center space-x-1.5 pointer-events-auto">
+            <button id="camera-guide-shortcut" class="px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700 text-[11px] text-cyan-400 hover:text-cyan-300 transition flex items-center space-x-1">
+              <span>Tips</span>
+            </button>
+            <button id="pause-camera-btn" class="px-2.5 py-1 rounded-lg bg-slate-900/80 backdrop-blur-md border border-slate-700 text-[11px] text-slate-300 hover:text-white transition">
+              Pause
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- VIEW 2: Gallery / File Upload Scanner -->
     <section id="view-gallery" class="view-panel hidden flex-1 flex flex-col justify-center">
-      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col items-center">
+      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 sm:p-7 flex flex-col items-center">
         <!-- Drag & Drop Zone -->
         <div id="drop-zone" class="w-full max-w-xl border-2 border-dashed border-slate-700 hover:border-cyan-500 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all bg-slate-950/40 group">
           <input type="file" id="gallery-file-input" accept="image/*" class="hidden" />
@@ -172,11 +250,11 @@
           </div>
         </div>
 
-        <!-- Image Preview Container (Hidden initially) -->
+        <!-- Image Preview Container -->
         <div id="gallery-preview-wrap" class="hidden w-full max-w-xl mt-6 flex flex-col items-center">
           <div class="relative rounded-xl overflow-hidden border border-slate-800 max-h-64 shadow-xl bg-slate-950">
             <img id="gallery-preview-img" alt="Uploaded QR Code" class="max-h-64 w-auto object-contain" />
-            <button id="clear-gallery-btn" class="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-900/80 text-slate-300 hover:text-white hover:bg-rose-600 transition" title="Remove image">
+            <button id="clear-gallery-btn" class="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-900/80 text-slate-300 hover:text-white hover:bg-rose-600 transition cursor-pointer" title="Remove image">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -202,15 +280,14 @@
             <input type="text" id="history-search" placeholder="Search scanned records..." class="bg-slate-950 border border-slate-800 text-xs rounded-xl px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 w-full sm:w-64" />
           </div>
           <div class="flex items-center space-x-2">
-            <button id="export-history-json" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Export JSON</button>
-            <button id="export-history-csv" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Export CSV</button>
-            <button id="clear-history-btn" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs transition">Clear All</button>
+            <button id="export-history-json" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition cursor-pointer">Export JSON</button>
+            <button id="export-history-csv" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition cursor-pointer">Export CSV</button>
+            <button id="clear-history-btn" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs transition cursor-pointer">Clear All</button>
           </div>
         </div>
 
         <!-- History List Container -->
         <div id="history-list" class="flex-1 overflow-y-auto divide-y divide-slate-800/60 mt-3 pr-1 space-y-1">
-          <!-- Populated dynamically via JS -->
         </div>
 
         <!-- Empty State -->
@@ -248,7 +325,7 @@
             <textarea id="gen-text-input" rows="4" placeholder="Enter text or URL here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500 resize-none font-mono"></textarea>
           </div>
 
-          <!-- WiFi Specific Fields (Hidden by default) -->
+          <!-- WiFi Specific Fields -->
           <div id="gen-wifi-fields" class="space-y-3 hidden">
             <div>
               <label class="block text-xs text-slate-400 mb-1">Network Name (SSID)</label>
@@ -268,7 +345,7 @@
             </div>
           </div>
 
-          <button id="generate-qr-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium text-xs tracking-wider uppercase transition shadow-lg shadow-cyan-500/20">
+          <button id="generate-qr-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-medium text-xs tracking-wider uppercase transition shadow-lg shadow-cyan-500/20 cursor-pointer">
             Generate QR Code
           </button>
         </div>
@@ -278,9 +355,9 @@
           <div class="p-4 bg-white rounded-2xl shadow-xl flex items-center justify-center">
             <canvas id="generated-qr-canvas" width="220" height="220" class="block"></canvas>
           </div>
-          <p id="generated-caption" class="text-xs text-slate-400 mt-4 text-center truncate max-w-xs">Scan or download this code</p>
+          <p id="generated-caption" class="text-xs text-slate-400 mt-4 text-center truncate max-w-xs font-mono">Scan or download this code</p>
           <div class="flex items-center space-x-3 mt-4">
-            <button id="download-gen-qr" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-white flex items-center space-x-1.5 transition">
+            <button id="download-gen-qr" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-white flex items-center space-x-1.5 transition cursor-pointer">
               <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
@@ -293,6 +370,162 @@
 
   </main>
 
+  <!-- USER GUIDE / HELP MODAL -->
+  <div id="guide-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden transform transition-transform duration-200 scale-95">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-white">QR Scanner User Guide</h2>
+            <p class="text-[11px] text-slate-400">Tips, best practices & audio feedback guide</p>
+          </div>
+        </div>
+        <button id="close-guide-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Guide Sub-Tabs -->
+      <div class="flex border-b border-slate-800 px-5 pt-2 bg-slate-950/40 text-xs">
+        <button data-guide-tab="quickstart" class="guide-nav active py-2 px-3 border-b-2 font-medium text-cyan-400 border-cyan-400">Quick Start</button>
+        <button data-guide-tab="sound" class="guide-nav py-2 px-3 border-b-2 font-medium text-slate-400 border-transparent hover:text-slate-200">Sound & Audio</button>
+        <button data-guide-tab="tips" class="guide-nav py-2 px-3 border-b-2 font-medium text-slate-400 border-transparent hover:text-slate-200">Camera Tips</button>
+        <button data-guide-tab="formats" class="guide-nav py-2 px-3 border-b-2 font-medium text-slate-400 border-transparent hover:text-slate-200">Formats</button>
+      </div>
+
+      <!-- Guide Scrollable Content -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs leading-relaxed text-slate-300">
+        
+        <!-- Tab: Quick Start -->
+        <div id="guide-sec-quickstart" class="guide-sec space-y-3">
+          <div class="p-3 rounded-xl bg-slate-800/50 border border-slate-800 flex items-start space-x-3">
+            <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold shrink-0 mt-0.5">1</span>
+            <div>
+              <h4 class="font-semibold text-white">Live Camera Scanning</h4>
+              <p class="text-slate-400 mt-0.5">Grant camera access when prompted. Center the QR code within the cyan corner brackets. Recognition is automatic and instantaneous with audio feedback.</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-800/50 border border-slate-800 flex items-start space-x-3">
+            <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold shrink-0 mt-0.5">2</span>
+            <div>
+              <h4 class="font-semibold text-white">Gallery & Screenshots</h4>
+              <p class="text-slate-400 mt-0.5">Switch to the "Gallery Scan" tab. Drag & drop any saved picture, or paste directly using <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono">Ctrl+V</kbd>.</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-800/50 border border-slate-800 flex items-start space-x-3">
+            <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold shrink-0 mt-0.5">3</span>
+            <div>
+              <h4 class="font-semibold text-white">Instant Context Actions</h4>
+              <p class="text-slate-400 mt-0.5">Open URLs directly in new tabs, inspect Wi-Fi credentials with copyable passwords, or share text content with one click.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Sound & Audio -->
+        <div id="guide-sec-sound" class="guide-sec hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-cyan-950/20 border border-cyan-800/40 text-cyan-200">
+            <p class="font-medium text-white mb-1">Synthesized Web Audio Engine</p>
+            <p class="text-[11px] text-cyan-300">The scanner uses client-side Web Audio oscillators without requiring external MP3 files. It operates fully offline and latency-free.</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800">
+              <span class="font-semibold text-white">⚡ Cyber Chime (Default):</span>
+              <p class="text-slate-400 mt-0.5">Dual-frequency chirp with ascending frequency glide for futuristic verification.</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800">
+              <span class="font-semibold text-white">🔔 Classic Beep:</span>
+              <p class="text-slate-400 mt-0.5">Standard 880Hz POS scanner confirmation tone.</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800">
+              <span class="font-semibold text-white">✨ Harmonic Chord:</span>
+              <p class="text-slate-400 mt-0.5">Triple-tone chord (A4, C#5, E5) for pleasant unobtrusive confirmations.</p>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800">
+              <span class="font-semibold text-white">🎯 Shutter Click:</span>
+              <p class="text-slate-400 mt-0.5">Mechanical camera aperture impulse sound.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Camera Tips -->
+        <div id="guide-sec-tips" class="guide-sec hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-800/40 border border-slate-800">
+              <div class="text-amber-400 font-semibold mb-1 flex items-center space-x-1.5">
+                <span>📏 Distance & Zoom</span>
+              </div>
+              <p class="text-slate-400">Keep the camera 15–25 cm (6–10 in) away. The QR code should occupy at least 40% of the reticle box.</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-800/40 border border-slate-800">
+              <div class="text-amber-400 font-semibold mb-1 flex items-center space-x-1.5">
+                <span>💡 Lighting & Glare</span>
+              </div>
+              <p class="text-slate-400">Avoid strong reflective glare on glossy screens or paper. Tap the Flashlight button in dark rooms.</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-800/40 border border-slate-800">
+              <div class="text-amber-400 font-semibold mb-1 flex items-center space-x-1.5">
+                <span>📐 Orientation</span>
+              </div>
+              <p class="text-slate-400">Hold the phone parallel to the code. Slight angles are fine, but heavy tilt slows detection.</p>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-800/40 border border-slate-800">
+              <div class="text-amber-400 font-semibold mb-1 flex items-center space-x-1.5">
+                <span>🔄 Camera Switching</span>
+              </div>
+              <p class="text-slate-400">Use the flip button to alternate between rear macro lens and front-facing selfie camera.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Supported Formats -->
+        <div id="guide-sec-formats" class="guide-sec hidden space-y-2">
+          <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800 flex justify-between items-center">
+            <span class="font-medium text-white">🌐 Web URLs & Domains</span>
+            <span class="text-[10px] font-mono text-cyan-400">https://...</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800 flex justify-between items-center">
+            <span class="font-medium text-white">📶 Wi-Fi Hotspots</span>
+            <span class="text-[10px] font-mono text-emerald-400">WIFI:S:...;P:...;</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800 flex justify-between items-center">
+            <span class="font-medium text-white">📇 Contact vCards</span>
+            <span class="text-[10px] font-mono text-purple-400">BEGIN:VCARD</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800 flex justify-between items-center">
+            <span class="font-medium text-white">✉️ Emails & Mailto</span>
+            <span class="text-[10px] font-mono text-amber-400">mailto:...</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-800/40 border border-slate-800 flex justify-between items-center">
+            <span class="font-medium text-white">📞 Telephone Call Links</span>
+            <span class="text-[10px] font-mono text-indigo-400">tel:+1...</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 border-t border-slate-800 bg-slate-900/90 flex justify-end">
+        <button id="got-it-btn" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-xs transition cursor-pointer">
+          Got it, Let's Scan
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- RESULT POPUP MODAL -->
   <div id="result-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-200">
     <div class="bg-slate-900 border border-slate-800 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl transform transition-transform duration-200 translate-y-4">
@@ -304,7 +537,7 @@
           </span>
           <span id="result-timestamp" class="text-[11px] text-slate-500 font-mono">Just now</span>
         </div>
-        <button id="close-result-btn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+        <button id="close-result-btn" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -319,7 +552,7 @@
 
       <!-- Contextual Action Buttons -->
       <div id="result-actions" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2">
-        <button id="copy-result-btn" class="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+        <button id="copy-result-btn" class="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer">
           <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
@@ -333,7 +566,7 @@
           <span>Open Link</span>
         </a>
 
-        <button id="share-result-btn" class="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+        <button id="share-result-btn" class="flex items-center justify-center space-x-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer">
           <svg class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
